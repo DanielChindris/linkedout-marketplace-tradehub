@@ -20,6 +20,7 @@ public class Customer {
 
     public String getPswd() {
         return pswd;
+
     }
     // only need if we want the option to change log in info
     public void setUsn(String usn) {
