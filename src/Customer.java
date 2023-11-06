@@ -20,7 +20,6 @@ public class Customer {
 
     public String getPswd() {
         return pswd;
-
     }
     // only need if we want the option to change log in info
     public void setUsn(String usn) {
@@ -32,10 +31,22 @@ public class Customer {
     }
     public void sendMessage(String message, String receipt){
         try{
-            BufferedReader br = new BufferedReader(new FileReader(name+".csv"));
-            PrintWriter pw  = new PrintWriter(new FileWriter(name+".csv", true));
+            BufferedReader br = new BufferedReader(new FileReader(receipt+".csv"));
+            PrintWriter pw  = new PrintWriter(new FileWriter(receipt+".csv", true));
+            String line = br.readLine();
+            while(line != null && !line.startsWith("-----"+receipt)){
+                line = br.readLine();
+            }
+            pw.println(message);
+            pw.flush();
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+    public void deleteMessage(String message, String receipt){
+
+    }
+    public void editMessage(String message, String receipt){
+
     }
 }
