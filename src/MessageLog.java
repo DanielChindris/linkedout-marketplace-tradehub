@@ -3,12 +3,12 @@ import java.util.ArrayList;
 public class MessageLog {
     //fields
     private ArrayList<Message> messages;
-    private Store store;
+    private String store;
     private Customer customer; //Customers should have their own Message logs
     private Seller seller; //Customers should have their own Message logs
 
     //constructor
-    public MessageLog(ArrayList<Message> messages, Store store,
+    public MessageLog(ArrayList<Message> messages, String store,
                       Customer customer, Seller seller) {
         this.messages = messages;
         this.store = store;
@@ -32,11 +32,11 @@ public class MessageLog {
         this.messages = messages;
     }
 
-    public Store getStore() {
+    public String getStore() {
         return store;
     }
 
-    public void setStore(Store store) {
+    public void setStore(String store) {
         this.store = store;
     }
 
