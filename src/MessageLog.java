@@ -1,3 +1,10 @@
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 public class MessageLog {
@@ -54,5 +61,40 @@ public class MessageLog {
 
     public void setSeller(Seller seller) {
         this.seller = seller;
+    }
+
+    public void printMessages(Account sender, Account receiver) {
+        try (BufferedReader reader = new BufferedReader(new FileReader("data" +
+                "/MessageLog.csv"))) {
+            String line;
+            reader.readLine(); // Skip the first line containing the headers
+            while ((line = reader.readLine()) != null) {
+                String[] message = line.split(",");
+                if ((message[0].equals(sender.getEmail()) && message[1].equals(receiver.getEmail()))) {
+                    Instant instant =
+                            Instant.ofEpochMilli(Long.parseLong(message[4]));
+                    LocalDateTime localDateTime =
+                            LocalDateTime.ofInstant(instant,
+                                    ZoneId.systemDefault());
+                    String formattedDateTime =
+                            localDateTime.format(DateTimeFormatter.ofPattern(
+                                    "yyyy-MM-dd HH:mm:ss"));
+                    System.out.println(message[2] + " " + formattedDateTime);
+                }
+                if (message[1].equals(sender.getEmail()) && message[0].equals(receiver.getEmail())) {
+                    Instant instant =
+                            Instant.ofEpochMilli(Long.parseLong(message[4]));
+                    LocalDateTime localDateTime =
+                            LocalDateTime.ofInstant(instant,
+                                    ZoneId.systemDefault());
+                    String formattedDateTime =
+                            localDateTime.format(DateTimeFormatter.ofPattern(
+                                    "yyyy-MM-dd HH:mm:ss"));
+                    System.out.println(message[3] + " " + formattedDateTime);
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace(); // Print the stack trace if an error occurs
+        }
     }
 }
