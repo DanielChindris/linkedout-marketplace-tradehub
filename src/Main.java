@@ -30,9 +30,11 @@ public class Main {
                 String userType = s.nextLine();
                 while (true) {
                     if (userType.equals("1")) {
+                        //TODO: implement parameters
                         Customer newCustomer = new Customer();
                         break;
                     } else if (userType.equals("2")) {
+                        //TODO: implement parameters
                         Seller newSeller = new Seller();
                         break;
                     } else {
