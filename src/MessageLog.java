@@ -99,7 +99,7 @@ public class MessageLog {
     public void sendMessage(String msg, Account sender, Account receiver){
         try{
             BufferedReader br = new BufferedReader(new FileReader("data" +"/MessageLog.csv"));
-            PrintWriter pr = new PrintWriter(new FileWriter("data" +"/MessageLog.csv"));
+            PrintWriter pr = new PrintWriter(new FileWriter("data" +"/MessageLog.csv",true));
             String line = br.readLine(); //ignores the first line oof labels
             line = br.readLine();
            // boolean sent = false;
@@ -107,7 +107,30 @@ public class MessageLog {
                 line = br.readLine();
             }
             pr.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg);
+            pr.flush();
 
+        } catch (IOException e){
+            e.printStackTrace();
+        }
+    }
+    // for this I basically rewrite the csv without the deleted message for that person
+    public void deleteMessage(String msg, Account sender, Account receiver){
+        try{
+            BufferedReader br = new BufferedReader(new FileReader("data" +"/MessageLog.csv"));
+            PrintWriter pr = new PrintWriter(new FileWriter("data" +"/MessageLog.csv"));
+            String line = br.readLine(); //ignores the first line oof labels
+            line = br.readLine();
+            // boolean sent = false;
+            while(line != null){
+                String[] message = line.split(",");
+                if(message[0].equalsIgnoreCase(sender.getEmail()) && message[1].equalsIgnoreCase(receiver.getEmail()) && message[2].equalsIgnoreCase(msg)){
+                    pr.println(message[0] + "," + message[1] + "," + "" + "," + message[3] );
+                    pr.flush();
+                } else {
+                    pr.println(message[0] + "," + message[1] + "," + message[2] + "," + message[3] );
+                }
+                line = br.readLine();
+            }
         } catch (IOException e){
             e.printStackTrace();
         }
