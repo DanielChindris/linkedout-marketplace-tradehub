@@ -98,17 +98,15 @@ public class MessageLog {
 
     public void sendMessage(String msg, Account sender, Account receiver){
         try{
-            BufferedReader br = new BufferedReader(new FileReader("data" +"/MessageLog.csv"));
-            PrintWriter pr = new PrintWriter(new FileWriter("data" +"/MessageLog.csv",true));
-            String line = br.readLine(); //ignores the first line oof labels
+            //BufferedReader br = new BufferedReader(new FileReader("data" +"/MessageLog.csv"));
+            PrintWriter pw = new PrintWriter(new FileWriter("data" +"/MessageLog.csv",true));
+            /*String line = br.readLine(); //ignores the first line oof labels
             line = br.readLine();
-           // boolean sent = false;
             while(line != null){
                 line = br.readLine();
-            }
-            pr.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg);
-            pr.flush();
-
+            }*/
+            pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + LocalDateTime.now());
+            pw.flush();
         } catch (IOException e){
             e.printStackTrace();
         }
@@ -116,21 +114,50 @@ public class MessageLog {
     // for this I basically rewrite the csv without the deleted message for that person
     public void deleteMessage(String msg, Account sender, Account receiver){
         try{
-            BufferedReader br = new BufferedReader(new FileReader("data" +"/MessageLog.csv"));
-            PrintWriter pr = new PrintWriter(new FileWriter("data" +"/MessageLog.csv"));
+            File old = new File("data" +"/MessageLog.csv");
+            BufferedReader br = new BufferedReader(new FileReader(old));
+            File temp = new File("temp.csv");
+            PrintWriter pw = new PrintWriter(new FileWriter(temp));
             String line = br.readLine(); //ignores the first line oof labels
             line = br.readLine();
-            // boolean sent = false;
             while(line != null){
                 String[] message = line.split(",");
                 if(message[0].equalsIgnoreCase(sender.getEmail()) && message[1].equalsIgnoreCase(receiver.getEmail()) && message[2].equalsIgnoreCase(msg)){
-                    pr.println(message[0] + "," + message[1] + "," + "" + "," + message[3] );
-                    pr.flush();
+                    pw.println(message[0] + "," + message[1] + "," + "" + "," + message[3] + "," + LocalDateTime.now());
+                    pw.flush();
                 } else {
-                    pr.println(message[0] + "," + message[1] + "," + message[2] + "," + message[3] );
+                    pw.println(message[0] + "," + message[1] + "," + message[2] + "," + message[3] + "," + LocalDateTime.now());
+                    pw.flush();
                 }
                 line = br.readLine();
             }
+            old.delete();
+            temp.renameTo(old);
+        } catch (IOException e){
+            e.printStackTrace();
+        }
+    }
+    public void editMessage(String oldMsg,String newMsg, Account sender, Account receiver){
+        try{
+            File old = new File("data" +"/MessageLog.csv");
+            BufferedReader br = new BufferedReader(new FileReader(old));
+            File temp = new File("temp.csv");
+            PrintWriter pw = new PrintWriter(new FileWriter(temp));
+            String line = br.readLine(); //ignores the first line oof labels
+            line = br.readLine();
+            while(line != null){
+                String[] message = line.split(",");
+                if(message[0].equalsIgnoreCase(sender.getEmail()) && message[1].equalsIgnoreCase(receiver.getEmail()) && message[2].equalsIgnoreCase(oldMsg)){
+                    pw.println(message[0] + "," + message[1] + "," + newMsg + "," + newMsg + "," + LocalDateTime.now());
+                    pw.flush();
+                } else {
+                    pw.println(message[0] + "," + message[1] + "," + message[2] + "," + message[3] + "," + LocalDateTime.now());
+                    pw.flush();
+                }
+                line = br.readLine();
+            }
+            old.delete();
+            temp.renameTo(old);
         } catch (IOException e){
             e.printStackTrace();
         }
