@@ -1,6 +1,4 @@
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -95,6 +93,23 @@ public class MessageLog {
             }
         } catch (IOException e) {
             e.printStackTrace(); // Print the stack trace if an error occurs
+        }
+    }
+
+    public void sendMessage(String msg, Account sender, Account receiver){
+        try{
+            BufferedReader br = new BufferedReader(new FileReader("data" +"/MessageLog.csv"));
+            PrintWriter pr = new PrintWriter(new FileWriter("data" +"/MessageLog.csv"));
+            String line = br.readLine(); //ignores the first line oof labels
+            line = br.readLine();
+           // boolean sent = false;
+            while(line != null){
+                line = br.readLine();
+            }
+            pr.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg);
+
+        } catch (IOException e){
+            e.printStackTrace();
         }
     }
 }
