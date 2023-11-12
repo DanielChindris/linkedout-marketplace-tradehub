@@ -110,7 +110,7 @@ public class MessageLog {
             // adds the message to the end of the csv
             PrintWriter pw = new PrintWriter(new FileWriter("data" +
                     "/MessageLog.csv", true));
-            pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + LocalDateTime.now());
+            pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + LocalDateTime.now() + ",false");
             pw.flush();
             // calculates the number of messages each store receives
             //numMSG.set(stores.indexOf(store), numMSG.get(stores.indexOf
