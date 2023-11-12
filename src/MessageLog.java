@@ -84,40 +84,33 @@ public class MessageLog {
         }
     }
 
-    public void printMessages(Account sender, Account receiver) {
-        try (BufferedReader reader = new BufferedReader(new FileReader("data" +
-                "/MessageLog.csv"))) {
-            String line;
-            reader.readLine(); // Skip the first line containing the headers
-            while ((line = reader.readLine()) != null) {
-                String[] message = line.split(",");
-                if ((message[0].equals(sender.getEmail()) && message[1].equals(receiver.getEmail()))) {
-                    Instant instant =
-                            Instant.ofEpochMilli(Long.parseLong(message[4]));
-                    LocalDateTime localDateTime =
-                            LocalDateTime.ofInstant(instant,
-                                    ZoneId.systemDefault());
-                    String formattedDateTime =
-                            localDateTime.format(DateTimeFormatter.ofPattern(
-                                    "yyyy-MM-dd HH:mm:ss"));
-                    System.out.println(message[0] + " " + formattedDateTime
-                            + " " + message[2]);
-                }
-                if (message[1].equals(sender.getEmail()) && message[0].equals(receiver.getEmail())) {
-                    Instant instant =
-                            Instant.ofEpochMilli(Long.parseLong(message[4]));
-                    LocalDateTime localDateTime =
-                            LocalDateTime.ofInstant(instant,
-                                    ZoneId.systemDefault());
-                    String formattedDateTime =
-                            localDateTime.format(DateTimeFormatter.ofPattern(
-                                    "yyyy-MM-dd HH:mm:ss"));
-                    System.out.println(message[0] + " " + formattedDateTime
-                            + " " + message[3]);
-                }
+    public void printMessages(Account user1, Account user2) {
+        this.updateMessages();
+        for (Message message: this.messages) {
+
+            if (message.getSenderEmail().equals(user1.getEmail()) && message.getReceiverEmail().equals(user2.getEmail())) {
+                Instant instant =
+                        Instant.ofEpochMilli(message.getTimestamp());
+                LocalDateTime localDateTime =
+                        LocalDateTime.ofInstant(instant,
+                                ZoneId.systemDefault());
+                String formattedDateTime =
+                        localDateTime.format(DateTimeFormatter.ofPattern(
+                                "yyyy-MM-dd HH:mm:ss"));
+                System.out.println(message.getSenderEmail() + " " + formattedDateTime
+                        + " " + message.getSenderView());
+            } else if (message.getReceiverEmail().equals(user1.getEmail()) && message.getSenderEmail().equals(user2.getEmail())) {
+                Instant instant =
+                        Instant.ofEpochMilli(message.getTimestamp());
+                LocalDateTime localDateTime =
+                        LocalDateTime.ofInstant(instant,
+                                ZoneId.systemDefault());
+                String formattedDateTime =
+                        localDateTime.format(DateTimeFormatter.ofPattern(
+                                "yyyy-MM-dd HH:mm:ss"));
+                System.out.println(message.getSenderEmail() + " " + formattedDateTime
+                        + " " + message.getReceiverView());
             }
-        } catch (IOException e) {
-            e.printStackTrace(); // Print the stack trace if an error occurs
         }
     }
 
