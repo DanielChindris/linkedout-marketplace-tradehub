@@ -7,6 +7,9 @@ import java.util.ArrayList;
 
 public class MessageLog {
     //fields
+    private static ArrayList<String> stores = new ArrayList<>();
+    private static ArrayList<Integer> numMSG = new ArrayList<>();
+    private static ArrayList<Customer> customers = new ArrayList<>();
     private ArrayList<Message> messages;
     private String store;
     private Customer customer; //Customers should have their own Message logs
@@ -63,7 +66,7 @@ public class MessageLog {
 
     public void printMessages(Account sender, Account receiver) {
         try (BufferedReader reader = new BufferedReader(new FileReader("data" +
-                "/MessageLog.csv"))) {
+                                                                               "/MessageLog.csv"))) {
             String line;
             reader.readLine(); // Skip the first line containing the headers
             while ((line = reader.readLine()) != null) {
@@ -73,7 +76,7 @@ public class MessageLog {
                             Instant.ofEpochMilli(Long.parseLong(message[4]));
                     LocalDateTime localDateTime =
                             LocalDateTime.ofInstant(instant,
-                                    ZoneId.systemDefault());
+                                                    ZoneId.systemDefault());
                     String formattedDateTime =
                             localDateTime.format(DateTimeFormatter.ofPattern(
                                     "yyyy-MM-dd HH:mm:ss"));
@@ -84,7 +87,7 @@ public class MessageLog {
                             Instant.ofEpochMilli(Long.parseLong(message[4]));
                     LocalDateTime localDateTime =
                             LocalDateTime.ofInstant(instant,
-                                    ZoneId.systemDefault());
+                                                    ZoneId.systemDefault());
                     String formattedDateTime =
                             localDateTime.format(DateTimeFormatter.ofPattern(
                                     "yyyy-MM-dd HH:mm:ss"));
@@ -96,33 +99,59 @@ public class MessageLog {
         }
     }
 
-    public void sendMessage(String msg, Account sender, Account receiver){
-        try{
+    public void sendMessage(String msg, Account sender, Account receiver, String store) {
+        // when the user selects a store to message just store that so this method can work, makes this a lot easier
+        try {
             //BufferedReader br = new BufferedReader(new FileReader("data" +"/MessageLog.csv"));
-            PrintWriter pw = new PrintWriter(new FileWriter("data" +"/MessageLog.csv",true));
+            PrintWriter pw = new PrintWriter(new FileWriter("data" + "/MessageLog.csv", true));
             /*String line = br.readLine(); //ignores the first line oof labels
             line = br.readLine();
-            while(line != null){
+            whi
+              le(line != null){
                 line = br.readLine();
             }*/
             pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + LocalDateTime.now());
             pw.flush();
-        } catch (IOException e){
+            // calculates the number of messages each store receives
+            numMSG.set(stores.indexOf(store), numMSG.get(stores.indexOf(store)) + 1);
+            if (sender.getType().equalsIgnoreCase("Customer")) {
+                if (!customers.get(customers.indexOf(sender)).getStores().contains(store)) {
+                    customers.get(customers.indexOf(sender)).getStores().add(store);
+                    customers.get(customers.indexOf(sender)).getnumMSG().add(1);
+                } else {
+                    int indexOfCustomer =customers.indexOf(sender);
+                    int indexOfStore = customers.get(indexOfCustomer).getStores().indexOf(store);
+                    int message = customers.get(indexOfCustomer).getnumMSG().get(indexOfStore);
+                    customers.get(indexOfCustomer).getnumMSG().set(indexOfStore,message +1 );
+                }
+            } else if (sender.getType().equalsIgnoreCase("Seller")) {
+                if (!customers.get(customers.indexOf(sender)).getStores().contains(store)) {
+                    customers.get(customers.indexOf(sender)).getStores().add(store);
+                    customers.get(customers.indexOf(sender)).getnumMSG().add(1);
+                } else {
+                    int indexOfCustomer =customers.indexOf(sender);
+                    int indexOfStore = customers.get(indexOfCustomer).getStores().indexOf(store);
+                    int message = customers.get(indexOfCustomer).getnumMSG().get(indexOfStore);
+                    customers.get(indexOfCustomer).getnumMSG().set(indexOfStore,message +1 );
+                }
+            }
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
+
     // for this I basically rewrite the csv without the deleted message for that person
-    public void deleteMessage(String msg, Account sender, Account receiver){
-        try{
-            File old = new File("data" +"/MessageLog.csv");
+    public void deleteMessage(String msg, Account sender, Account receiver) {
+        try {
+            File old = new File("data" + "/MessageLog.csv");
             BufferedReader br = new BufferedReader(new FileReader(old));
             File temp = new File("temp.csv");
             PrintWriter pw = new PrintWriter(new FileWriter(temp));
             String line = br.readLine(); //ignores the first line oof labels
             line = br.readLine();
-            while(line != null){
+            while (line != null) {
                 String[] message = line.split(",");
-                if(message[0].equalsIgnoreCase(sender.getEmail()) && message[1].equalsIgnoreCase(receiver.getEmail()) && message[2].equalsIgnoreCase(msg)){
+                if (message[0].equalsIgnoreCase(sender.getEmail()) && message[1].equalsIgnoreCase(receiver.getEmail()) && message[2].equalsIgnoreCase(msg)) {
                     pw.println(message[0] + "," + message[1] + "," + "" + "," + message[3] + "," + LocalDateTime.now());
                     pw.flush();
                 } else {
@@ -133,21 +162,22 @@ public class MessageLog {
             }
             old.delete();
             temp.renameTo(old);
-        } catch (IOException e){
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
-    public void editMessage(String oldMsg,String newMsg, Account sender, Account receiver){
-        try{
-            File old = new File("data" +"/MessageLog.csv");
+
+    public void editMessage(String oldMsg, String newMsg, Account sender, Account receiver) {
+        try {
+            File old = new File("data" + "/MessageLog.csv");
             BufferedReader br = new BufferedReader(new FileReader(old));
             File temp = new File("temp.csv");
             PrintWriter pw = new PrintWriter(new FileWriter(temp));
             String line = br.readLine(); //ignores the first line oof labels
             line = br.readLine();
-            while(line != null){
+            while (line != null) {
                 String[] message = line.split(",");
-                if(message[0].equalsIgnoreCase(sender.getEmail()) && message[1].equalsIgnoreCase(receiver.getEmail()) && message[2].equalsIgnoreCase(oldMsg)){
+                if (message[0].equalsIgnoreCase(sender.getEmail()) && message[1].equalsIgnoreCase(receiver.getEmail()) && message[2].equalsIgnoreCase(oldMsg)) {
                     pw.println(message[0] + "," + message[1] + "," + newMsg + "," + newMsg + "," + LocalDateTime.now());
                     pw.flush();
                 } else {
@@ -158,8 +188,27 @@ public class MessageLog {
             }
             old.delete();
             temp.renameTo(old);
-        } catch (IOException e){
+        } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    public static void addStore(String store) {
+        if (!stores.contains(store)) {
+            stores.add(store);
+        }
+    }
+    public void getStats(Customer cust){
+        String str = "Messages each store has received\n";
+        // list of stores by the # of messages they have recieved
+        for (int i = 0; i < stores.size(); i++) {
+            str += stores.get(i) + ": " + numMSG.get(i) + " messages\n";
+        }
+        str += "Stores you have messaged:\n";
+        for (int i = 0; i < cust.getStores().size(); i++) {
+            str += cust.getStores().get(i) + ": " + cust.getnumMSG().get(i) + " messages\n";
+
+        }
+        System.out.println(str);
     }
 }

@@ -18,6 +18,7 @@ public class Seller extends Account{
     //rewriting the contents of Accounts.csv and  appending the given store to the current seller's line in the csv
     public void addStore(String storeName) {
         stores.add(storeName);
+        MessageLog.addStore(storeName);
         try (BufferedReader br = new BufferedReader(new FileReader("Accounts.csv"))) {
             StringBuilder sb = new StringBuilder();
             String line;
