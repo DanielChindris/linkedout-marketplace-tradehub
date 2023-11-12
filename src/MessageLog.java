@@ -6,6 +6,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
+import java.util.stream.Collectors;
 
 public class MessageLog {
     //fields
@@ -233,6 +238,77 @@ public class MessageLog {
                         + " " + message.getReceiverView());
             }
         }
+    }
+
+    public boolean importMessages(String fileName) {
+        if (!(new File(fileName).isFile())) {
+            return false;
+        }
+
+        String patternString = "(\\S+) (\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}) (.*)";
+        Pattern pattern = Pattern.compile(patternString);
+
+        Set<String> uniqueEmails;
+
+        // Check if there are only two unique emails in the file
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+                String entireFile = reader.lines().collect(Collectors.joining(
+                        "\n"));
+
+                Matcher matcher = pattern.matcher(entireFile);
+
+                uniqueEmails = new HashSet<>();
+
+                while (matcher.find()) {
+                    uniqueEmails.add(matcher.group(1));
+                }
+
+                if (uniqueEmails.size() != 2) {
+                    return false;
+                }
+        } catch (Exception e) {
+            return false;
+        }
+
+        String user1Email = uniqueEmails.toArray()[0].toString();
+        String user2Email = uniqueEmails.toArray()[1].toString();
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+            try (PrintWriter pw = new PrintWriter(new FileWriter("data" +
+                    "/MessageLog.csv", true))) {
+                String line;
+
+                while ((line = reader.readLine()) != null) {
+                    Matcher matcher = pattern.matcher(line);
+
+                    String email = matcher.group(1);
+                    String time = matcher.group(2);
+                    String message = matcher.group(3);
+
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+                    LocalDateTime dateTime = LocalDateTime.parse(time,
+                            formatter);
+                    Instant instant = dateTime.atZone(ZoneId.systemDefault()).toInstant();
+
+
+                    if (email.equals(user1Email)) {
+                        pw.println(user1Email + "," + user2Email + "," +
+                                message + "," +
+                                message + "," + instant.getEpochSecond() + ",false");
+                    } else if (email.equals(user2Email)) {
+                        pw.println(user2Email + "," + user1Email + "," +
+                                message + "," +
+                                message + "," + instant.getEpochSecond() + ",false");
+                    }
+                }
+            }
+        } catch (Exception e) {
+            return false;
+        }
+
+        this.updateMessages();
+        return true;
     }
 
     public String exportMessages(Account user1, Account user2) {
