@@ -5,22 +5,23 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.regex.Pattern;
 import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 public class MessageLog {
     //fields
     // each store that has ever been created
     private static ArrayList<String> stores = new ArrayList<>();
-    // num of messages each store has recieved, keeps track of the number of messages each store has recieved for the
+    // num of messages each store has recieved, keeps track of the number of
+    // messages each store has recieved for the
     // stats page
     private static ArrayList<Integer> numMSG = new ArrayList<>();
     // every customer that has ever been created
-    // used to hold every store a customer has message,how many times that customer has messaged the store and the
+    // used to hold every store a customer has message,how many times that
+    // customer has messaged the store and the
     // most common words in the messages
     private static ArrayList<Customer> customers = new ArrayList<>();
     // every seller that has ever been created
@@ -32,6 +33,13 @@ public class MessageLog {
     public MessageLog(ArrayList<Message> messages, String store,
                       Customer customer, Seller seller) {
         this.messages = messages;
+    }
+
+    public static void addStore(String store) {
+        // used to add a store to stores arraylist when a new one is created
+        if (!stores.contains(store)) {
+            stores.add(store);
+        }
     }
 
     //methods
@@ -50,92 +58,122 @@ public class MessageLog {
         this.messages = messages;
     }
 
-    public void sendMessage(String msg, Customer sender, Seller receiver, String store) {
-        // when the user selects a store to message just store that so this method can work, makes this a lot easier
+    public void sendMessage(String msg, Customer sender, Seller receiver,
+                            String store) {
+        // when the user selects a store to message just store that so this
+        // method can work, makes this a lot easier
         try {
-            PrintWriter pw = new PrintWriter(new FileWriter("data" + "/MessageLog.csv", true));
+            PrintWriter pw = new PrintWriter(new FileWriter("data" +
+                    "/MessageLog.csv", true));
             pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + LocalDateTime.now());
             pw.flush();
             // calculates the number of messages each store receives
-            numMSG.set(stores.indexOf(store), numMSG.get(stores.indexOf(store)) + 1);
+            numMSG.set(stores.indexOf(store),
+                    numMSG.get(stores.indexOf(store)) + 1);
 
-            // keeps track of the number of messages a customer has sent to each store
+            // keeps track of the number of messages a customer has sent to
+            // each store
             if (!customers.get(customers.indexOf(sender)).getStores().contains(store)) {
                 // if there the customer has no message this store before
                 customers.get(customers.indexOf(sender)).addStore(store);
                 //customers.get(customers.indexOf(sender)).getnumMSG().add(1);
             } else {
-                // if the customer has already messaged this store add 1 to the Num times they message this store in
+                // if the customer has already messaged this store add 1 to
+                // the Num times they message this store in
                 // their private field in their class/object
                 int indexOfCustomer = customers.indexOf(sender);
-                int indexOfStore = customers.get(indexOfCustomer).getStores().indexOf(store);
-                int nummessage = customers.get(indexOfCustomer).getnumMSG().get(indexOfStore);
-                // adds 1 to the num of messages this customer has sent to that store
-                customers.get(indexOfCustomer).addMSG(indexOfStore,nummessage);
+                int indexOfStore =
+                        customers.get(indexOfCustomer).getStores().indexOf(store);
+                int nummessage =
+                        customers.get(indexOfCustomer).getnumMSG().get(indexOfStore);
+                // adds 1 to the num of messages this customer has sent to
+                // that store
+                customers.get(indexOfCustomer).addMSG(indexOfStore, nummessage);
             }
             String[] word = msg.split(" ");
             // goes through each word in message
             for (int i = 0; i < word.length; i++) {
                 ArrayList<HashMap> sellmap = receiver.getMaps();
                 // adds 1 to the number of occurances to the map for each word
-                sellmap.get(receiver.getStores().indexOf(store)).replace(word[i],
-                                    sellmap.get(receiver.getStores().indexOf(store)).get(word[i]));
+                sellmap.get(receiver.getStores().indexOf(store)).replace(word[i], sellmap.get(receiver.getStores().indexOf(store)).get(word[i]));
             }
 
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
-    public void sendMessage(String msg, Seller sender, Customer receiver, String store) {
-        // when the user selects a store to message just store that so this method can work, makes this a lot easier
+
+    public void sendMessage(String msg, Seller sender, Customer receiver,
+                            String store) {
+        // when the user selects a store to message just store that so this
+        // method can work, makes this a lot easier
         try {
             // adds the message to the end of the csv
-            PrintWriter pw = new PrintWriter(new FileWriter("data" + "/MessageLog.csv", true));
+            PrintWriter pw = new PrintWriter(new FileWriter("data" +
+                    "/MessageLog.csv", true));
             pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + LocalDateTime.now());
             pw.flush();
             // calculates the number of messages each store receives
-            //numMSG.set(stores.indexOf(store), numMSG.get(stores.indexOf(store)) + 1);
+            //numMSG.set(stores.indexOf(store), numMSG.get(stores.indexOf
+            // (store)) + 1);
 
 
-            // does the assigning the number of messages each store has received from each customer
+            // does the assigning the number of messages each store has
+            // received from each customer
             /*if (sender.getType().equalsIgnoreCase("Customer")) {
-                if (!customers.get(customers.indexOf(sender)).getStores().contains(store)) {
-                    customers.get(customers.indexOf(sender)).getStores().add(store);
+                if (!customers.get(customers.indexOf(sender)).getStores()
+                .contains(store)) {
+                    customers.get(customers.indexOf(sender)).getStores().add
+                    (store);
                     customers.get(customers.indexOf(sender)).getnumMSG().add(1);
                 } else {
                     int indexOfCustomer =customers.indexOf(sender);
-                    int indexOfStore = customers.get(indexOfCustomer).getStores().indexOf(store);
-                    int message = customers.get(indexOfCustomer).getnumMSG().get(indexOfStore);
-                    customers.get(indexOfCustomer).getnumMSG().set(indexOfStore,message +1 );
+                    int indexOfStore = customers.get(indexOfCustomer)
+                    .getStores().indexOf(store);
+                    int message = customers.get(indexOfCustomer).getnumMSG()
+                    .get(indexOfStore);
+                    customers.get(indexOfCustomer).getnumMSG().set
+                    (indexOfStore,message +1 );
                 }
             } else if (sender.getType().equalsIgnoreCase("Seller")) {
-                if (!customers.get(customers.indexOf(sender)).getStores().contains(store)) {
-                    customers.get(customers.indexOf(sender)).getStores().add(store);
+                if (!customers.get(customers.indexOf(sender)).getStores()
+                .contains(store)) {
+                    customers.get(customers.indexOf(sender)).getStores().add
+                    (store);
                     customers.get(customers.indexOf(sender)).getnumMSG().add(1);
                 } else {
                     int indexOfCustomer =customers.indexOf(sender);
-                    int indexOfStore = customers.get(indexOfCustomer).getStores().indexOf(store);
-                    int message = customers.get(indexOfCustomer).getnumMSG().get(indexOfStore);
-                    customers.get(indexOfCustomer).getnumMSG().set(indexOfStore,message +1 );
+                    int indexOfStore = customers.get(indexOfCustomer)
+                    .getStores().indexOf(store);
+                    int message = customers.get(indexOfCustomer).getnumMSG()
+                    .get(indexOfStore);
+                    customers.get(indexOfCustomer).getnumMSG().set
+                    (indexOfStore,message +1 );
                 }
-                // this is implemented for the send message where the customer is sending the message
+                // this is implemented for the send message where the
+                customer is sending the message
                 for (int i = 0; i < msg.length(); i++) {
-                    int index = seller.getStores().get(seller.getStores().indexOf(store));
+                    int index = seller.getStores().get(seller.getStores()
+                    .indexOf(store));
                 }
             }*/
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
-    // for this I basically rewrite the csv without the deleted message for that person
+
+    // for this I basically rewrite the csv without the deleted message for
+    // that person
     public void deleteMessage(String msg, Account sender, Account receiver) {
         try {
-            //creates temp file to write csv to and just ignores/ excludes message to be deleted
-            // renames the temp file to the correct/old file name and deletes the old one
+            //creates temp file to write csv to and just ignores/ excludes
+            // message to be deleted
+            // renames the temp file to the correct/old file name and deletes
+            // the old one
             File old = new File("data" + "/MessageLog.csv");
             BufferedReader br = new BufferedReader(new FileReader(old));
             File temp = new File("temp.csv");
-            PrintWriter pw = new PrintWriter(new    FileWriter(temp));
+            PrintWriter pw = new PrintWriter(new FileWriter(temp));
             String line = br.readLine(); //ignores the first line oof labels
             line = br.readLine();
             while (line != null) {
@@ -156,10 +194,13 @@ public class MessageLog {
         }
     }
 
-    public void editMessage(String oldMsg, String newMsg, Account sender, Account receiver) {
+    public void editMessage(String oldMsg, String newMsg, Account sender,
+                            Account receiver) {
         try {
-            //creates temp file to write csv to and replaces the message you want to change with the new one
-            // renames the temp file to the correct/old file name and deletes the old one
+            //creates temp file to write csv to and replaces the message you
+            // want to change with the new one
+            // renames the temp file to the correct/old file name and deletes
+            // the old one
             File old = new File("data" + "/MessageLog.csv");
             BufferedReader br = new BufferedReader(new FileReader(old));
             File temp = new File("temp.csv");
@@ -184,58 +225,46 @@ public class MessageLog {
         }
     }
 
-    public static void addStore(String store) {
-        // used to add a store to stores arraylist when a new one is created
-        if (!stores.contains(store)) {
-            stores.add(store);
-        }
-    }
-
     public void updateMessages() {
-        try (BufferedReader reader = new BufferedReader(new FileReader("data" +
-                                                                               "/MessageLog.csv"))) {
+        try (BufferedReader reader =
+                     new BufferedReader(new FileReader("data" + "/MessageLog" +
+                             ".csv"))) {
             String line;
             reader.readLine(); // Skip the first line containing the headers
             this.messages = new ArrayList<>();
 
             while ((line = reader.readLine()) != null) {
                 String[] message = line.split(",");
-                messages.add(new Message(message[0], message[1],
-                                         message[2], message[3],
-                                         Long.parseLong(message[4]),
-                                         Boolean.parseBoolean(message[5])));
+                messages.add(new Message(message[0], message[1], message[2],
+                        message[3], Long.parseLong(message[4]),
+                        Boolean.parseBoolean(message[5])));
 
             }
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
+
     public void printMessages(Account user1, Account user2) {
         this.updateMessages();
-        for (Message message: this.messages) {
+        for (Message message : this.messages) {
 
             if (message.getSenderEmail().equals(user1.getEmail()) && message.getReceiverEmail().equals(user2.getEmail())) {
-                Instant instant =
-                        Instant.ofEpochMilli(message.getTimestamp());
-                LocalDateTime localDateTime =
-                        LocalDateTime.ofInstant(instant,
-                                ZoneId.systemDefault());
+                Instant instant = Instant.ofEpochMilli(message.getTimestamp());
+                LocalDateTime localDateTime = LocalDateTime.ofInstant(instant
+                        , ZoneId.systemDefault());
                 String formattedDateTime =
                         localDateTime.format(DateTimeFormatter.ofPattern(
                                 "yyyy-MM-dd HH:mm:ss"));
-                System.out.println(message.getSenderEmail() + " " + formattedDateTime
-                        + " " + message.getSenderView());
+                System.out.println(message.getSenderEmail() + " " + formattedDateTime + " " + message.getSenderView());
             } else if (message.getReceiverEmail().equals(user1.getEmail()) && message.getSenderEmail().equals(user2.getEmail())) {
-                Instant instant =
-                        Instant.ofEpochMilli(message.getTimestamp());
-                LocalDateTime localDateTime =
-                        LocalDateTime.ofInstant(instant,
-                                ZoneId.systemDefault());
+                Instant instant = Instant.ofEpochMilli(message.getTimestamp());
+                LocalDateTime localDateTime = LocalDateTime.ofInstant(instant
+                        , ZoneId.systemDefault());
                 String formattedDateTime =
                         localDateTime.format(DateTimeFormatter.ofPattern(
                                 "yyyy-MM-dd HH:mm:ss"));
-                System.out.println(message.getSenderEmail() + " " + formattedDateTime
-                        + " " + message.getReceiverView());
+                System.out.println(message.getSenderEmail() + " " + formattedDateTime + " " + message.getReceiverView());
             }
         }
     }
@@ -245,27 +274,29 @@ public class MessageLog {
             return false;
         }
 
-        String patternString = "(\\S+) (\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}) (.*)";
+        String patternString = "(\\S+) (\\d{4}-\\d{2}-\\d{2} " + "\\d{2}:\\d" +
+                "{2}:\\d{2}) (.*)";
         Pattern pattern = Pattern.compile(patternString);
 
         Set<String> uniqueEmails;
 
         // Check if there are only two unique emails in the file
-        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
-                String entireFile = reader.lines().collect(Collectors.joining(
-                        "\n"));
+        try (BufferedReader reader =
+                     new BufferedReader(new FileReader(fileName))) {
+            String entireFile = reader.lines().collect(Collectors.joining("\n"
+            ));
 
-                Matcher matcher = pattern.matcher(entireFile);
+            Matcher matcher = pattern.matcher(entireFile);
 
-                uniqueEmails = new HashSet<>();
+            uniqueEmails = new HashSet<>();
 
-                while (matcher.find()) {
-                    uniqueEmails.add(matcher.group(1));
-                }
+            while (matcher.find()) {
+                uniqueEmails.add(matcher.group(1));
+            }
 
-                if (uniqueEmails.size() != 2) {
-                    return false;
-                }
+            if (uniqueEmails.size() != 2) {
+                return false;
+            }
         } catch (Exception e) {
             return false;
         }
@@ -273,7 +304,8 @@ public class MessageLog {
         String user1Email = uniqueEmails.toArray()[0].toString();
         String user2Email = uniqueEmails.toArray()[1].toString();
 
-        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+        try (BufferedReader reader =
+                     new BufferedReader(new FileReader(fileName))) {
             try (PrintWriter pw = new PrintWriter(new FileWriter("data" +
                     "/MessageLog.csv", true))) {
                 String line;
@@ -285,21 +317,19 @@ public class MessageLog {
                     String time = matcher.group(2);
                     String message = matcher.group(3);
 
-                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+                    DateTimeFormatter formatter =
+                            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
                     LocalDateTime dateTime = LocalDateTime.parse(time,
                             formatter);
-                    Instant instant = dateTime.atZone(ZoneId.systemDefault()).toInstant();
+                    Instant instant =
+                            dateTime.atZone(ZoneId.systemDefault()).toInstant();
 
 
                     if (email.equals(user1Email)) {
-                        pw.println(user1Email + "," + user2Email + "," +
-                                message + "," +
-                                message + "," + instant.getEpochSecond() + ",false");
+                        pw.println(user1Email + "," + user2Email + "," + message + "," + message + "," + instant.getEpochSecond() + "," + "false");
                     } else if (email.equals(user2Email)) {
-                        pw.println(user2Email + "," + user1Email + "," +
-                                message + "," +
-                                message + "," + instant.getEpochSecond() + ",false");
+                        pw.println(user2Email + "," + user1Email + "," + message + "," + message + "," + instant.getEpochSecond() + "," + "false");
                     }
                 }
             }
@@ -314,14 +344,13 @@ public class MessageLog {
     public String exportMessages(Account user1, Account user2) {
         this.updateMessages();
         String fileName =
-                "output/" + user1.getEmail() + "-" + user2.getEmail() +
-                ".csv";
+                "output/" + user1.getEmail() + "-" + user2.getEmail() + ".csv";
 
         try (PrintWriter pw = new PrintWriter(new FileOutputStream(fileName))) {
-            pw.println(user1.getEmail() + "," + user2.getEmail() + ",Message," +
-                    "Time,Edited");
+            pw.println(user1.getEmail() + "," + user2.getEmail() + ",Message,"
+                    + "Time,Edited");
 
-            for (Message message: this.messages) {
+            for (Message message : this.messages) {
                 if ((message.getSenderEmail().equals(user1.getEmail()) && message.getReceiverEmail().equals(user2.getEmail())) || (message.getReceiverEmail().equals(user1.getEmail()) && message.getSenderEmail().equals(user2.getEmail()))) {
                     pw.println(message.toCSVFormat(user1.getEmail()));
                 }
@@ -332,7 +361,8 @@ public class MessageLog {
 
         return fileName;
     }
-    public void getStats(Seller seller){
+
+    public void getStats(Seller seller) {
         String str = "Messages each store has received from each customer\n";
         // list of stores by the # of messages they have received
         for (int i = 0; i < seller.getStores().size(); i++) {
@@ -340,26 +370,30 @@ public class MessageLog {
             str += seller.getStores().get(i) + ":\n";
             String store = seller.getStores().get(i);
             for (int j = 0; j < customers.size(); j++) {
-                // goes through each customer checking if they hav message a store in this seller and if so prints
-                // number of messages sent to that store and the 5 most common words
-                if(customers.get(j).getStores().contains(seller.getStores().get(i))){
-                    str += customers.get(j).getEmail() + " sent " +
-                    customers.get(j).getnumMSG().get(customers.get(j).getStores().indexOf(store)) + " messages";
+                // goes through each customer checking if they hav message a
+                // store in this seller and if so prints
+                // number of messages sent to that store and the 5 most
+                // common words
+                if (customers.get(j).getStores().contains(seller.getStores().get(i))) {
+                    str += customers.get(j).getEmail() + " sent " + customers.get(j).getnumMSG().get(customers.get(j).getStores().indexOf(store)) + " messages";
                 }
             }
         }
         System.out.println(str);
     }
+
     public String getStats(Customer cust) {
         String str = "Messages each store has received\n";
         // list of stores by the # of messages they have received
         for (int i = 0; i < stores.size(); i++) {
-            // goes through each store ever created and prints the number of messages it has received
+            // goes through each store ever created and prints the number of
+            // messages it has received
             str += stores.get(i) + ": " + numMSG.get(i) + " messages\n";
         }
         str += "Stores you have messaged:\n";
         for (int i = 0; i < cust.getStores().size(); i++) {
-            // prints the number of messages this custoemr has sent to each of the stores it has messaged
+            // prints the number of messages this custoemr has sent to each
+            // of the stores it has messaged
             str += cust.getStores().get(i) + ": " + cust.getnumMSG().get(i) + " messages\n";
         }
         return str;
