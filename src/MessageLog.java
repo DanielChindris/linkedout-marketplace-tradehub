@@ -3,10 +3,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -93,9 +90,10 @@ public class MessageLog {
             String[] word = msg.split(" ");
             // goes through each word in message
             for (int i = 0; i < word.length; i++) {
-                ArrayList<HashMap> sellmap = receiver.getMaps();
+                int indexOfStore = sender.getStores().indexOf(store);
                 // adds 1 to the number of occurances to the map for each word
-                sellmap.get(receiver.getStores().indexOf(store)).replace(word[i], sellmap.get(receiver.getStores().indexOf(store)).get(word[i]));
+                //index of store is equal to the index of map in the customer class
+                sender.addWord(indexOfStore,word[i]);
             }
 
         } catch (IOException e) {
@@ -370,16 +368,40 @@ public class MessageLog {
             str += seller.getStores().get(i) + ":\n";
             String store = seller.getStores().get(i);
             for (int j = 0; j < customers.size(); j++) {
-                // goes through each customer checking if they hav message a
-                // store in this seller and if so prints
-                // number of messages sent to that store and the 5 most
-                // common words
-                if (customers.get(j).getStores().contains(seller.getStores().get(i))) {
-                    str += customers.get(j).getEmail() + " sent " + customers.get(j).getnumMSG().get(customers.get(j).getStores().indexOf(store)) + " messages";
+                // goes through each customer checking if they hav message a store in this seller and if so prints
+                if(customers.get(j).getStores().contains(seller.getStores().get(i))){
+                    str += customers.get(j).getEmail() + " sent " +
+                    customers.get(j).getnumMSG().get(customers.get(j).getStores().indexOf(store)) + " messages";
+                    // number of messages sent to that store and the 5 most common words
+                    str += " the 5 most common words are:\n";
+                    customers.get(j).setMap(customers.get(j).getStores().indexOf(store),
+                                            sort(customers.get(j).getMaps().get(i)));
+                    for (int k = 0; k < 5; k++) {
+                        str += 1 + ".) " +"";
+                    }
                 }
             }
         }
         System.out.println(str);
+    }
+    public static HashMap<String, Integer> sort(HashMap<String, Integer> map){
+        List<Map.Entry<String, Integer> > list =
+                new LinkedList<Map.Entry<String, Integer> >(map.entrySet());
+        // Sort the list
+        Collections.sort(list, new Comparator<Map.Entry<String, Integer> >() {
+            public int compare(Map.Entry<String, Integer> o1,
+                               Map.Entry<String, Integer> o2)
+            {
+                return (o1.getValue()).compareTo(o2.getValue());
+            }
+        });
+
+        // put data from sorted list to hashmap
+        HashMap<String, Integer> temp = new LinkedHashMap<String, Integer>();
+        for (Map.Entry<String, Integer> aa : list) {
+            temp.put(aa.getKey(), aa.getValue());
+        }
+        return temp;
     }
 
     public String getStats(Customer cust) {
