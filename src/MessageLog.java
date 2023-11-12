@@ -30,8 +30,7 @@ public class MessageLog {
     private ArrayList<Message> messages;
 
     //constructor
-    public MessageLog(ArrayList<Message> messages, String store,
-                      Customer customer, Seller seller) {
+    public MessageLog(ArrayList<Message> messages) {
         this.messages = messages;
     }
 
