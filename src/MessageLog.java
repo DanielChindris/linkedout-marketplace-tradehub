@@ -211,7 +211,7 @@ public class MessageLog {
                     pw.println(message[0] + "," + message[1] + "," + newMsg + "," + newMsg + "," + LocalDateTime.now());
                     pw.flush();
                 } else {
-                    pw.println(message[0] + "," + message[1] + "," + message[2] + "," + message[3] + "," + LocalDateTime.now());
+                    pw.println(line);
                     pw.flush();
                 }
                 line = br.readLine();
