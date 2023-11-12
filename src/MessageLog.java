@@ -102,8 +102,7 @@ public class MessageLog {
         }
     }
 
-    public void sendMessage(String msg, Seller sender, Customer receiver,
-                            String store) {
+    public void sendMessage(String msg, Seller sender, Customer receiver) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
         try {
