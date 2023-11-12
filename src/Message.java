@@ -40,6 +40,10 @@ public class Message {
         return timestamp;
     }
 
+    public boolean isEdited() {
+        return edited;
+    }
+
     public void editMessage(String newMessage) {
         this.senderView = newMessage;
         this.receiverView = newMessage;
