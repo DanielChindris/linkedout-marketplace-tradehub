@@ -9,24 +9,24 @@ import java.util.Map;
 
 public class MessageLog {
     //fields
+    // each store that has ever been created
     private static ArrayList<String> stores = new ArrayList<>();
-    // num of messages each store has recieved
+    // num of messages each store has recieved, keeps track of the number of messages each store has recieved for the
+    // stats page
     private static ArrayList<Integer> numMSG = new ArrayList<>();
+    // every customer that has ever been created
+    // used to hold every store a customer has message,how many times that customer has messaged the store and the
+    // most common words in the messages
     private static ArrayList<Customer> customers = new ArrayList<>();
+    // every seller that has ever been created
     private static ArrayList<Seller> sellers = new ArrayList<>();
 
     private ArrayList<Message> messages;
-    private String store;
-    private Customer customer; //Customers should have their own Message logs
-    private Seller seller; //Customers should have their own Message logs
 
     //constructor
     public MessageLog(ArrayList<Message> messages, String store,
                       Customer customer, Seller seller) {
         this.messages = messages;
-        this.store = store;
-        this.customer = customer;
-        this.seller = seller;
     }
 
     //methods
@@ -80,9 +80,12 @@ public class MessageLog {
 
             // keeps track of the number of messages a customer has sent to each store
             if (!customers.get(customers.indexOf(sender)).getStores().contains(store)) {
+                // if there the customer has no message this store before
                 customers.get(customers.indexOf(sender)).addStore(store);
                 //customers.get(customers.indexOf(sender)).getnumMSG().add(1);
             } else {
+                // if the customer has already messaged this store add 1 to the Num times they message this store in
+                // their private field in their class/object
                 int indexOfCustomer = customers.indexOf(sender);
                 int indexOfStore = customers.get(indexOfCustomer).getStores().indexOf(store);
                 int nummessage = customers.get(indexOfCustomer).getnumMSG().get(indexOfStore);
@@ -90,9 +93,10 @@ public class MessageLog {
                 customers.get(indexOfCustomer).addMSG(indexOfStore,nummessage);
             }
             String[] word = msg.split(" ");
-
+            // goes through each word in message
             for (int i = 0; i < word.length; i++) {
                 ArrayList<HashMap> sellmap = receiver.getMaps();
+                // adds 1 to the number of occurances to the map for each word
                 sellmap.get(receiver.getStores().indexOf(store)).replace(word[i],
                                     sellmap.get(receiver.getStores().indexOf(store)).get(word[i]));
             }
@@ -104,6 +108,7 @@ public class MessageLog {
     public void sendMessage(String msg, Seller sender, Customer receiver, String store) {
         // when the user selects a store to message just store that so this method can work, makes this a lot easier
         try {
+            // adds the message to the end of the csv
             PrintWriter pw = new PrintWriter(new FileWriter("data" + "/MessageLog.csv", true));
             pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + LocalDateTime.now());
             pw.flush();
@@ -144,6 +149,8 @@ public class MessageLog {
     // for this I basically rewrite the csv without the deleted message for that person
     public void deleteMessage(String msg, Account sender, Account receiver) {
         try {
+            //creates temp file to write csv to and just ignores/ excludes message to be deleted
+            // renames the temp file to the correct/old file name and deletes the old one
             File old = new File("data" + "/MessageLog.csv");
             BufferedReader br = new BufferedReader(new FileReader(old));
             File temp = new File("temp.csv");
@@ -170,6 +177,8 @@ public class MessageLog {
 
     public void editMessage(String oldMsg, String newMsg, Account sender, Account receiver) {
         try {
+            //creates temp file to write csv to and replaces the message you want to change with the new one
+            // renames the temp file to the correct/old file name and deletes the old one
             File old = new File("data" + "/MessageLog.csv");
             BufferedReader br = new BufferedReader(new FileReader(old));
             File temp = new File("temp.csv");
@@ -194,7 +203,8 @@ public class MessageLog {
         }
     }
 
-    public void addStore(String store) {
+    public static void addStore(String store) {
+        // used to add a store to stores arraylist when a new one is created
         if (!stores.contains(store)) {
             stores.add(store);
         }
@@ -270,13 +280,16 @@ public class MessageLog {
 
         return fileName;
     }
-    public void getStats(Seller sell){
+    public void getStats(Seller seller){
         String str = "Messages each store has received from each customer\n";
         // list of stores by the # of messages they have received
         for (int i = 0; i < seller.getStores().size(); i++) {
+            // prints name of each store one at a time
             str += seller.getStores().get(i) + ":\n";
             String store = seller.getStores().get(i);
             for (int j = 0; j < customers.size(); j++) {
+                // goes through each customer checking if they hav message a store in this seller and if so prints
+                // number of messages sent to that store and the 5 most common words
                 if(customers.get(j).getStores().contains(seller.getStores().get(i))){
                     str += customers.get(j).getEmail() + " sent " +
                     customers.get(j).getnumMSG().get(customers.get(j).getStores().indexOf(store)) + " messages";
@@ -289,10 +302,12 @@ public class MessageLog {
         String str = "Messages each store has received\n";
         // list of stores by the # of messages they have received
         for (int i = 0; i < stores.size(); i++) {
+            // goes through each store ever created and prints the number of messages it has received
             str += stores.get(i) + ": " + numMSG.get(i) + " messages\n";
         }
         str += "Stores you have messaged:\n";
         for (int i = 0; i < cust.getStores().size(); i++) {
+            // prints the number of messages this custoemr has sent to each of the stores it has messaged
             str += cust.getStores().get(i) + ": " + cust.getnumMSG().get(i) + " messages\n";
         }
         return str;
