@@ -1,5 +1,5 @@
-Email,Password,Type,Blocked
-brad@purdue.edu,bradiscool,customer,[]
-jake@purdue.edu,ekaj123,seller,[]
-bob@purdue.edu,obo@789,customer,[obo@purdue.edu]
-kathy@purdue.edu,qwerty,seller,[jake@purdue.edu;bob@purdue.edu]
+Email,Password,Type,Blocked,Stores
+brad@purdue.edu,bradiscool,customer,[],
+jake@purdue.edu,ekaj123,seller,[],[Shoes;Keyboards;Jackets]
+bob@purdue.edu,obo@789,customer,[obo@purdue.edu],
+kathy@purdue.edu,qwerty,seller,[jake@purdue.edu;bob@purdue.edu],
