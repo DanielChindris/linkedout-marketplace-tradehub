@@ -1,52 +1,42 @@
 import java.io.*;
 import java.nio.Buffer;
 import java.util.ArrayList;
+import java.util.HashMap;
 
-public class Customer {
+public class Customer extends Account {
     private ArrayList<String> stores;
-    private ArrayList<String> messages;
-    private String name;
-    private String usn;
-    private String pswd;
-    public Customer (String name, String usn, String pswd){
-        this.name = name;
-        this.usn = usn;
-        this.pswd = pswd;
-    }
+    private ArrayList<String> words;
+    private ArrayList<Integer> numMSG;
+    private ArrayList<HashMap> maps;
 
-    public String getUsn() {
-        return usn;
-    }
-
-    public String getPswd() {
-        return pswd;
-    }
-    // only need if we want the option to change log in info
-    public void setUsn(String usn) {
-        this.usn = usn;
-    }
-    // only need if we want the option to change log in info
-    public void setPswd(String pswd) {
-        this.pswd = pswd;
-    }
-    public void sendMessage(String message, String receipt){
-        try{
-            BufferedReader br = new BufferedReader(new FileReader(receipt+".csv"));
-            PrintWriter pw  = new PrintWriter(new FileWriter(receipt+".csv", true));
-            String line = br.readLine();
-            while(line != null && !line.startsWith("-----"+receipt)){
-                line = br.readLine();
-            }
-            pw.println(message);
-            pw.flush();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
-    public void deleteMessage(String message, String receipt){
+    public Customer(String email, String pswd) {
+        super(email, pswd, "Customer");
+        stores = new ArrayList<>();
+        words = new ArrayList<>();
+        numMSG = new ArrayList<>();
+        maps = new ArrayList<>();
 
     }
-    public void editMessage(String message, String receipt){
 
+    public ArrayList<Integer> getnumMSG() {
+        return numMSG;
+    }
+    public ArrayList<HashMap> getMaps() {
+        return maps;
+    }
+    public void addMSG(int indexOfStore, int numMessage) {
+        numMSG.set(indexOfStore, numMessage + 1);
+    }
+    public void addStore(String storeName){
+        stores.add(storeName);
+        numMSG.add(1);
+    }
+
+    public ArrayList<String> getStores() {
+        return stores;
+    }
+
+    public ArrayList<String> getWords() {
+        return words;
     }
 }
