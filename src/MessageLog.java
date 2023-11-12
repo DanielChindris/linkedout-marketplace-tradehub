@@ -64,9 +64,29 @@ public class MessageLog {
         this.seller = seller;
     }
 
+    public void updateMessages() {
+        try (BufferedReader reader = new BufferedReader(new FileReader("data" +
+                "/MessageLog.csv"))) {
+            String line;
+            reader.readLine(); // Skip the first line containing the headers
+            this.messages = new ArrayList<>();
+
+            while ((line = reader.readLine()) != null) {
+                String[] message = line.split(",");
+                messages.add(new Message(message[0], message[1],
+                            message[2], message[3],
+                            Long.parseLong(message[4]),
+                            Boolean.parseBoolean(message[5])));
+
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
     public void printMessages(Account sender, Account receiver) {
         try (BufferedReader reader = new BufferedReader(new FileReader("data" +
-                                                                               "/MessageLog.csv"))) {
+                "/MessageLog.csv"))) {
             String line;
             reader.readLine(); // Skip the first line containing the headers
             while ((line = reader.readLine()) != null) {
@@ -76,7 +96,7 @@ public class MessageLog {
                             Instant.ofEpochMilli(Long.parseLong(message[4]));
                     LocalDateTime localDateTime =
                             LocalDateTime.ofInstant(instant,
-                                                    ZoneId.systemDefault());
+                                    ZoneId.systemDefault());
                     String formattedDateTime =
                             localDateTime.format(DateTimeFormatter.ofPattern(
                                     "yyyy-MM-dd HH:mm:ss"));
@@ -88,7 +108,7 @@ public class MessageLog {
                             Instant.ofEpochMilli(Long.parseLong(message[4]));
                     LocalDateTime localDateTime =
                             LocalDateTime.ofInstant(instant,
-                                                    ZoneId.systemDefault());
+                                    ZoneId.systemDefault());
                     String formattedDateTime =
                             localDateTime.format(DateTimeFormatter.ofPattern(
                                     "yyyy-MM-dd HH:mm:ss"));
