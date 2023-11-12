@@ -45,30 +45,6 @@ public class MessageLog {
         this.messages = messages;
     }
 
-    public String getStore() {
-        return store;
-    }
-
-    public void setStore(String store) {
-        this.store = store;
-    }
-
-    public Customer getCustomer() {
-        return customer;
-    }
-
-    public void setCustomer(Customer customer) {
-        this.customer = customer;
-    }
-
-    public Seller getSeller() {
-        return seller;
-    }
-
-    public void setSeller(Seller seller) {
-        this.seller = seller;
-    }
-
     public void sendMessage(String msg, Customer sender, Seller receiver, String store) {
         // when the user selects a store to message just store that so this method can work, makes this a lot easier
         try {
