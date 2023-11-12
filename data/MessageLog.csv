@@ -1,0 +1,5 @@
+Sender,Reciever,SenderView,ReceiverView,Time,Edited
+bob@purdue.edu,jake@purdue.edu,Hey!,Hey!,1699681722,false
+jake@purdue.edu,bob@purdue.edu,,Heu there!,1699681800,false
+brad@purdue.edu,jake@purdue.edu,Is item #8 still available?,Is item #8 still available?,1699682999,true
+jake@purdue.edu,bob@purdue.edu,Hey there!,Hey there!,1699681870,false
