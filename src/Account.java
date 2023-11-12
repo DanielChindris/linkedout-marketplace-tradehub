@@ -1,0 +1,49 @@
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
+
+public class Account {
+
+    private String email;
+    private String password;
+    private String type;
+
+    //under the assumption that the format for Accounts.csv follows:
+    // email,password,type, store1 store2
+    public Account(String email, String password, String type) {
+        this.email = email;
+        this.password = password;
+        this.type = type;
+        try (PrintWriter pw = new PrintWriter(new FileWriter("Accounts.csv", true), true)) {
+            pw.write(email + "," + password + "," + type + ",\n");
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    // wasn't written in plan but thought it doesn't hurt to have
+    public String getType() {
+        return type;
+    }
+
+    // wasn't written in plan but thought it doesn't hurt to have
+    public void setType(String type) {
+        this.type = type;
+    }
+}
