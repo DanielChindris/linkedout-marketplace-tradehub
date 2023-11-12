@@ -80,7 +80,7 @@ public class MessageLog {
                     String formattedDateTime =
                             localDateTime.format(DateTimeFormatter.ofPattern(
                                     "yyyy-MM-dd HH:mm:ss"));
-                    System.out.println(message[2] + " " + formattedDateTime);
+                    System.out.println(" " + formattedDateTime + message[2]);
                 }
                 if (message[1].equals(sender.getEmail()) && message[0].equals(receiver.getEmail())) {
                     Instant instant =
@@ -91,7 +91,7 @@ public class MessageLog {
                     String formattedDateTime =
                             localDateTime.format(DateTimeFormatter.ofPattern(
                                     "yyyy-MM-dd HH:mm:ss"));
-                    System.out.println(message[3] + " " + formattedDateTime);
+                    System.out.println(" " + formattedDateTime + message[3]);
                 }
             }
         } catch (IOException e) {
