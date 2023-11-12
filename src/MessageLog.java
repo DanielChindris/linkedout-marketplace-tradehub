@@ -208,7 +208,7 @@ public class MessageLog {
             while (line != null) {
                 String[] message = line.split(",");
                 if (message[0].equalsIgnoreCase(sender.getEmail()) && message[1].equalsIgnoreCase(receiver.getEmail()) && message[2].equalsIgnoreCase(oldMsg)) {
-                    pw.println(message[0] + "," + message[1] + "," + newMsg + "," + newMsg + "," + LocalDateTime.now());
+                    pw.println(message[0] + "," + message[1] + "," + newMsg + "," + newMsg + "," + Instant.now().getEpochSecond());
                     pw.flush();
                 } else {
                     pw.println(line);
