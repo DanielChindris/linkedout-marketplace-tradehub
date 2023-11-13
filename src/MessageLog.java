@@ -61,12 +61,12 @@ public class MessageLog {
         // method can work, makes this a lot easier
         try {
             PrintWriter pw = new PrintWriter(new FileWriter("data" +
-                    "/MessageLog.csv", true));
+                                                                    "/MessageLog.csv", true));
             pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + LocalDateTime.now());
             pw.flush();
             // calculates the number of messages each store receives
             numMSG.set(stores.indexOf(store),
-                    numMSG.get(stores.indexOf(store)) + 1);
+                       numMSG.get(stores.indexOf(store)) + 1);
 
             // keeps track of the number of messages a customer has sent to
             // each store
@@ -93,7 +93,7 @@ public class MessageLog {
                 int indexOfStore = sender.getStores().indexOf(store);
                 // adds 1 to the number of occurances to the map for each word
                 //index of store is equal to the index of map in the customer class
-                sender.addWord(indexOfStore,word[i]);
+                sender.addWord(indexOfStore, word[i]);
             }
 
         } catch (IOException e) {
@@ -108,7 +108,7 @@ public class MessageLog {
         try {
             // adds the message to the end of the csv
             PrintWriter pw = new PrintWriter(new FileWriter("data" +
-                    "/MessageLog.csv", true));
+                                                                    "/MessageLog.csv", true));
             pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + LocalDateTime.now());
             pw.flush();
             // calculates the number of messages each store receives
@@ -226,7 +226,7 @@ public class MessageLog {
     public void updateMessages() {
         try (BufferedReader reader =
                      new BufferedReader(new FileReader("data" + "/MessageLog" +
-                             ".csv"))) {
+                                                               ".csv"))) {
             String line;
             reader.readLine(); // Skip the first line containing the headers
             this.messages = new ArrayList<>();
@@ -234,8 +234,8 @@ public class MessageLog {
             while ((line = reader.readLine()) != null) {
                 String[] message = line.split(",");
                 messages.add(new Message(message[0], message[1], message[2],
-                        message[3], Long.parseLong(message[4]),
-                        Boolean.parseBoolean(message[5])));
+                                         message[3], Long.parseLong(message[4]),
+                                         Boolean.parseBoolean(message[5])));
 
             }
         } catch (IOException e) {
@@ -305,7 +305,7 @@ public class MessageLog {
         try (BufferedReader reader =
                      new BufferedReader(new FileReader(fileName))) {
             try (PrintWriter pw = new PrintWriter(new FileWriter("data" +
-                    "/MessageLog.csv", true))) {
+                                                                         "/MessageLog.csv", true))) {
                 String line;
 
                 while ((line = reader.readLine()) != null) {
@@ -319,7 +319,7 @@ public class MessageLog {
                             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
                     LocalDateTime dateTime = LocalDateTime.parse(time,
-                            formatter);
+                                                                 formatter);
                     Instant instant =
                             dateTime.atZone(ZoneId.systemDefault()).toInstant();
 
@@ -346,7 +346,7 @@ public class MessageLog {
 
         try (PrintWriter pw = new PrintWriter(new FileOutputStream(fileName))) {
             pw.println(user1.getEmail() + "," + user2.getEmail() + ",Message,"
-                    + "Time,Edited");
+                               + "Time,Edited");
 
             for (Message message : this.messages) {
                 if ((message.getSenderEmail().equals(user1.getEmail()) && message.getReceiverEmail().equals(user2.getEmail())) || (message.getReceiverEmail().equals(user1.getEmail()) && message.getSenderEmail().equals(user2.getEmail()))) {
@@ -360,49 +360,61 @@ public class MessageLog {
         return fileName;
     }
 
-    public void getStats(Seller seller) {
+    public String getStats(Seller seller) {
+        int max1 = -1;
+        String str1 = "";
+        int max2 = -1;
+        String str2 = "";
+        int max3 = -1;
+        String str3 = "";
+        int max4 = -1;
+        String str4 = "";
+        int max5 = -1;
+        String str5 = "";
         String str = "Messages each store has received from each customer\n";
         // list of stores by the # of messages they have received
         for (int i = 0; i < seller.getStores().size(); i++) {
-            // prints name of each store one at a time
+            // prints name of each of the seller's stores one at a time
             str += seller.getStores().get(i) + ":\n";
             String store = seller.getStores().get(i);
             for (int j = 0; j < customers.size(); j++) {
                 // goes through each customer checking if they hav message a store in this seller and if so prints
-                if(customers.get(j).getStores().contains(seller.getStores().get(i))){
+                if (customers.get(j).getStores().contains(seller.getStores().get(i))) {
+                    // customers.get(j) is a customer with a store that the seller has
+                    int indexOfMap = customers.get(j).getStores().indexOf(store);
                     str += customers.get(j).getEmail() + " sent " +
-                    customers.get(j).getnumMSG().get(customers.get(j).getStores().indexOf(store)) + " messages";
+                            customers.get(j).getnumMSG().get(customers.get(j).getStores().indexOf(store)) + " messages";
                     // number of messages sent to that store and the 5 most common words
                     str += " the 5 most common words are:\n";
-                    customers.get(j).setMap(customers.get(j).getStores().indexOf(store),
-                                            sort(customers.get(j).getMaps().get(i)));
-                    for (int k = 0; k < 5; k++) {
-                        str += 1 + ".) " +"";
+                    //using this for convenience
+                    HashMap<String, Integer> tempMap = customers.get(j).getMaps().get(indexOfMap);
+                    ArrayList<Integer> values = (ArrayList<Integer>) tempMap.values();
+                    String[] keys = (String[]) customers.get(j).getMaps().get(indexOfMap).keySet().toArray();
+                    for (int k = 0; k < keys.length; k++) {
+                        if (values.get(k) > max1) {
+                            max1 = values.get(k);
+                            str1 = keys[k];
+                        } else if (values.get(k) > max2){
+                            max2 = values.get(k);
+                            str2 = keys[k];
+                        } else if (values.get(k) > max3){
+                            max3 = values.get(k);
+                            str3 = keys[k];
+                        } else if (values.get(k) > max4){
+                            max4 = values.get(k);
+                            str4 = keys[k];
+                        } else if (values.get(k) > max5){
+                            max5 = values.get(k);
+                            str5 = keys[k];
+                        }
                     }
                 }
             }
+            str += str1 + ", " + str2 + "," + str3 + "," + str4 + "," + str5;
         }
-        System.out.println(str);
+        return str;
     }
-    public static HashMap<String, Integer> sort(HashMap<String, Integer> map){
-        List<Map.Entry<String, Integer> > list =
-                new LinkedList<Map.Entry<String, Integer> >(map.entrySet());
-        // Sort the list
-        Collections.sort(list, new Comparator<Map.Entry<String, Integer> >() {
-            public int compare(Map.Entry<String, Integer> o1,
-                               Map.Entry<String, Integer> o2)
-            {
-                return (o1.getValue()).compareTo(o2.getValue());
-            }
-        });
 
-        // put data from sorted list to hashmap
-        HashMap<String, Integer> temp = new LinkedHashMap<String, Integer>();
-        for (Map.Entry<String, Integer> aa : list) {
-            temp.put(aa.getKey(), aa.getValue());
-        }
-        return temp;
-    }
 
     public String getStats(Customer cust) {
         String str = "Messages each store has received\n";
