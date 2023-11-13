@@ -295,7 +295,11 @@ public class MessageLog {
         for (Message message : this.messages) {
 
             if (message.getSenderEmail().equals(user1email) && message.getReceiverEmail().equals(user2email)) {
-                Instant instant = Instant.ofEpochMilli(message.getTimestamp());
+                if (message.getSenderView().isEmpty()) {
+                    continue;
+                }
+
+                Instant instant = Instant.ofEpochSecond(message.getTimestamp());
                 LocalDateTime localDateTime = LocalDateTime.ofInstant(instant
                         , ZoneId.systemDefault());
                 String formattedDateTime =
@@ -303,7 +307,11 @@ public class MessageLog {
                                 "yyyy-MM-dd HH:mm:ss"));
                 System.out.println(message.getSenderEmail() + " " + formattedDateTime + " " + message.getSenderView());
             } else if (message.getReceiverEmail().equals(user1email) && message.getSenderEmail().equals(user2email)) {
-                Instant instant = Instant.ofEpochMilli(message.getTimestamp());
+                if (message.getReceiverView().isEmpty()){
+                    continue;
+                }
+
+                Instant instant = Instant.ofEpochSecond(message.getTimestamp());
                 LocalDateTime localDateTime = LocalDateTime.ofInstant(instant
                         , ZoneId.systemDefault());
                 String formattedDateTime =
