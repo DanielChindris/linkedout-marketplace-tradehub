@@ -329,34 +329,111 @@ public class Main {
 
                                 //read through the Accounts
                             } else if (dashBoardSelection.equals("2")) {
-                                /*
+                                ArrayList<String> allCurrentSellers = new ArrayList<>();
+                                String sellerEmail = "";
+                                String sellerPassword = "";
+                                boolean noSellers = true;
+
                                 System.out.println("Here are all of the Sellers in the Marketplace:");
                                 try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
                                     String next;
                                     while ((next = acr.readLine()) != null) {
                                         String[] sellerInfo = next.split(",");
                                         if (sellerInfo[2].equals("Seller")) {
-                                            noStores = false;
-                                            if (!sellerInfo[3].equals(" ")) {
-                                                String[] everyStore = sellerInfo[3].split(";");
-                                                for (int i = 0; i < everyStore.length; i++) {
-                                                    if (!everyStore[i].equals(" ")) {
-                                                        System.out.println(everyStore[i].substring(1));
-                                                        allCurrentStores.add(everyStore[i].substring(1));
-                                                    }
-                                                }
-                                            } else {
-                                                System.out.println("No Stores for \"" + sellerInfo[0] + "\" yet!");
-                                            }
+                                            System.out.println(sellerInfo[0]);
+                                            allCurrentSellers.add(sellerInfo[0]);
+                                            noSellers = false;
                                         }
                                     }
                                 } catch (Exception e) {
                                     e.printStackTrace();
                                 }
+                                if (noSellers) {
+                                    System.out.println("There are no Sellers in the MarketPlace!(YET)" +
+                                            "\nReturning to the Dashboard...\n");
+                                } else {
+                                    System.out.println("Please Enter the name of the Seller you want " +
+                                            "to Message or Return to Dashboard!" +
+                                            "\nEnter 1 to return to the Dashboard:");
+                                    String seller = s.nextLine();
+                                    boolean sellerNotFound = true;
 
-                                 */
+                                    for (int i = 0; i < allCurrentSellers.size(); i++) {
+                                        if (seller.equals("1")) {
+                                            System.out.println("Returning to the Dashboard...");
+                                            sellerNotFound = false;
+                                            break;
+                                        }
+                                        if (seller.equals(allCurrentSellers.get(i))) {
+                                            sellerNotFound = false;
+                                            try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                                                String next;
+                                                while ((next = acr.readLine()) != null) {
+                                                    String[] sellerInfo = next.split(",");
+                                                    if (sellerInfo[0].equals(seller)) {
+                                                        sellerEmail = sellerInfo[0];
+                                                        sellerPassword = sellerInfo[1];
+                                                    }
+                                                }
+                                            } catch (Exception e) {
+                                                e.printStackTrace();
+                                            }
+                                            Seller recipient = new Seller(sellerEmail, sellerPassword);
 
 
+                                            //Create the Message log
+                                            MessageLog messageLog = new MessageLog();
+
+
+                                            System.out.println("\"" + seller + "\" Selected!" +
+                                                    "\nHere is your Conservation History with " + recipient.getEmail() + "!");
+                                            //call printMessages
+                                            messageLog.printMessages(currentUser.getEmail(), recipient.getEmail());
+
+                                            System.out.println("Here are your options:" +
+                                                    "\nEnter 1 to create and send a new Message:" +
+                                                    "\nEnter 2 to edit a Message:" +
+                                                    "\nEnter 3 to delete a Message:" +
+                                                    "\nEnter 4 to export the Message Log to a .csv file:" +
+                                                    "\nEnter 5 to import a .txt file to your Message Log:");
+                                            String messageLogOption = s.nextLine();
+
+                                            if (messageLogOption.equals("1")) {
+                                                System.out.println("Please enter the message you would like to send:");
+                                                String message = s.nextLine();
+                                                //messageLog.sendMessage(message, currentUser, recipient, store);
+                                            } else if (messageLogOption.equals("2")) {
+                                                System.out.println("Please enter the message you would like to edit:");
+                                                String oldMessage = s.nextLine();
+                                                System.out.println("Please enter the new message to replace the old message:");
+                                                String newMessage = s.nextLine();
+                                                messageLog.editMessage(oldMessage, newMessage, currentUser.getEmail(), recipient.getEmail());
+                                            } else if (messageLogOption.equals("3")) {
+                                                System.out.println("Please enter the message you would like to delete:");
+                                                String message = s.nextLine();
+                                                //messageLog.deleteMessage(message, );
+
+                                            } else if (messageLogOption.equals("4")) {
+                                                messageLog.exportMessages(currentUser.getEmail(), recipient.getEmail());
+                                                System.out.println("Conservation has been exported successfully!");
+
+                                            } else if (messageLogOption.equals("5")) {
+                                                System.out.println("Please enter the filename of the .txt file you would like to import:");
+                                                String filename = s.nextLine();
+                                                boolean imported = messageLog.importMessages(filename);
+                                                if (imported) {
+                                                    System.out.println("Successfully imported \"" + filename + "\"!");
+                                                } else {
+                                                    System.out.println("Import Unsuccessful!");
+                                                }
+
+                                            } else {
+                                                System.out.println("Error: Invalid selection, please enter an Integer from 1-5!" +
+                                                        "\nReturning to the Dashboard...");
+                                            }
+                                        }
+                                    }
+                                }
 
 
                             } else if (dashBoardSelection.equals("3")) {
@@ -447,7 +524,6 @@ public class Main {
                                                 "\nPlease Log In again with the new Email!");
                                         loggedIn = false;
                                     }
-
 
 
                                 } else if (settingsSelection.equals("2")) {
