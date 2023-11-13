@@ -27,8 +27,7 @@ public class MessageLog {
     private ArrayList<Message> messages;
 
     //constructor
-    public MessageLog(ArrayList<Message> messages, String store,
-                      Customer customer, Seller seller) {
+    public MessageLog(ArrayList<Message> messages) {
         this.messages = messages;
     }
 
@@ -61,8 +60,8 @@ public class MessageLog {
         // method can work, makes this a lot easier
         try {
             PrintWriter pw = new PrintWriter(new FileWriter("data" +
-                                                                    "/MessageLog.csv", true));
-            pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + LocalDateTime.now());
+                    "/MessageLog.csv", true));
+            pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + Instant.now().getEpochSecond() + ",false");
             pw.flush();
             // calculates the number of messages each store receives
             numMSG.set(stores.indexOf(store),
@@ -101,15 +100,14 @@ public class MessageLog {
         }
     }
 
-    public void sendMessage(String msg, Seller sender, Customer receiver,
-                            String store) {
+    public void sendMessage(String msg, Seller sender, Customer receiver) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
         try {
             // adds the message to the end of the csv
             PrintWriter pw = new PrintWriter(new FileWriter("data" +
-                                                                    "/MessageLog.csv", true));
-            pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + LocalDateTime.now());
+                    "/MessageLog.csv", true));
+            pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + Instant.now().getEpochSecond() + ",false");
             pw.flush();
             // calculates the number of messages each store receives
             //numMSG.set(stores.indexOf(store), numMSG.get(stores.indexOf
@@ -208,10 +206,10 @@ public class MessageLog {
             while (line != null) {
                 String[] message = line.split(",");
                 if (message[0].equalsIgnoreCase(sender.getEmail()) && message[1].equalsIgnoreCase(receiver.getEmail()) && message[2].equalsIgnoreCase(oldMsg)) {
-                    pw.println(message[0] + "," + message[1] + "," + newMsg + "," + newMsg + "," + LocalDateTime.now());
+                    pw.println(message[0] + "," + message[1] + "," + newMsg + "," + newMsg + "," + Instant.now().getEpochSecond() + ",true");
                     pw.flush();
                 } else {
-                    pw.println(message[0] + "," + message[1] + "," + message[2] + "," + message[3] + "," + LocalDateTime.now());
+                    pw.println(line);
                     pw.flush();
                 }
                 line = br.readLine();
@@ -226,7 +224,7 @@ public class MessageLog {
     public void updateMessages() {
         try (BufferedReader reader =
                      new BufferedReader(new FileReader("data" + "/MessageLog" +
-                                                               ".csv"))) {
+                             ".csv"))) {
             String line;
             reader.readLine(); // Skip the first line containing the headers
             this.messages = new ArrayList<>();
@@ -234,8 +232,8 @@ public class MessageLog {
             while ((line = reader.readLine()) != null) {
                 String[] message = line.split(",");
                 messages.add(new Message(message[0], message[1], message[2],
-                                         message[3], Long.parseLong(message[4]),
-                                         Boolean.parseBoolean(message[5])));
+                        message[3], Long.parseLong(message[4]),
+                        Boolean.parseBoolean(message[5])));
 
             }
         } catch (IOException e) {
@@ -305,7 +303,7 @@ public class MessageLog {
         try (BufferedReader reader =
                      new BufferedReader(new FileReader(fileName))) {
             try (PrintWriter pw = new PrintWriter(new FileWriter("data" +
-                                                                         "/MessageLog.csv", true))) {
+                    "/MessageLog.csv", true))) {
                 String line;
 
                 while ((line = reader.readLine()) != null) {
@@ -319,7 +317,7 @@ public class MessageLog {
                             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
                     LocalDateTime dateTime = LocalDateTime.parse(time,
-                                                                 formatter);
+                            formatter);
                     Instant instant =
                             dateTime.atZone(ZoneId.systemDefault()).toInstant();
 
@@ -346,7 +344,7 @@ public class MessageLog {
 
         try (PrintWriter pw = new PrintWriter(new FileOutputStream(fileName))) {
             pw.println(user1.getEmail() + "," + user2.getEmail() + ",Message,"
-                               + "Time,Edited");
+                    + "Time,Edited");
 
             for (Message message : this.messages) {
                 if ((message.getSenderEmail().equals(user1.getEmail()) && message.getReceiverEmail().equals(user2.getEmail())) || (message.getReceiverEmail().equals(user1.getEmail()) && message.getSenderEmail().equals(user2.getEmail()))) {
