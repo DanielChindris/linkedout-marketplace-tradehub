@@ -21,7 +21,7 @@ public class Seller extends Account{
     public void addStore(String storeName) {
         stores.add(storeName);
         MessageLog.addStore(storeName);
-        try (BufferedReader br = new BufferedReader(new FileReader("Accounts.csv"))) {
+        try (BufferedReader br = new BufferedReader(new FileReader("data/Accounts.csv"))) {
             StringBuilder sb = new StringBuilder();
             String line;
             while ((line = br.readLine()) != null) {
@@ -30,7 +30,7 @@ public class Seller extends Account{
                     sb.append(storeName + " ");
                 sb.append("\n");
             }
-            PrintWriter pw = new PrintWriter(new FileWriter("Accounts.csv"), true);
+            PrintWriter pw = new PrintWriter(new FileWriter("data/Accounts.csv"), true);
             pw.print("");
             pw.append(sb.toString());
             pw.close();

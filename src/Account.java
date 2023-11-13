@@ -17,7 +17,7 @@ public class Account {
     }
 
     public void storeAccountDetails() {
-        try (PrintWriter pw = new PrintWriter(new FileWriter("Accounts.csv", true), true)) {
+        try (PrintWriter pw = new PrintWriter(new FileWriter("data/Accounts.csv", true), true)) {
             pw.write(email + "," + password + "," + type + ",-\n");
         } catch (Exception e) {
             throw new RuntimeException(e);

@@ -7,13 +7,13 @@ public class Main {
     public static void main(String[] args) {
         Scanner s = new Scanner(System.in);
 
-        try (PrintWriter pw = new PrintWriter(new FileWriter("Accounts.csv", true), true)) {
+        try (PrintWriter pw = new PrintWriter(new FileWriter("data/Accounts.csv", true), true)) {
             pw.write("");
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
 
-        try (PrintWriter pw = new PrintWriter(new FileWriter("MessageLog.csv", true), true)) {
+        try (PrintWriter pw = new PrintWriter(new FileWriter("data/MessageLog.csv", true), true)) {
             pw.write("");
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -53,8 +53,7 @@ public class Main {
                     }
 
                     boolean invalidEmail = false;
-                    //File f = new File("Accounts.csv");
-                    try (BufferedReader acr = new BufferedReader(new FileReader("Accounts.csv"))) {
+                    try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
                         String line;
                         while ((line = acr.readLine()) != null) {
                             String[] accountEmail = line.split(",");
@@ -118,10 +117,7 @@ public class Main {
                         }
                     }
                 }
-
                 //Logging In
-
-
             } else if (account.equals("2")) {
                 boolean emailNotFound = true;
                 boolean passWordNotFound = true;
@@ -134,7 +130,7 @@ public class Main {
                 String line;
                 while (!accountFound) {
 
-                    try (BufferedReader acr = new BufferedReader(new FileReader("Accounts.csv"))) {
+                    try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
                         System.out.println("Please enter your email or Enter (1) to return to main menu:");
                         email = s.nextLine();
 
@@ -203,7 +199,7 @@ public class Main {
                     //Account Login Success --> Primary Functions!!!
                     while (loggedIn) {
                         if (userType.equals("Customer")) {
-                            Customer currentUser = new Customer(email, password);
+                            Customer currentUser = new Customer(email, password); //
                             System.out.println("Welcome to your Main Dashboard!" +
                                     "\nTo View Stores: 1" +
                                     "\nTo Search for a specific Seller: 2" +
@@ -218,7 +214,7 @@ public class Main {
                                 boolean noStores = true;
 
                                 System.out.println("Here are all of the stores in the Marketplace:");
-                                try (BufferedReader acr = new BufferedReader(new FileReader("Accounts.csv"))) {
+                                try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
                                     String next;
                                     while ((next = acr.readLine()) != null) {
                                         String[] sellerInfo = next.split(",");
@@ -251,9 +247,14 @@ public class Main {
                                     boolean storeNotFound = true;
 
                                     for (int i = 0; i < allCurrentStores.size(); i++) {
+                                        if (store.equals("1")) {
+                                            System.out.println("Returning to the Dashboard...");
+                                            storeNotFound = false;
+                                            break;
+                                        }
                                         if (store.equals(allCurrentStores.get(i))) {
                                             storeNotFound = false;
-                                            try (BufferedReader acr = new BufferedReader(new FileReader("Accounts.csv"))) {
+                                            try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
                                                 String next;
                                                 while ((next = acr.readLine()) != null) {
                                                     String[] sellerInfo = next.split(",");
@@ -266,11 +267,58 @@ public class Main {
                                                 e.printStackTrace();
                                             }
                                             Seller recipient = new Seller(storeSellerEmail, storeSellerPassword);
+
+
+                                            //Create the Message log
+                                            MessageLog messageLog = new MessageLog();
+
+
                                             System.out.println("\"" + store + "\" Selected!" +
-                                                    "\nHere is your Conservation History with " + recipient.getEmail() +
-                                                    "Please enter the message you like to send!");
-                                            String message = s.nextLine();
-                                            //Call MessageLog's sendMessage Here
+                                                    "\nHere is your Conservation History with " + recipient.getEmail() + "!");
+                                            //call printMessages
+                                            messageLog.printMessages(currentUser.getEmail(), recipient.getEmail());
+
+                                            System.out.println("Here are your options:" +
+                                                    "\nEnter 1 to create and send a new Message:" +
+                                                    "\nEnter 2 to edit a Message:" +
+                                                    "\nEnter 3 to delete a Message:" +
+                                                    "\nEnter 4 to export the Message Log to a .csv file:" +
+                                                    "\nEnter 5 to import a .txt file to your Message Log:");
+                                            String messageLogOption = s.nextLine();
+
+                                            if (messageLogOption.equals("1")) {
+                                                System.out.println("Please enter the message you would like to send:");
+                                                String message = s.nextLine();
+                                                messageLog.sendMessage(message, currentUser, recipient, store);
+                                            } else if (messageLogOption.equals("2")) {
+                                                System.out.println("Please enter the message you would like to edit:");
+                                                String oldMessage = s.nextLine();
+                                                System.out.println("Please enter the new message to replace the old message:");
+                                                String newMessage = s.nextLine();
+                                                messageLog.editMessage(oldMessage, newMessage, currentUser.getEmail(), recipient.getEmail());
+                                            } else if (messageLogOption.equals("3")) {
+                                                System.out.println("Please enter the message you would like to delete:");
+                                                String message = s.nextLine();
+                                                //messageLog.deleteMessage(message, );
+
+                                            } else if (messageLogOption.equals("4")) {
+                                                messageLog.exportMessages(currentUser.getEmail(), recipient.getEmail());
+                                                System.out.println("Conservation has been exported successfully!");
+
+                                            } else if (messageLogOption.equals("5")) {
+                                                System.out.println("Please enter the filename of the .txt file you would like to import:");
+                                                String filename = s.nextLine();
+                                                boolean imported = messageLog.importMessages(filename);
+                                                if (imported) {
+                                                    System.out.println("Successfully imported \"" + filename + "\"!");
+                                                } else {
+                                                    System.out.println("Import Unsuccessful!");
+                                                }
+
+                                            } else {
+                                                System.out.println("Error: Invalid selection, please enter an Integer from 1-5!" +
+                                                        "\nReturning to the Dashboard...");
+                                            }
                                         }
                                     }
                                     if (storeNotFound) {
@@ -281,11 +329,52 @@ public class Main {
 
                                 //read through the Accounts
                             } else if (dashBoardSelection.equals("2")) {
-                                System.out.println("settings!");
+                                /*
+                                System.out.println("Here are all of the Sellers in the Marketplace:");
+                                try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                                    String next;
+                                    while ((next = acr.readLine()) != null) {
+                                        String[] sellerInfo = next.split(",");
+                                        if (sellerInfo[2].equals("Seller")) {
+                                            noStores = false;
+                                            if (!sellerInfo[3].equals(" ")) {
+                                                String[] everyStore = sellerInfo[3].split(";");
+                                                for (int i = 0; i < everyStore.length; i++) {
+                                                    if (!everyStore[i].equals(" ")) {
+                                                        System.out.println(everyStore[i].substring(1));
+                                                        allCurrentStores.add(everyStore[i].substring(1));
+                                                    }
+                                                }
+                                            } else {
+                                                System.out.println("No Stores for \"" + sellerInfo[0] + "\" yet!");
+                                            }
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                }
+
+                                 */
+
+
+
+
                             } else if (dashBoardSelection.equals("3")) {
-
+                                System.out.println("Welcome to the stats page!" +
+                                        "\nEnter 1 to View Stats:" +
+                                        "\nEnter 2 to Sort Stats:");
+                                String statsSelection = s.nextLine();
+                                if (statsSelection.equals("1")) {
+                                    MessageLog statsLog = new MessageLog();
+                                    System.out.println(statsLog.getStats(currentUser));
+                                } else if (statsSelection.equals("2")) {
+                                    MessageLog statsLog = new MessageLog();
+                                    System.out.println(statsLog.sortDashboard(currentUser));
+                                } else {
+                                    System.out.println("Error: Invalid Input! Please enter an Integer 1-2!" +
+                                            "\nReturning to the Dashboard...");
+                                }
                             } else if (dashBoardSelection.equals("4")) {
-
                                 System.out.println("Welcome to the settings tab!" +
                                         "\nTo change your Email: 1" +
                                         "\nTo change your Password: 2" +
@@ -295,40 +384,70 @@ public class Main {
                                 if (settingsSelection.equals("1")) {
                                     ArrayList<String> contentsOfCSV = new ArrayList<>();
                                     String newEmail = "";
-                                    try (BufferedReader acr = new BufferedReader(new FileReader("Accounts.csv"))) {
-                                        String next;
-                                        while ((next = acr.readLine()) != null) {
-                                            String[] accountInfo = next.split(",");
-                                            for (int i = 0; i < accountInfo.length; i++) {
-                                                if (accountInfo[i].equals(currentUser.getEmail())) {
-                                                    System.out.println("Please input your new Email:");
-                                                    newEmail = s.nextLine();
-                                                    contentsOfCSV.add(newEmail);
+                                    System.out.println("Please input your new Email:");
+                                    newEmail = s.nextLine();
+                                    boolean invalidEmail = false;
+                                    boolean cleared = false;
 
-                                                } else {
-                                                    contentsOfCSV.add(accountInfo[i]);
+                                    while (!invalidEmail) {
+                                        if (cleared) {
+                                            break;
+                                        }
+                                        try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                                            try (BufferedReader ecr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                                                String l;
+                                                while ((l = ecr.readLine()) != null) {
+                                                    String[] accountEmail = l.split(",");
+                                                    if (accountEmail[0].equals(newEmail)) {
+                                                        System.out.println("Error: Email already in use! Try logging into the existing Account!" +
+                                                                "\nReturning to the Dashboard...");
+                                                        invalidEmail = true;
+                                                        break;
+                                                    }
+                                                }
+                                            } catch (Exception e) {
+                                                e.printStackTrace();
+                                            }
+                                            if (invalidEmail) {
+                                                break;
+                                            } else {
+                                                cleared = true;
+                                            }
+
+                                            String next;
+                                            while ((next = acr.readLine()) != null) {
+                                                String[] accountInfo = next.split(",");
+                                                for (int i = 0; i < accountInfo.length; i++) {
+                                                    if (accountInfo[i].equals(currentUser.getEmail())) {
+                                                        //File f = new File("Accounts.csv");
+                                                        contentsOfCSV.add(newEmail);
+
+                                                    } else {
+                                                        contentsOfCSV.add(accountInfo[i]);
+                                                    }
                                                 }
                                             }
+                                        } catch (Exception e) {
+                                            e.printStackTrace();
                                         }
-                                    } catch (Exception e) {
-                                        e.printStackTrace();
+
+                                        try (FileWriter pw = new FileWriter(new File("data/Accounts.csv"))) {
+                                            for (int i = 0; i < contentsOfCSV.size(); i++) {
+                                                if (contentsOfCSV.get(i).contains(";") || contentsOfCSV.get(i).contains("-")) {
+                                                    pw.write(contentsOfCSV.get(i));
+                                                    pw.write("\n");
+                                                } else {
+                                                    pw.write(contentsOfCSV.get(i) + ",");
+                                                }
+                                            }
+                                        } catch (Exception e) {
+                                            e.printStackTrace();
+                                        }
+                                        System.out.println("Email Successfully changed to: " + newEmail +
+                                                "\nPlease Log In again with the new Email!");
+                                        loggedIn = false;
                                     }
 
-                                    try (FileWriter pw = new FileWriter(new File("Accounts.csv"))) {
-                                        for (int i = 0; i < contentsOfCSV.size(); i++) {
-                                            if (contentsOfCSV.get(i).contains(";") || contentsOfCSV.get(i).contains("-")) {
-                                                pw.write(contentsOfCSV.get(i));
-                                                pw.write("\n");
-                                            } else {
-                                                pw.write(contentsOfCSV.get(i) + ",");
-                                            }
-                                        }
-                                    } catch (Exception e) {
-                                        e.printStackTrace();
-                                    }
-                                    System.out.println("Email Successfully changed to: " + newEmail + "!" +
-                                            "\nPlease Log In again with the new Email!");
-                                    loggedIn = false;
 
 
                                 } else if (settingsSelection.equals("2")) {
@@ -336,12 +455,12 @@ public class Main {
 
                                     ArrayList<String> contentsOfCSV = new ArrayList<>();
                                     String newPassword = "";
-                                    try (BufferedReader acr = new BufferedReader(new FileReader("Accounts.csv"))) {
+                                    try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
                                         String next;
                                         while ((next = acr.readLine()) != null) {
                                             String[] accountInfo = next.split(",");
                                             for (int i = 0; i < accountInfo.length; i++) {
-                                                if (accountInfo[i].equals(currentUser.getPassword())) {
+                                                if (accountInfo[i].equals(currentUser.getPassword()) && accountInfo[0].equals(currentUser.getEmail())) {
                                                     System.out.println("Please input your new Password:");
                                                     newPassword = s.nextLine();
                                                     contentsOfCSV.add(newPassword);
@@ -355,7 +474,7 @@ public class Main {
                                         e.printStackTrace();
                                     }
 
-                                    try (FileWriter pw = new FileWriter(new File("Accounts.csv"))) {
+                                    try (FileWriter pw = new FileWriter(new File("data/Accounts.csv"))) {
                                         for (int i = 0; i < contentsOfCSV.size(); i++) {
                                             if (contentsOfCSV.get(i).contains(";") || contentsOfCSV.get(i).contains("-")) {
                                                 pw.write(contentsOfCSV.get(i));
@@ -367,37 +486,32 @@ public class Main {
                                     } catch (Exception e) {
                                         e.printStackTrace();
                                     }
-                                    System.out.println("Password Successfully changed to: " + newPassword + "!" +
+                                    System.out.println("Password Successfully changed to: " + newPassword +
                                             "\nPlease Log In again with the new Password!");
                                     loggedIn = false;
 
 
                                 } else if (settingsSelection.equals("3")) {
 
-                                    boolean emailToDelete = true;
                                     ArrayList<String> contentsOfCSV = new ArrayList<>();
-                                    //String accountToBeDeleted = "";
-                                    try (BufferedReader acr = new BufferedReader(new FileReader("Accounts.csv"))) {
+                                    try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
                                         String next;
                                         while ((next = acr.readLine()) != null) {
                                             String[] accountInfo = next.split(",");
-                                            for (int i = 0; i < accountInfo.length; i++) {
-
-                                                if (!(accountInfo[i].equals(currentUser.getEmail()) &&
-                                                        accountInfo[i + 1].equals(currentUser.getPassword()) &&
-                                                        accountInfo[i + 2].equals(currentUser.getType()) &&
-                                                        accountInfo[i + 3].equals("-"))) {
+                                            for (int i = 0; i < 4; i++) {
+                                                if (!(accountInfo[0].equals(currentUser.getEmail()) &&
+                                                        accountInfo[1].equals(currentUser.getPassword()) &&
+                                                        accountInfo[2].equals(currentUser.getType()) &&
+                                                        accountInfo[3].equals("-"))) {
                                                     contentsOfCSV.add(accountInfo[i]);
                                                 }
-                                                
-
                                             }
                                         }
                                     } catch (Exception e) {
                                         e.printStackTrace();
                                     }
 
-                                    try (FileWriter pw = new FileWriter(new File("Accounts.csv"))) {
+                                    try (FileWriter pw = new FileWriter(new File("data/Accounts.csv"))) {
                                         for (int i = 0; i < contentsOfCSV.size(); i++) {
                                             if (contentsOfCSV.get(i).contains(";") || contentsOfCSV.get(i).contains("-")) {
                                                 pw.write(contentsOfCSV.get(i));
@@ -452,6 +566,166 @@ public class Main {
                                 System.out.println("settings!");
                             } else if (dashBoardSelection.equals("3")) {
 
+                            } else if (dashBoardSelection.equals("4")) {
+
+                            } else if (dashBoardSelection.equals("5")) {
+                                System.out.println("Welcome to the settings tab!" +
+                                        "\nTo change your Email: 1" +
+                                        "\nTo change your Password: 2" +
+                                        "\nTo delete your account: 3" +
+                                        "\nTo go back to the Dashboard: 4");
+                                String settingsSelection = s.nextLine();
+                                if (settingsSelection.equals("1")) {
+                                    ArrayList<String> contentsOfCSV = new ArrayList<>();
+                                    String newEmail = "";
+                                    System.out.println("Please input your new Email:");
+                                    newEmail = s.nextLine();
+                                    boolean invalidEmail = false;
+                                    boolean cleared = false;
+
+                                    while (!invalidEmail) {
+                                        if (cleared) {
+                                            break;
+                                        }
+                                        try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                                            try (BufferedReader ecr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                                                String l;
+                                                while ((l = ecr.readLine()) != null) {
+                                                    String[] accountEmail = l.split(",");
+                                                    if (accountEmail[0].equals(newEmail)) {
+                                                        System.out.println("Error: Email already in use! Try logging into the existing Account!" +
+                                                                "\nReturning to the Dashboard...");
+                                                        invalidEmail = true;
+                                                        break;
+                                                    }
+                                                }
+                                            } catch (Exception e) {
+                                                e.printStackTrace();
+                                            }
+                                            if (invalidEmail) {
+                                                break;
+                                            } else {
+                                                cleared = true;
+                                            }
+
+                                            String next;
+                                            while ((next = acr.readLine()) != null) {
+                                                String[] accountInfo = next.split(",");
+                                                for (int i = 0; i < accountInfo.length; i++) {
+                                                    if (accountInfo[i].equals(currentUser.getEmail())) {
+                                                        //File f = new File("data/Accounts.csv");
+                                                        contentsOfCSV.add(newEmail);
+
+                                                    } else {
+                                                        contentsOfCSV.add(accountInfo[i]);
+                                                    }
+                                                }
+                                            }
+                                        } catch (Exception e) {
+                                            e.printStackTrace();
+                                        }
+
+                                        try (FileWriter pw = new FileWriter(new File("data/Accounts.csv"))) {
+                                            for (int i = 0; i < contentsOfCSV.size(); i++) {
+                                                if (contentsOfCSV.get(i).contains(";") || contentsOfCSV.get(i).contains("-")) {
+                                                    pw.write(contentsOfCSV.get(i));
+                                                    pw.write("\n");
+                                                } else {
+                                                    pw.write(contentsOfCSV.get(i) + ",");
+                                                }
+                                            }
+                                        } catch (Exception e) {
+                                            e.printStackTrace();
+                                        }
+                                        System.out.println("Email Successfully changed to: " + newEmail +
+                                                "\nPlease Log In again with the new Email!");
+                                        loggedIn = false;
+                                    }
+
+
+                                } else if (settingsSelection.equals("2")) {
+
+
+                                    ArrayList<String> contentsOfCSV = new ArrayList<>();
+                                    String newPassword = "";
+                                    try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                                        String next;
+                                        while ((next = acr.readLine()) != null) {
+                                            String[] accountInfo = next.split(",");
+                                            for (int i = 0; i < accountInfo.length; i++) {
+                                                if (accountInfo[i].equals(currentUser.getPassword()) && accountInfo[0].equals(currentUser.getEmail())) {
+                                                    System.out.println("Please input your new Password:");
+                                                    newPassword = s.nextLine();
+                                                    contentsOfCSV.add(newPassword);
+
+                                                } else {
+                                                    contentsOfCSV.add(accountInfo[i]);
+                                                }
+                                            }
+                                        }
+                                    } catch (Exception e) {
+                                        e.printStackTrace();
+                                    }
+
+                                    try (FileWriter pw = new FileWriter(new File("data/Accounts.csv"))) {
+                                        for (int i = 0; i < contentsOfCSV.size(); i++) {
+                                            if (contentsOfCSV.get(i).contains(";") || contentsOfCSV.get(i).contains("-")) {
+                                                pw.write(contentsOfCSV.get(i));
+                                                pw.write("\n");
+                                            } else {
+                                                pw.write(contentsOfCSV.get(i) + ",");
+                                            }
+                                        }
+                                    } catch (Exception e) {
+                                        e.printStackTrace();
+                                    }
+                                    System.out.println("Password Successfully changed to: " + newPassword + "!" +
+                                            "\nPlease Log In again with the new Password!");
+                                    loggedIn = false;
+
+
+                                } else if (settingsSelection.equals("3")) {
+
+                                    ArrayList<String> contentsOfCSV = new ArrayList<>();
+                                    try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                                        String next;
+                                        while ((next = acr.readLine()) != null) {
+                                            String[] accountInfo = next.split(",");
+                                            for (int i = 0; i < 4; i++) {
+                                                if (!(accountInfo[0].equals(currentUser.getEmail()) &&
+                                                        accountInfo[1].equals(currentUser.getPassword()) &&
+                                                        accountInfo[2].equals(currentUser.getType()) &&
+                                                        accountInfo[3].equals("-"))) {
+                                                    contentsOfCSV.add(accountInfo[i]);
+                                                }
+                                            }
+                                        }
+                                    } catch (Exception e) {
+                                        e.printStackTrace();
+                                    }
+
+                                    try (FileWriter pw = new FileWriter(new File("data/Accounts.csv"))) {
+                                        for (int i = 0; i < contentsOfCSV.size(); i++) {
+                                            if (contentsOfCSV.get(i).contains(";") || contentsOfCSV.get(i).contains("-")) {
+                                                pw.write(contentsOfCSV.get(i));
+                                                pw.write("\n");
+                                            } else {
+                                                pw.write(contentsOfCSV.get(i) + ",");
+                                            }
+                                        }
+                                    } catch (Exception e) {
+                                        e.printStackTrace();
+                                    }
+                                    System.out.println("Account Successfully Deleted!" +
+                                            "\nPlease Log In again with a new Account!");
+                                    loggedIn = false;
+
+                                } else if (settingsSelection.equals("4")) {
+                                    System.out.println("\nReturning to the Dashboard...");
+                                } else {
+                                    System.out.println("Please enter an Integer from 1-3 to select one of the options!" +
+                                            "\nReturning to the Dashboard...");
+                                }
                             } else if (dashBoardSelection.equals("6")) {
                                 System.out.println("logging out of your account...");
                                 accountFound = true;
@@ -462,6 +736,7 @@ public class Main {
                         }
                     }
                 }
+
 
                 //Disconnecting
 
@@ -482,4 +757,3 @@ public class Main {
 
 
 }
-
