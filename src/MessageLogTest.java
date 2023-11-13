@@ -1,0 +1,160 @@
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.time.Instant;
+import java.util.ArrayList;
+
+import static org.junit.Assert.*;
+
+public class MessageLogTest {
+    private MessageLog messageLog;
+
+    public void resetMessageLog() {
+        try {
+            PrintWriter pw = new PrintWriter(new FileWriter("data/MessageLog" +
+                    ".csv"));
+            pw.println("Sender,Receiver,SenderView,ReceiverView,Time,Edited");
+            pw.println("bob@purdue.edu,jake@purdue.edu,Hey!,Hey!,1699681722," +
+                    "false");
+            pw.println("jake@purdue.edu,bob@purdue.edu,,Heu there!," +
+                    "1699681800,false");
+            pw.println("brad@purdue.edu,jake@purdue.edu,Is item #8 still " +
+                    "available?,Is item #8 still available?,1699682999,true");
+            pw.print("jake@purdue.edu,bob@purdue.edu,Hey there!,Hey there!," +
+                    "1699681870,false");
+            pw.flush();
+            pw.close();
+        } catch (Exception ignored) {
+        }
+    }
+
+    public void wipeMessageLog() {
+        try {
+            PrintWriter pw = new PrintWriter(new FileWriter("data/MessageLog" +
+                    ".csv"));
+            pw.print("Sender,Receiver,SenderView,ReceiverView,Time,Edited");
+            pw.flush();
+            pw.close();
+        } catch (Exception ignored) {}
+    }
+
+    @Before
+    public void setUp() throws IOException {
+        // Prepare the test data
+        resetMessageLog();
+
+        // Initialize the MessageLog instance
+        messageLog = new MessageLog(new ArrayList<>());
+    }
+
+    @Test
+    public void testUpdateMessages() {
+        // Reset the MessageLog.csv
+        resetMessageLog();
+
+        // Call the method to be tested
+        messageLog.updateMessages();
+
+        // Check if the messages have been updated correctly
+        ArrayList<Message> messages = messageLog.getMessages();
+
+        Message message = messages.get(0);
+        assertEquals("bob@purdue.edu", message.getSenderEmail());
+        assertEquals("jake@purdue.edu", message.getReceiverEmail());
+        assertEquals("Hey!", message.getSenderView());
+        assertEquals("Hey!", message.getReceiverView());
+        assertEquals(1699681722, message.getTimestamp());
+        assertFalse(message.isEdited());
+    }
+
+    @Test
+    public void testSendMessage() {
+        // Reset the MessageLog.csv
+        resetMessageLog();
+
+        // Call the method to be tested
+        Customer customer = new Customer("test1@purdue.edu", "test");
+        Seller seller = new Seller("test2@purdue.edu", "test");
+
+        long timestamp = Instant.now().getEpochSecond();
+        messageLog.sendMessage("Hello!", seller, customer);
+
+        // Check if the message has been sent correctly
+        messageLog.updateMessages();
+        ArrayList<Message> messages = messageLog.getMessages();
+
+        Message latestMessage = messages.get(messages.size() - 1);
+
+        assertEquals("Hello!", latestMessage.getSenderView());
+        assertEquals("Hello!", latestMessage.getReceiverView());
+        assertEquals(timestamp, latestMessage.getTimestamp());
+        assertFalse(latestMessage.isEdited());
+    }
+
+    @Test
+    public void testEditMessage() {
+        // Reset the MessageLog.csv
+        resetMessageLog();
+
+        // Call the method to be tested
+        Customer customer = new Customer("test1@purdue.edu", "test");
+        Seller seller = new Seller("test2@purdue.edu", "test");
+
+        long timestamp = Instant.now().getEpochSecond();
+        messageLog.sendMessage("Hello!", seller, customer);
+
+        messageLog.editMessage("Hello!", "Hey!", seller.getEmail(),
+                customer.getEmail());
+
+        // Check if the message has been edited correctly
+        messageLog.updateMessages();
+        ArrayList<Message> messages = messageLog.getMessages();
+
+        Message latestMessage = messages.get(messages.size() - 1);
+
+        assertEquals("Hey!", latestMessage.getSenderView());
+        assertEquals("Hey!", latestMessage.getReceiverView());
+        assertEquals(timestamp, latestMessage.getTimestamp());
+        assertTrue(latestMessage.isEdited());
+    }
+
+    @Test
+    public void testImportMessages() {
+        wipeMessageLog();
+
+        // Make import file
+        try (PrintWriter pw = new PrintWriter(new FileWriter("input.txt"))) {
+            pw.println("bob@purdue.edu 2023-11-11 00:48:42 Hey!");
+            pw.println("jake@purdue.edu 2023-11-11 00:51:10 Hey there!");
+            pw.println("bob@purdue.edu 2023-11-11 00:53:17 Do you still have " +
+                    "item #8?");
+            pw.println("jake@purdue.edu 2023-11-11 01:24:30 Yes! Are you " +
+                    "interested?");
+            pw.println("bob@purdue.edu 2023-11-11 01:25:10 Yes, I am!");
+            pw.print("jake@purdue.edu 2023-11-11 01:25:30 Great! Let's meet " +
+                    "up in that case.");
+        } catch (Exception ignored) {}
+
+        // Call the method to be tested
+        boolean a = new MessageLog().importMessages("input.txt");
+
+        // Check if import was successful
+        assertTrue(a);
+
+        // Check if the messages have been imported correctly
+        messageLog.updateMessages();
+        ArrayList<Message> messages = messageLog.getMessages();
+
+        Message message = messages.get(0);
+        System.out.println(message.getSenderEmail());
+        System.out.println(message.getReceiverEmail());
+        System.out.println(message.getSenderView());
+        System.out.println(message.getReceiverView());
+        System.out.println(message.getTimestamp());
+        System.out.println(message.isEdited());
+    }
+}
