@@ -224,30 +224,48 @@ public class MessageLog {
 
     public void editMessage(String oldMsg, String newMsg, String user1email,
                             String user2email) {
-        try {
-            //creates temp file to write csv to and replaces the message you
-            // want to change with the new one
-            // renames the temp file to the correct/old file name and deletes
-            // the old one
-            File old = new File("data" + "/MessageLog.csv");
-            BufferedReader br = new BufferedReader(new FileReader(old));
-            File temp = new File("temp.csv");
-            PrintWriter pw = new PrintWriter(new FileWriter(temp));
-            String line = br.readLine(); //ignores the first line oof labels
-            line = br.readLine();
-            while (line != null) {
-                String[] message = line.split(",");
-                if (message[0].equalsIgnoreCase(user1email) && message[1].equalsIgnoreCase(user2email) && message[2].equalsIgnoreCase(oldMsg)) {
-                    pw.println(message[0] + "," + message[1] + "," + newMsg + "," + newMsg + "," + Instant.now().getEpochSecond() + ",true");
-                    pw.flush();
-                } else {
-                    pw.println(line);
-                    pw.flush();
-                }
+        try (BufferedReader br = new BufferedReader(new FileReader("data" +
+                "/MessageLog.csv"))) {
+            try (PrintWriter pw = new PrintWriter(new FileWriter("temp/temp" +
+                    ".csv"))) {
+                //creates temp file to write csv to and replaces the message you
+                // want to change with the new one
+                // renames the temp file to the correct/old file name and deletes
+                // the old one
+
+                pw.println("Sender,Receiver,SenderView,ReceiverView,Time,Edited");
+
+                // Skip the first line containing the headers
+                String line = br.readLine();
+
                 line = br.readLine();
+                while (line != null) {
+                    String[] message = line.split(",");
+                    if (message[0].equalsIgnoreCase(user1email) && message[1].equalsIgnoreCase(user2email) && message[2].equalsIgnoreCase(oldMsg)) {
+                        pw.println(message[0] + "," + message[1] + "," + newMsg + "," + newMsg + "," + Instant.now().getEpochSecond() + ",true");
+                        pw.flush();
+                    } else {
+                        pw.println(line);
+                        pw.flush();
+                    }
+                    line = br.readLine();
+                }
+
             }
-            old.delete();
-            temp.renameTo(old);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        try (FileInputStream fis = new FileInputStream("temp/temp.csv")) {
+            try (FileOutputStream fos = new FileOutputStream("data" +
+                    "/MessageLog.csv")) {
+
+                byte[] buffer = new byte[1024];
+                int bytesRead;
+                while ((bytesRead = fis.read(buffer)) != -1) {
+                    fos.write(buffer, 0, bytesRead);
+                }
+            }
         } catch (IOException e) {
             e.printStackTrace();
         }
