@@ -11,6 +11,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+/**
+ * this program stores all of the users' messages and calcualtes the statistics for each seller and customer
+ * @author David Panek and Aniruddh Srivastava
+ * @version 11/13/23
+ */
 public class MessageLog {
     //fields
     // each store that has ever been created
@@ -95,8 +100,13 @@ public class MessageLog {
                 MessageLog.customers.add(sender);
             }
             // calculates the number of messages each store receives
-            MessageLog.numMSG.set(stores.indexOf(store),
-                                  MessageLog.numMSG.get(stores.indexOf(store)) + 1);
+            if(MessageLog.stores.indexOf(store)<0){
+                stores.add(store);
+                numMSG.add(1);
+            } else {
+                MessageLog.numMSG.set(stores.indexOf(store),
+                                      MessageLog.numMSG.get(stores.indexOf(store)) + 1);
+            }
 
             // keeps track of the number of messages a customer has sent to
             // each store

@@ -3,7 +3,14 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
-public class Seller extends Account{
+/**
+ * Seller.java
+ * This Class extends the Account class and allows for adding stores
+ * @author Adya Pattanaik
+ * @version 11/13/23
+ */
+
+public class Seller extends Account {
 
     private ArrayList<String> stores;
 
