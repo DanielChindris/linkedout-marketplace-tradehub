@@ -302,8 +302,8 @@ public class Main {
                                                 //messageLog.deleteMessage(message, );
 
                                             } else if (messageLogOption.equals("4")) {
-                                                messageLog.exportMessages(currentUser.getEmail(), recipient.getEmail());
-                                                System.out.println("Conservation has been exported successfully!");
+                                                String filename = messageLog.exportMessages(currentUser.getEmail(), recipient.getEmail());
+                                                System.out.println("Your conservation has been exported successfully to the file called: " + filename);
 
                                             } else if (messageLogOption.equals("5")) {
                                                 System.out.println("Please enter the filename of the .txt file you would like to import:");
@@ -414,8 +414,8 @@ public class Main {
                                                 //messageLog.deleteMessage(message, );
 
                                             } else if (messageLogOption.equals("4")) {
-                                                messageLog.exportMessages(currentUser.getEmail(), recipient.getEmail());
-                                                System.out.println("Conservation has been exported successfully!");
+                                                String filename = messageLog.exportMessages(currentUser.getEmail(), recipient.getEmail());
+                                                System.out.println("Your conservation has been exported successfully to the file called: " + filename);
 
                                             } else if (messageLogOption.equals("5")) {
                                                 System.out.println("Please enter the filename of the .txt file you would like to import:");
