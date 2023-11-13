@@ -69,10 +69,12 @@ public class MessageLog {
         messages = messages;
     }
 
-    public void sendMessage(String msg, Customer sender, Seller receiver,
+    public void sendMessage(String rawMsg, Customer sender, Seller receiver,
                             String store) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
+
+        String msg = rawMsg.replaceAll(",", ";");
         try {
             PrintWriter pw = new PrintWriter(new FileWriter("data" +
                     "/MessageLog.csv", true));
@@ -122,9 +124,12 @@ public class MessageLog {
     }
 
     // sendMessage method for when a Customer directly messages a Seller rather than through a store
-    public void sendMessage(String msg, Customer sender, Seller receiver) {
+    public void sendMessage(String rawMsg, Customer sender, Seller receiver) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
+
+        String msg = rawMsg.replaceAll(",", ";");
+
         try {
             PrintWriter pw = new PrintWriter(new FileWriter("data" +
                     "/MessageLog.csv", true));
@@ -142,9 +147,12 @@ public class MessageLog {
         }
     }
 
-    public void sendMessage(String msg, Seller sender, Customer receiver) {
+    public void sendMessage(String rawMsg, Seller sender, Customer receiver) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
+
+        String msg = rawMsg.replaceAll(",", ";");
+
         if (!sellers.contains(sender)) {
             sellers.add(sender);
         }
@@ -164,8 +172,11 @@ public class MessageLog {
 
     // for this I basically rewrite the csv without the deleted message for
     // that person
-    public String deleteMessage(String msg, String senderEmail,
+    public String deleteMessage(String rawMsg, String senderEmail,
                               String receiverEmail) {
+
+        String msg = rawMsg.replaceAll(",", ";");
+
         try {
             //creates temp file to write csv to and just ignores/ excludes
             // message to be deleted
@@ -200,8 +211,11 @@ public class MessageLog {
         return "Message not Found! No edits were made!";
     }
 
-    public String editMessage(String oldMsg, String newMsg, String user1email,
+    public String editMessage(String oldMsg, String rawMsg, String user1email,
                             String user2email) {
+
+        String newMsg = rawMsg.replaceAll(",", ";");
+
         String result = "Message not Found! No edits were made!";
         try (BufferedReader br = new BufferedReader(new FileReader("data" +
                 "/MessageLog.csv"))) {
@@ -291,7 +305,7 @@ public class MessageLog {
                 String formattedDateTime =
                         localDateTime.format(DateTimeFormatter.ofPattern(
                                 "yyyy-MM-dd HH:mm:ss"));
-                System.out.println(message.getSenderEmail() + " " + formattedDateTime + " " + message.getSenderView());
+                System.out.println(message.getSenderEmail() + " " + formattedDateTime + " " + message.getSenderView().replaceAll(";", ","));
             } else if (message.getReceiverEmail().equals(user1email) && message.getSenderEmail().equals(user2email)) {
                 if (message.getReceiverView().isEmpty()) {
                     continue;
@@ -303,13 +317,14 @@ public class MessageLog {
                 String formattedDateTime =
                         localDateTime.format(DateTimeFormatter.ofPattern(
                                 "yyyy-MM-dd HH:mm:ss"));
-                System.out.println(message.getSenderEmail() + " " + formattedDateTime + " " + message.getReceiverView());
+                System.out.println(message.getSenderEmail() + " " + formattedDateTime + " " + message.getReceiverView().replaceAll(";", ","));
             }
         }
     }
 
     public boolean importMessages(String fileName) {
         if (!(new File(fileName).isFile())) {
+            System.out.println("File does not exist");
             return false;
         }
 
