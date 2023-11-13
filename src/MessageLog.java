@@ -365,18 +365,18 @@ public class MessageLog {
         return true;
     }
 
-    public String exportMessages(Account user1, Account user2) {
+    public String exportMessages(String user1email, String user2email) {
         this.updateMessages();
         String fileName =
-                "output/" + user1.getEmail() + "-" + user2.getEmail() + ".csv";
+                "output/" + user1email + "-" + user2email + ".csv";
 
         try (PrintWriter pw = new PrintWriter(new FileOutputStream(fileName))) {
-            pw.println(user1.getEmail() + "," + user2.getEmail() + ",Message,"
+            pw.println(user1email + "," + user2email + ",Message,"
                     + "Time,Edited");
 
             for (Message message : this.messages) {
-                if ((message.getSenderEmail().equals(user1.getEmail()) && message.getReceiverEmail().equals(user2.getEmail())) || (message.getReceiverEmail().equals(user1.getEmail()) && message.getSenderEmail().equals(user2.getEmail()))) {
-                    pw.println(message.toCSVFormat(user1.getEmail()));
+                if ((message.getSenderEmail().equals(user1email) && message.getReceiverEmail().equals(user2email)) || (message.getReceiverEmail().equals(user1email) && message.getSenderEmail().equals(user2email))) {
+                    pw.println(message.toCSVFormat(user1email));
                 }
             }
         } catch (Exception e) {
