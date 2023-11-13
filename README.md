@@ -85,7 +85,8 @@ ___
         * Returns the data of this Message as viewed by both the sender and recipient as a `String` in the format 
           of the `MessageLog.csv`
 5. `MessageLog.java`
-   * Compiles messages between a seller and a customer and has methods regarding the editing and statistics of messaging
+   * Compiles messages between a seller and a customer and has methods regarding the editing, statistics, importing, 
+     and exporting of messaging
     * Properties:
       * `private static ArrayList<String> stores` - The list of every store created
       * `private static ArrayList<Integer> numMSG` - num of messages each store has received, keeps track of the 
@@ -104,14 +105,18 @@ ___
         * adds the given store to the universal list `stores`
       * `public void printLog()`
         * prints out this MessageLog to `System.out`
-      * `public void sendMessage(String msg, Customer sender, Seller receiver, String store)`
+      * `public void sendMessage(String rawMsg, Customer sender, Seller receiver, String store)`
         * Customer sends a message to the store and seller and updates the MessageLog.csv file appropriately
-      * `public void sendMessage(String msg, Seller sender, Customer receiver, String store)`
+      * `public void sendMessage(String rawMsg, Customer sender, Seller receiver)`
+        * Customer sends a message directly to a seller and updates the MessageLog.csv file appropriately
+      * `public void sendMessage(String rawMsg, Seller sender, Customer receiver)`
          * Seller sends a message to the customer and updates the MessageLog.csv file appropriately
-      * `public void deleteMessage(String msg, Account sender, Account receiver)`
-        * Deletes the message for the sender and updates the MessageLog.csv file appropriately
-      * `public void editMessage(String oldMsg, String newMsg, Account sender, Account receiver)`
-        * Edits the message for both the sender and recipient and updates the MessageLog.csv file appropriately
+      * `public String deleteMessage(String rawMsg, String senderEmail, String receiverEmail)`
+        * Deletes the message for the sender and updates the MessageLog.csv file appropriately, returning a string 
+          indicating whether the deletion was successful or not
+      * `public String editMessage(String oldMsg, String rawMsg, String user1email, String user2email)`
+        * Edits the message for both the sender and recipient and updates the MessageLog.csv file appropriately, 
+          returning a String indicating whether the edit was successful or not
       * `public void updateMessages()`
         * Reads the MessageLog.csv file to populate/update the `messages` ArrayList
       * `public void printMessages(Account user1, Account user2)`
@@ -120,10 +125,16 @@ ___
         * Imports a message log through a txt file
       * `public String exportMessages(Account user1, Account user2)`
         * Exports a message log as a csv file and returns the filename
-      * `public void getStats(Seller seller)`
-        * Prints the stats for a given seller to System.out
+      * `public String getStats(Seller seller)`
+        * Returns the stats for a given seller
       * `public String getStats(Customer cust)`
-        * Prints the stats for a given customer to System.out
+        * Returns the stats for a given customer
+      * `public String sortDashboard(Seller seller)`
+        * Returns the sorted stats for the seller
+      * `public String sortDashboard(Customer cust)`
+        * Returns the sorted stats for the customer
+      * `public ArrayList<String> sort_Store(ArrayList<String> stores1, ArrayList<Integer> nums)`
+        * A helper method that returns an Arraylist of all stores sorted by their words received
 6. `Main.java`
    * handles the user interaction via `Scanner` and is the main vehicle behind the Messaging System by utilizing the 
      other classes.
