@@ -60,14 +60,6 @@ public class MessageLog {
         }
     }
 
-    //methods
-    public void printLog() {
-        for (int i = 0; i < messages.size(); i++) {
-            System.out.println(messages.get(i).toString());
-            System.out.println();
-        }
-    }
-
     public ArrayList<Message> getMessages() {
         return messages;
     }
