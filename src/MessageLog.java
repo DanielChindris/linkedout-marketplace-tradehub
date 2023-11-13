@@ -30,8 +30,8 @@ public class MessageLog {
     private static ArrayList<Message> messages;
 
     //constructor
-    public MessageLog(ArrayList<Message> messages) {
-        messages = messages;
+    public MessageLog(ArrayList<Message> pMessages) {
+        messages = pMessages;
         File dir = new File("temp");
         if (!dir.exists()){
             dir.mkdir();
