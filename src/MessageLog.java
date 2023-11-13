@@ -368,7 +368,8 @@ public class MessageLog {
     public String exportMessages(String user1email, String user2email) {
         this.updateMessages();
         String fileName =
-                "output/" + user1email + "-" + user2email + ".csv";
+                "output/" + user1email.split("@")[0] + "-" + user2email.split("@")[0] +
+                        ".csv";
 
         try (PrintWriter pw = new PrintWriter(new FileOutputStream(fileName))) {
             pw.println(user1email + "," + user2email + ",Message,"
