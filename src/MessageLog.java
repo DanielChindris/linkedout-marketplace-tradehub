@@ -225,8 +225,8 @@ public class MessageLog {
         }
     }
 
-    public void editMessage(String oldMsg, String newMsg, Account sender,
-                            Account receiver) {
+    public void editMessage(String oldMsg, String newMsg, String user1email,
+                            String user2email) {
         try {
             //creates temp file to write csv to and replaces the message you
             // want to change with the new one
@@ -240,7 +240,7 @@ public class MessageLog {
             line = br.readLine();
             while (line != null) {
                 String[] message = line.split(",");
-                if (message[0].equalsIgnoreCase(sender.getEmail()) && message[1].equalsIgnoreCase(receiver.getEmail()) && message[2].equalsIgnoreCase(oldMsg)) {
+                if (message[0].equalsIgnoreCase(user1email) && message[1].equalsIgnoreCase(user2email) && message[2].equalsIgnoreCase(oldMsg)) {
                     pw.println(message[0] + "," + message[1] + "," + newMsg + "," + newMsg + "," + Instant.now().getEpochSecond() + ",true");
                     pw.flush();
                 } else {
