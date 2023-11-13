@@ -2,6 +2,13 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
 
+/**
+ * Account.java
+ * This Class serves as the SuperClass for both Customer.java and Seller.java
+ * @author Adya Pattanaik
+ * @version 11/13/23
+ */
+
 public class Account {
 
     private String email;
@@ -17,7 +24,8 @@ public class Account {
     }
 
     public void storeAccountDetails() {
-        try (PrintWriter pw = new PrintWriter(new FileWriter("data/Accounts.csv", true), true)) {
+        try (PrintWriter pw =
+                     new PrintWriter(new FileWriter("data/Accounts.csv", true), true)) {
             pw.write(email + "," + password + "," + type + ",-\n");
         } catch (Exception e) {
             throw new RuntimeException(e);
