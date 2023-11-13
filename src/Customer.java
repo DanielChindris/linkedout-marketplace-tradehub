@@ -14,8 +14,8 @@ public class Customer extends Account {
 
     }
     public void addWord(int indexOfMap, String word){
-        Integer occurance = (Integer) maps.get(indexOfMap).get(word);
-        maps.get(indexOfMap).replace(word,occurance + (Integer)1);
+        Integer occurrence = (Integer) maps.get(indexOfMap).get(word);
+        maps.get(indexOfMap).replace(word,occurrence + (Integer)1);
     }
     public ArrayList<HashMap> getMaps() {
         return maps;
@@ -31,7 +31,7 @@ public class Customer extends Account {
         numMSG.set(indexOfStore, numMessage + 1);
     }
     public void addStore(String storeName){
-        HashMap<String,Integer> map = new HashMap<String,Integer>();
+        HashMap<String,Integer> map = new HashMap<>();
         maps.add(map);
         stores.add(storeName);
         numMSG.add(1);
