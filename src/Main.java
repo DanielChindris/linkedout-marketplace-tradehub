@@ -226,7 +226,7 @@ public class Main {
                                         String[] sellerInfo = next.split(",");
                                         if (sellerInfo[2].equals("Seller")) {
                                             noStores = false;
-                                            if (!sellerInfo[3].equals(" ")) {
+                                            if (!sellerInfo[3].equals("-")) {
                                                 String[] everyStore = sellerInfo[3].split(";");
                                                 for (int i = 0; i < everyStore.length; i++) {
                                                     if (!everyStore[i].equals(" ")) {
