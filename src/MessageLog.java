@@ -208,7 +208,7 @@ public class MessageLog {
 
     // for this I basically rewrite the csv without the deleted message for
     // that person
-    public void deleteMessage(String msg, String senderEmail,
+    public String deleteMessage(String msg, String senderEmail,
                               String receiverEmail) {
         try {
             //creates temp file to write csv to and just ignores/ excludes
@@ -221,10 +221,12 @@ public class MessageLog {
             PrintWriter pw = new PrintWriter(new FileWriter(temp));
             String line = br.readLine(); //ignores the first line oof labels
             line = br.readLine();
+            boolean found = false;
             while (line != null) {
                 String[] message = line.split(",");
                 if (message[0].equalsIgnoreCase(senderEmail) && message[1].equalsIgnoreCase(receiverEmail) && message[2].equalsIgnoreCase(msg)) {
                     pw.println(message[0] + "," + message[1] + "," + "" + "," + message[3] + "," + LocalDateTime.now());
+                    found = true;
                     pw.flush();
                 } else {
                     pw.println(message[0] + "," + message[1] + "," + message[2] + "," + message[3] + "," + LocalDateTime.now());
@@ -234,13 +236,17 @@ public class MessageLog {
             }
             old.delete();
             temp.renameTo(old);
+            if (found)
+                return "Edit was Successful!";
         } catch (IOException e) {
             e.printStackTrace();
         }
+        return "Message not Found! No edits were made!";
     }
 
-    public void editMessage(String oldMsg, String newMsg, String user1email,
+    public String editMessage(String oldMsg, String newMsg, String user1email,
                             String user2email) {
+        String result = "Message not Found! No edits were made!";
         try (BufferedReader br = new BufferedReader(new FileReader("data" +
                 "/MessageLog.csv"))) {
             try (PrintWriter pw = new PrintWriter(new FileWriter("temp/temp" +
@@ -256,12 +262,13 @@ public class MessageLog {
 
                 // Skip the first line containing the headers
                 String line = br.readLine();
-
+                boolean found = false;
                 line = br.readLine();
                 while (line != null) {
                     String[] message = line.split(",");
                     if (message[0].equalsIgnoreCase(user1email) && message[1].equalsIgnoreCase(user2email) && message[2].equalsIgnoreCase(oldMsg)) {
                         pw.println(message[0] + "," + message[1] + "," + newMsg + "," + newMsg + "," + Instant.now().getEpochSecond() + ",true");
+                        found = true;
                         pw.flush();
                     } else {
                         pw.println(line);
@@ -269,7 +276,10 @@ public class MessageLog {
                     }
                     line = br.readLine();
                 }
-
+                if (found)
+                    result = "Edit was Successful!";
+            } catch (IOException e) {
+                e.printStackTrace();
             }
         } catch (IOException e) {
             e.printStackTrace();
@@ -288,6 +298,7 @@ public class MessageLog {
         } catch (IOException e) {
             e.printStackTrace();
         }
+        return result;
     }
 
     public void updateMessages() {
