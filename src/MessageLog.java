@@ -121,6 +121,27 @@ public class MessageLog {
         }
     }
 
+    // sendMessage method for when a Customer directly messages a Seller rather than through a store
+    public void sendMessage(String msg, Customer sender, Seller receiver) {
+        // when the user selects a store to message just store that so this
+        // method can work, makes this a lot easier
+        try {
+            PrintWriter pw = new PrintWriter(new FileWriter("data" +
+                    "/MessageLog.csv", true));
+            pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + Instant.now().getEpochSecond() + ",false");
+            pw.flush();
+            if (!sellers.contains(receiver)) {
+                sellers.add(receiver);
+            }
+            if (!customers.contains(sender)) {
+                customers.add(sender);
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
     public void sendMessage(String msg, Seller sender, Customer receiver) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
