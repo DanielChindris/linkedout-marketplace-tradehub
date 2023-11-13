@@ -227,7 +227,7 @@ public class MessageLog {
         String result = "Message not Found! No edits were made!";
         try (BufferedReader br = new BufferedReader(new FileReader("data" +
                 "/MessageLog.csv"))) {
-            try (PrintWriter pw = new PrintWriter(new FileWriter("temp/temp" +
+            try (PrintWriter pw = new PrintWriter(new FileWriter("data/temp" +
                     ".csv"))) {
                 //creates temp file to write csv to and replaces the message you
                 // want to change with the new one
@@ -263,7 +263,7 @@ public class MessageLog {
             e.printStackTrace();
         }
 
-        try (FileInputStream fis = new FileInputStream("temp/temp.csv")) {
+        try (FileInputStream fis = new FileInputStream("data/temp.csv")) {
             try (FileOutputStream fos = new FileOutputStream("data" +
                     "/MessageLog.csv")) {
 
@@ -407,7 +407,7 @@ public class MessageLog {
     public String exportMessages(String user1email, String user2email) {
         this.updateMessages();
         String fileName =
-                "output/" + user1email.split("@")[0] + "-" + user2email.split("@")[0] + ".csv";
+                "data/" + user1email.split("@")[0] + "-" + user2email.split("@")[0] + ".csv";
 
         try (PrintWriter pw = new PrintWriter(new FileOutputStream(fileName))) {
             pw.println(user1email + "," + user2email + ",Message," + "Time," +
