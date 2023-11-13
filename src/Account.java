@@ -14,8 +14,11 @@ public class Account {
         this.email = email;
         this.password = password;
         this.type = type;
+    }
+
+    public void storeAccountDetails() {
         try (PrintWriter pw = new PrintWriter(new FileWriter("Accounts.csv", true), true)) {
-            pw.write(email + "," + password + "," + type + ",\n");
+            pw.write(email + "," + password + "," + type + ",-\n");
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
