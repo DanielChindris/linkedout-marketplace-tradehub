@@ -31,6 +31,11 @@ public class MessageLog {
         this.messages = messages;
     }
 
+    public MessageLog() {
+        this.messages = new ArrayList<>();
+        this.updateMessages();
+    }
+
     public static void addStore(String store) {
         // used to add a store to stores arraylist when a new one is created
         if (!stores.contains(store)) {
@@ -85,7 +90,7 @@ public class MessageLog {
             }
             // calculates the number of messages each store receives
             numMSG.set(stores.indexOf(store),
-                       numMSG.get(stores.indexOf(store)) + 1);
+                    numMSG.get(stores.indexOf(store)) + 1);
 
             // keeps track of the number of messages a customer has sent to
             // each store
@@ -111,7 +116,8 @@ public class MessageLog {
             for (int i = 0; i < word.length; i++) {
                 int indexOfStore = sender.getStores().indexOf(store);
                 // adds 1 to the number of occurances to the map for each word
-                //index of store is equal to the index of map in the customer class
+                //index of store is equal to the index of map in the customer
+                // class
                 sender.addWord(indexOfStore, word[i]);
             }
 
@@ -132,7 +138,7 @@ public class MessageLog {
         try {
             // adds the message to the end of the csv
             PrintWriter pw = new PrintWriter(new FileWriter("data" +
-                                                                    "/MessageLog.csv", true));
+                    "/MessageLog.csv", true));
             pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + Instant.now().getEpochSecond() + ",false");
             pw.flush();
             // calculates the number of messages each store receives
@@ -249,8 +255,7 @@ public class MessageLog {
 
     public void updateMessages() {
         try (BufferedReader reader =
-                     new BufferedReader(new FileReader("data" + "/MessageLog" +
-                                                               ".csv"))) {
+                     new BufferedReader(new FileReader("data" + "/MessageLog" + ".csv"))) {
             String line;
             reader.readLine(); // Skip the first line containing the headers
             this.messages = new ArrayList<>();
@@ -258,8 +263,8 @@ public class MessageLog {
             while ((line = reader.readLine()) != null) {
                 String[] message = line.split(",");
                 messages.add(new Message(message[0], message[1], message[2],
-                                         message[3], Long.parseLong(message[4]),
-                                         Boolean.parseBoolean(message[5])));
+                        message[3], Long.parseLong(message[4]),
+                        Boolean.parseBoolean(message[5])));
 
             }
         } catch (IOException e) {
@@ -267,11 +272,11 @@ public class MessageLog {
         }
     }
 
-    public void printMessages(Account user1, Account user2) {
+    public void printMessages(String user1email, String user2email) {
         this.updateMessages();
         for (Message message : this.messages) {
 
-            if (message.getSenderEmail().equals(user1.getEmail()) && message.getReceiverEmail().equals(user2.getEmail())) {
+            if (message.getSenderEmail().equals(user1email) && message.getReceiverEmail().equals(user2email)) {
                 Instant instant = Instant.ofEpochMilli(message.getTimestamp());
                 LocalDateTime localDateTime = LocalDateTime.ofInstant(instant
                         , ZoneId.systemDefault());
@@ -279,7 +284,7 @@ public class MessageLog {
                         localDateTime.format(DateTimeFormatter.ofPattern(
                                 "yyyy-MM-dd HH:mm:ss"));
                 System.out.println(message.getSenderEmail() + " " + formattedDateTime + " " + message.getSenderView());
-            } else if (message.getReceiverEmail().equals(user1.getEmail()) && message.getSenderEmail().equals(user2.getEmail())) {
+            } else if (message.getReceiverEmail().equals(user1email) && message.getSenderEmail().equals(user2email)) {
                 Instant instant = Instant.ofEpochMilli(message.getTimestamp());
                 LocalDateTime localDateTime = LocalDateTime.ofInstant(instant
                         , ZoneId.systemDefault());
@@ -296,8 +301,9 @@ public class MessageLog {
             return false;
         }
 
-        String patternString = "(\\S+) (\\d{4}-\\d{2}-\\d{2} " + "\\d{2}:\\d" +
-                "{2}:\\d{2}) (.*)";
+        String patternString =
+                "(\\S+) (\\d{4}-\\d{2}-\\d{2} " + "\\d{2}:\\d" + "{2}:\\d{2})" +
+                        " (.*)";
         Pattern pattern = Pattern.compile(patternString);
 
         Set<String> uniqueEmails;
@@ -329,7 +335,7 @@ public class MessageLog {
         try (BufferedReader reader =
                      new BufferedReader(new FileReader(fileName))) {
             try (PrintWriter pw = new PrintWriter(new FileWriter("data" +
-                                                                         "/MessageLog.csv", true))) {
+                    "/MessageLog.csv", true))) {
                 String line;
 
                 while ((line = reader.readLine()) != null) {
@@ -343,7 +349,7 @@ public class MessageLog {
                             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
                     LocalDateTime dateTime = LocalDateTime.parse(time,
-                                                                 formatter);
+                            formatter);
                     Instant instant =
                             dateTime.atZone(ZoneId.systemDefault()).toInstant();
 
@@ -363,18 +369,18 @@ public class MessageLog {
         return true;
     }
 
-    public String exportMessages(Account user1, Account user2) {
+    public String exportMessages(String user1email, String user2email) {
         this.updateMessages();
         String fileName =
-                "output/" + user1.getEmail() + "-" + user2.getEmail() + ".csv";
+                "output/" + user1email.split("@")[0] + "-" + user2email.split("@")[0] + ".csv";
 
         try (PrintWriter pw = new PrintWriter(new FileOutputStream(fileName))) {
-            pw.println(user1.getEmail() + "," + user2.getEmail() + ",Message,"
-                               + "Time,Edited");
+            pw.println(user1email + "," + user2email + ",Message," + "Time," +
+                    "Edited");
 
             for (Message message : this.messages) {
-                if ((message.getSenderEmail().equals(user1.getEmail()) && message.getReceiverEmail().equals(user2.getEmail())) || (message.getReceiverEmail().equals(user1.getEmail()) && message.getSenderEmail().equals(user2.getEmail()))) {
-                    pw.println(message.toCSVFormat(user1.getEmail()));
+                if ((message.getSenderEmail().equals(user1email) && message.getReceiverEmail().equals(user2email)) || (message.getReceiverEmail().equals(user1email) && message.getSenderEmail().equals(user2email))) {
+                    pw.println(message.toCSVFormat(user1email));
                 }
             }
         } catch (Exception e) {
@@ -395,7 +401,7 @@ public class MessageLog {
         String str4 = "";
         int max5 = -1;
         String str5 = "";
-        String str = "Messages each store has received from each customer\n";
+        String str = "Messages each store has received from each customer:\n";
         // list of stores by the # of messages they have received
         for (int i = 0; i < seller.getStores().size(); i++) {
             // prints name of each of the seller's stores one at a time
@@ -418,16 +424,16 @@ public class MessageLog {
                         if (values.get(k) > max1) {
                             max1 = values.get(k);
                             str1 = keys[k];
-                        } else if (values.get(k) > max2) {
+                        } else if (values.get(k) > max2){
                             max2 = values.get(k);
                             str2 = keys[k];
-                        } else if (values.get(k) > max3) {
+                        } else if (values.get(k) > max3){
                             max3 = values.get(k);
                             str3 = keys[k];
-                        } else if (values.get(k) > max4) {
+                        } else if (values.get(k) > max4){
                             max4 = values.get(k);
                             str4 = keys[k];
-                        } else if (values.get(k) > max5) {
+                        } else if (values.get(k) > max5){
                             max5 = values.get(k);
                             str5 = keys[k];
                         }
@@ -443,11 +449,7 @@ public class MessageLog {
         String most_common_words = "";
         ArrayList<String> common_words = new ArrayList<>();
         ArrayList<String> sorted_customers = new ArrayList<String>();
-        //sorted_customers.addAll(stores);
         ArrayList<Integer> sorted_nums = new ArrayList<Integer>();
-        //sorted_nums.addAll(seller.get);
-        // move these 2 statements after creating og list and before printing
-
 
         //printing of sorted dashboard
         //creating max occurrence variables ->
@@ -487,16 +489,16 @@ public class MessageLog {
                         if (values.get(k) > max1) {
                             max1 = values.get(k);
                             str1 = keys[k];
-                        } else if (values.get(k) > max2) {
+                        } else if (values.get(k) > max2){
                             max2 = values.get(k);
                             str2 = keys[k];
-                        } else if (values.get(k) > max3) {
+                        } else if (values.get(k) > max3){
                             max3 = values.get(k);
                             str3 = keys[k];
-                        } else if (values.get(k) > max4) {
+                        } else if (values.get(k) > max4){
                             max4 = values.get(k);
                             str4 = keys[k];
-                        } else if (values.get(k) > max5) {
+                        } else if (values.get(k) > max5){
                             max5 = values.get(k);
                             str5 = keys[k];
                         }
