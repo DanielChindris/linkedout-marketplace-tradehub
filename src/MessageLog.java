@@ -454,27 +454,30 @@ public class MessageLog {
         return nums;
     }
     public String sortDashboard(Customer cust){
-        ArrayList<String> sort_stores = new ArrayList<String>();
-        sort_stores.addAll(stores);
-        ArrayList<Integer> nums = new ArrayList<Integer>();
-        nums.addAll(numMSG);
-        sort_stores = sort_Store(sort_stores,nums);
-        nums = sort(nums,sort_stores);
+        ArrayList<String> sorted_stores = new ArrayList<String>();
+        sorted_stores.addAll(stores);
+        ArrayList<Integer> sorted_nums = new ArrayList<Integer>();
+        sorted_nums.addAll(numMSG);
+        sorted_stores = sort_Store(sorted_stores, sorted_nums);
+        sorted_nums = sort(sorted_nums, sorted_stores);
         String str = "Messages each store has received\n";
-        // list of stores by the # of messages they have received
-        for (int i = 0; i < sort_stores.size(); i++) {
+        // list of stores by the # of messages they have received sorted in descending order
+        for (int i = 0; i < sorted_stores.size(); i++) {
             // goes through each store ever created and prints the number of
             // messages it has received
-            str += sort_stores.get(i) + ": " + nums.get(i) + " messages\n";
+            str += sorted_stores.get(i) + ": " + sorted_nums.get(i) + " messages\n";
         }
         str += "Stores you have messaged:\n";
-        ArrayList<String> sort_customer_stores = new ArrayList<String>();
-        sort_customer_stores.addAll(cust.getStores());
-        sort_customer_stores = sort_Store(sort_customer_stores,cust.getnumMSG());
-        for (int i = 0; i < sort_customer_stores.size(); i++) {
+        // list of stores this customer has messaged sorted in descending order by number of messages sne to store
+        ArrayList<String> sorted_customer_stores = new ArrayList<String>();
+        sorted_customer_stores.addAll(cust.getStores());
+        ArrayList<Integer> sorted_customer_nums = new ArrayList<Integer>();
+        sorted_customer_nums.addAll(cust.getnumMSG());
+        sorted_customer_stores = sort_Store(sorted_customer_stores,sorted_customer_nums);
+        for (int i = 0; i < sorted_customer_stores.size(); i++) {
             // prints the number of messages this customer has sent to each
             // of the stores it has messaged
-            str += cust.getStores().get(i) + ": " + cust.getnumMSG().get(i) + " messages\n";
+            str += sorted_customer_stores.get(i) + ": " + sorted_customer_nums.get(i) + " messages\n";
         }
         return str;
     }
