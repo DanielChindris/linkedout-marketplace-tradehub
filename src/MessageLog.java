@@ -8,6 +8,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static java.util.Collections.swap;
+
 public class MessageLog {
     //fields
     // each store that has ever been created
@@ -429,5 +431,22 @@ public class MessageLog {
             str += cust.getStores().get(i) + ": " + cust.getnumMSG().get(i) + " messages\n";
         }
         return str;
+    }
+    public void sort(ArrayList<Integer> nums, ArrayList<String> stores){
+        int max_index = 0;
+        for (int i = 0; i < nums.size()-1; i++) {
+            max_index = i;
+            for (int j = i + 1; j < nums.size(); j++) {
+                if(nums.get(j) > nums.get(max_index)){
+                    max_index = j;
+                }
+            }
+            int temp = nums.get(max_index);
+            nums.set(max_index,nums.get(i));
+            nums.set(i,temp);
+            String temp1 = stores.get(max_index);
+            stores.set(max_index,stores.get(i));
+            stores.set(i,temp1);
+        }
     }
 }
