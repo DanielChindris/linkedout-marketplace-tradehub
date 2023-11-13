@@ -32,11 +32,19 @@ public class MessageLog {
     //constructor
     public MessageLog(ArrayList<Message> messages) {
         messages = messages;
+        File dir = new File("temp");
+        if (!dir.exists()){
+            dir.mkdir();
+        }
     }
 
     public MessageLog() {
         messages = new ArrayList<>();
         this.updateMessages();
+        File dir = new File("temp");
+        if (!dir.exists()){
+            dir.mkdir();
+        }
     }
 
     public static void addStore(String store) {
