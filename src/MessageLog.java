@@ -15,8 +15,8 @@ public class MessageLog {
     //fields
     // each store that has ever been created
     private static ArrayList<String> stores = new ArrayList<>();
-    // num of messages each store has recieved, keeps track of the number of
-    // messages each store has recieved for the
+    // num of messages each store has received, keeps track of the number of
+    // messages each store has received for the
     // stats page
     private static ArrayList<Integer> numMSG = new ArrayList<>();
     // every customer that has ever been created
@@ -42,21 +42,22 @@ public class MessageLog {
     public static void addStore(String store) {
         // used to add a store to stores arraylist when a new one is created
         if (!stores.contains(store)) {
-            stores.add(store);
+            MessageLog.stores.add(store);
+            MessageLog.numMSG.add(0);
         }
     }
 
     public static void addSeller(Seller seller) {
         // used to add a store to stores arraylist when a new one is created
         if (!sellers.contains(seller)) {
-            sellers.add(seller);
+            MessageLog.sellers.add(seller);
         }
     }
 
     public static void addCustomer(Customer customer) {
         // used to add a store to stores arraylist when a new one is created
         if (!customers.contains(customer)) {
-            customers.add(customer);
+            MessageLog.customers.add(customer);
         }
     }
 
@@ -78,33 +79,32 @@ public class MessageLog {
             pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + Instant.now().getEpochSecond() + ",false");
             pw.flush();
             if (!sellers.contains(receiver)) {
-                sellers.add(receiver);
+                MessageLog.sellers.add(receiver);
             }
             if (!customers.contains(sender)) {
-                customers.add(sender);
+                MessageLog.customers.add(sender);
             }
             // calculates the number of messages each store receives
-            numMSG.set(stores.indexOf(store),
-                    numMSG.get(stores.indexOf(store)) + 1);
+            MessageLog.numMSG.set(stores.indexOf(store),
+                                  MessageLog.numMSG.get(stores.indexOf(store)) + 1);
 
             // keeps track of the number of messages a customer has sent to
             // each store
-            if (!customers.get(customers.indexOf(sender)).getStores().contains(store)) {
-                // if there the customer has no message this store before
-                customers.get(customers.indexOf(sender)).addStore(store);
-                //customers.get(customers.indexOf(sender)).getnumMSG().add(1);
+            if (!MessageLog.customers.get(customers.indexOf(sender)).getStores().contains(store)) {
+                // if  the customer has no message this store before
+                MessageLog.customers.get(customers.indexOf(sender)).addStore(store);
             } else {
                 // if the customer has already messaged this store add 1 to
                 // the Num times they message this store in
                 // their private field in their class/object
-                int indexOfCustomer = customers.indexOf(sender);
+                int indexOfCustomer =   MessageLog.customers.indexOf(sender);
                 int indexOfStore =
-                        customers.get(indexOfCustomer).getStores().indexOf(store);
+                        MessageLog.customers.get(indexOfCustomer).getStores().indexOf(store);
                 int nummessage =
-                        customers.get(indexOfCustomer).getnumMSG().get(indexOfStore);
+                        MessageLog.customers.get(indexOfCustomer).getnumMSG().get(indexOfStore);
                 // adds 1 to the num of messages this customer has sent to
                 // that store
-                customers.get(indexOfCustomer).addMSG(indexOfStore, nummessage);
+                MessageLog.customers.get(indexOfCustomer).addMSG(indexOfStore, nummessage);
             }
             String[] word = msg.split(" ");
             // goes through each word in message
@@ -131,10 +131,10 @@ public class MessageLog {
             pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + Instant.now().getEpochSecond() + ",false");
             pw.flush();
             if (!sellers.contains(receiver)) {
-                sellers.add(receiver);
+                MessageLog.sellers.add(receiver);
             }
             if (!customers.contains(sender)) {
-                customers.add(sender);
+                MessageLog.customers.add(sender);
             }
 
         } catch (IOException e) {
@@ -157,50 +157,6 @@ public class MessageLog {
                     "/MessageLog.csv", true));
             pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + Instant.now().getEpochSecond() + ",false");
             pw.flush();
-            // calculates the number of messages each store receives
-            //numMSG.set(stores.indexOf(store), numMSG.get(stores.indexOf
-            // (store)) + 1);
-
-
-            // does the assigning the number of messages each store has
-            // received from each customer
-            /*if (sender.getType().equalsIgnoreCase("Customer")) {
-                if (!customers.get(customers.indexOf(sender)).getStores()
-                .contains(store)) {
-                    customers.get(customers.indexOf(sender)).getStores().add
-                    (store);
-                    customers.get(customers.indexOf(sender)).getnumMSG().add(1);
-                } else {
-                    int indexOfCustomer =customers.indexOf(sender);
-                    int indexOfStore = customers.get(indexOfCustomer)
-                    .getStores().indexOf(store);
-                    int message = customers.get(indexOfCustomer).getnumMSG()
-                    .get(indexOfStore);
-                    customers.get(indexOfCustomer).getnumMSG().set
-                    (indexOfStore,message +1 );
-                }
-            } else if (sender.getType().equalsIgnoreCase("Seller")) {
-                if (!customers.get(customers.indexOf(sender)).getStores()
-                .contains(store)) {
-                    customers.get(customers.indexOf(sender)).getStores().add
-                    (store);
-                    customers.get(customers.indexOf(sender)).getnumMSG().add(1);
-                } else {
-                    int indexOfCustomer =customers.indexOf(sender);
-                    int indexOfStore = customers.get(indexOfCustomer)
-                    .getStores().indexOf(store);
-                    int message = customers.get(indexOfCustomer).getnumMSG()
-                    .get(indexOfStore);
-                    customers.get(indexOfCustomer).getnumMSG().set
-                    (indexOfStore,message +1 );
-                }
-                // this is implemented for the send message where the
-                customer is sending the message
-                for (int i = 0; i < msg.length(); i++) {
-                    int index = seller.getStores().get(seller.getStores()
-                    .indexOf(store));
-                }
-            }*/
         } catch (IOException e) {
             e.printStackTrace();
         }
