@@ -195,7 +195,8 @@ public class MessageLog {
 
     // for this I basically rewrite the csv without the deleted message for
     // that person
-    public void deleteMessage(String msg, Account sender, Account receiver) {
+    public void deleteMessage(String msg, String senderEmail,
+                              String receiverEmail) {
         try {
             //creates temp file to write csv to and just ignores/ excludes
             // message to be deleted
@@ -209,7 +210,7 @@ public class MessageLog {
             line = br.readLine();
             while (line != null) {
                 String[] message = line.split(",");
-                if (message[0].equalsIgnoreCase(sender.getEmail()) && message[1].equalsIgnoreCase(receiver.getEmail()) && message[2].equalsIgnoreCase(msg)) {
+                if (message[0].equalsIgnoreCase(senderEmail) && message[1].equalsIgnoreCase(receiverEmail) && message[2].equalsIgnoreCase(msg)) {
                     pw.println(message[0] + "," + message[1] + "," + "" + "," + message[3] + "," + LocalDateTime.now());
                     pw.flush();
                 } else {
