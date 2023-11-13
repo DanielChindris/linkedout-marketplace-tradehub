@@ -100,8 +100,13 @@ public class MessageLog {
                 MessageLog.customers.add(sender);
             }
             // calculates the number of messages each store receives
-            MessageLog.numMSG.set(stores.indexOf(store),
-                                  MessageLog.numMSG.get(stores.indexOf(store)) + 1);
+            if(MessageLog.stores.indexOf(store)<0){
+                stores.add(store);
+                numMSG.add(1);
+            } else {
+                MessageLog.numMSG.set(stores.indexOf(store),
+                                      MessageLog.numMSG.get(stores.indexOf(store)) + 1);
+            }
 
             // keeps track of the number of messages a customer has sent to
             // each store
