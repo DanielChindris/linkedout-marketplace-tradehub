@@ -434,7 +434,7 @@ public class MessageLog {
         }
         return str;
     }
-    public ArrayList<Integer> sort(ArrayList<Integer> nums, ArrayList<String> stores){
+    public ArrayList<Integer> sort(ArrayList<Integer> nums, ArrayList<String> stores1){
         int max_index = 0;
         for (int i = 0; i < nums.size()-1; i++) {
             max_index = i;
@@ -446,9 +446,9 @@ public class MessageLog {
             int temp = nums.get(max_index);
             nums.set(max_index,nums.get(i));
             nums.set(i,temp);
-            String temp1 = stores.get(max_index);
-            stores.set(max_index,stores.get(i));
-            stores.set(i,temp1);
+            String temp1 = stores1.get(max_index);
+            stores1.set(max_index,stores1.get(i));
+            stores1.set(i,temp1);
 
         }
         return nums;
@@ -468,14 +468,17 @@ public class MessageLog {
             str += sort_stores.get(i) + ": " + nums.get(i) + " messages\n";
         }
         str += "Stores you have messaged:\n";
-        for (int i = 0; i < cust.getStores().size(); i++) {
+        ArrayList<String> sort_customer_stores = new ArrayList<String>();
+        sort_customer_stores.addAll(cust.getStores());
+        sort_customer_stores = sort_Store(sort_customer_stores,cust.getnumMSG());
+        for (int i = 0; i < sort_customer_stores.size(); i++) {
             // prints the number of messages this customer has sent to each
             // of the stores it has messaged
             str += cust.getStores().get(i) + ": " + cust.getnumMSG().get(i) + " messages\n";
         }
         return str;
     }
-    public ArrayList<String> sort_Store(ArrayList<String> stores, ArrayList<Integer> nums){
+    public ArrayList<String> sort_Store(ArrayList<String> stores1, ArrayList<Integer> nums){
         int max_index = 0;
         for (int i = 0; i < nums.size()-1; i++) {
             max_index = i;
@@ -487,11 +490,11 @@ public class MessageLog {
             int temp = nums.get(max_index);
             nums.set(max_index,nums.get(i));
             nums.set(i,temp);
-            String temp1 = stores.get(max_index);
-            stores.set(max_index,stores.get(i));
-            stores.set(i,temp1);
+            String temp1 = stores1.get(max_index);
+            stores1.set(max_index, stores1.get(i));
+            stores1.set(i, temp1);
 
         }
-        return nums;
+        return stores1;
     }
 }
