@@ -27,7 +27,7 @@ public class MessageLog {
     // every seller that has ever been created
     private static ArrayList<Seller> sellers = new ArrayList<>();
 
-    private ArrayList<Message> messages;
+    private static ArrayList<Message> messages;
 
     //constructor
     public MessageLog(ArrayList<Message> messages) {
