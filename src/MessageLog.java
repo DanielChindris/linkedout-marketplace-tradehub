@@ -8,8 +8,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static java.util.Collections.swap;
-
 public class MessageLog {
     //fields
     // each store that has ever been created
@@ -417,6 +415,10 @@ public class MessageLog {
 
 
     public String getStats(Customer cust) {
+        /*ArrayList<String> sort_stores = new ArrayList<String>();
+        sort_stores.addAll(stores);
+        ArrayList<Integer> nums = new ArrayList<Integer>();
+        nums.addAll(numMSG);*/
         String str = "Messages each store has received\n";
         // list of stores by the # of messages they have received
         for (int i = 0; i < stores.size(); i++) {
@@ -432,7 +434,7 @@ public class MessageLog {
         }
         return str;
     }
-    public void sort(ArrayList<Integer> nums, ArrayList<String> stores){
+    public ArrayList<Integer> sort(ArrayList<Integer> nums, ArrayList<String> stores){
         int max_index = 0;
         for (int i = 0; i < nums.size()-1; i++) {
             max_index = i;
@@ -447,6 +449,49 @@ public class MessageLog {
             String temp1 = stores.get(max_index);
             stores.set(max_index,stores.get(i));
             stores.set(i,temp1);
+
         }
+        return nums;
+    }
+    public String sortDashboard(Customer cust){
+        ArrayList<String> sort_stores = new ArrayList<String>();
+        sort_stores.addAll(stores);
+        ArrayList<Integer> nums = new ArrayList<Integer>();
+        nums.addAll(numMSG);
+        sort_stores = sort_Store(sort_stores,nums);
+        nums = sort(nums,sort_stores);
+        String str = "Messages each store has received\n";
+        // list of stores by the # of messages they have received
+        for (int i = 0; i < sort_stores.size(); i++) {
+            // goes through each store ever created and prints the number of
+            // messages it has received
+            str += sort_stores.get(i) + ": " + nums.get(i) + " messages\n";
+        }
+        str += "Stores you have messaged:\n";
+        for (int i = 0; i < cust.getStores().size(); i++) {
+            // prints the number of messages this customer has sent to each
+            // of the stores it has messaged
+            str += cust.getStores().get(i) + ": " + cust.getnumMSG().get(i) + " messages\n";
+        }
+        return str;
+    }
+    public ArrayList<String> sort_Store(ArrayList<String> stores, ArrayList<Integer> nums){
+        int max_index = 0;
+        for (int i = 0; i < nums.size()-1; i++) {
+            max_index = i;
+            for (int j = i + 1; j < nums.size(); j++) {
+                if(nums.get(j) > nums.get(max_index)){
+                    max_index = j;
+                }
+            }
+            int temp = nums.get(max_index);
+            nums.set(max_index,nums.get(i));
+            nums.set(i,temp);
+            String temp1 = stores.get(max_index);
+            stores.set(max_index,stores.get(i));
+            stores.set(i,temp1);
+
+        }
+        return nums;
     }
 }
