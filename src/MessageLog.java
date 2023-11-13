@@ -31,6 +31,11 @@ public class MessageLog {
         this.messages = messages;
     }
 
+    public MessageLog() {
+        this.messages = new ArrayList<>();
+        this.updateMessages();
+    }
+
     public static void addStore(String store) {
         // used to add a store to stores arraylist when a new one is created
         if (!stores.contains(store)) {
