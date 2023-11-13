@@ -181,11 +181,11 @@ public class MessageLog {
             while (line != null) {
                 String[] message = line.split(",");
                 if (message[0].equalsIgnoreCase(senderEmail) && message[1].equalsIgnoreCase(receiverEmail) && message[2].equalsIgnoreCase(msg)) {
-                    pw.println(message[0] + "," + message[1] + "," + "" + "," + message[3] + "," + LocalDateTime.now());
+                    pw.println(message[0] + "," + message[1] + "," + "" + "," + message[3] + "," + message[4] + "," + message[5]);
                     found = true;
                     pw.flush();
                 } else {
-                    pw.println(message[0] + "," + message[1] + "," + message[2] + "," + message[3] + "," + LocalDateTime.now());
+                    pw.println(message[0] + "," + message[1] + "," + message[2] + "," + message[3] + "," + message[4] + "," + message[5]);
                     pw.flush();
                 }
                 line = br.readLine();
