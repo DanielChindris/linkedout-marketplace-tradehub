@@ -563,7 +563,7 @@ public class Main {
                                                 if (!(accountInfo[0].equals(currentUser.getEmail()) &&
                                                         accountInfo[1].equals(currentUser.getPassword()) &&
                                                         accountInfo[2].equals(currentUser.getType()) &&
-                                                        accountInfo[3].equals("-"))) {
+                                                        accountInfo[3].contains("-"))) {
                                                     contentsOfCSV.add(accountInfo[i]);
                                                 }
                                             }
@@ -959,7 +959,7 @@ public class Main {
                                                 if (!(accountInfo[0].equals(currentUser.getEmail()) &&
                                                         accountInfo[1].equals(currentUser.getPassword()) &&
                                                         accountInfo[2].equals(currentUser.getType()) &&
-                                                        accountInfo[3].equals("-"))) {
+                                                        accountInfo[3].contains("-"))) {
                                                     contentsOfCSV.add(accountInfo[i]);
                                                 }
                                             }
