@@ -278,18 +278,24 @@ public class Main {
                                             //call printMessages
                                             messageLog.printMessages(currentUser.getEmail(), recipient.getEmail());
 
-                                            System.out.println("Here are your options:" +
+                                            System.out.println("\nHere are your options:" +
                                                     "\nEnter 1 to create and send a new Message:" +
                                                     "\nEnter 2 to edit a Message:" +
                                                     "\nEnter 3 to delete a Message:" +
                                                     "\nEnter 4 to export the Message Log to a .csv file:" +
-                                                    "\nEnter 5 to import a .txt file to your Message Log:");
+                                                    "\nEnter 5 to import a .txt file to your Message Log:" +
+                                                    "\nEnter 6 to Return to the Dashboard:");
                                             String messageLogOption = s.nextLine();
 
                                             if (messageLogOption.equals("1")) {
-                                                System.out.println("Please enter the message you would like to send:");
+                                                System.out.println("Please enter the message you would like to send. No Commas Allowed!:");
                                                 String message = s.nextLine();
-                                                messageLog.sendMessage(message, currentUser, recipient, store);
+                                                if(!(message.contains(","))) {
+                                                    messageLog.sendMessage(message, currentUser, recipient, store);
+                                                } else {
+                                                    System.out.println("No commas allowed for your message!" +
+                                                            "\nReturning to the Dashboard...");
+                                                }
                                             } else if (messageLogOption.equals("2")) {
                                                 System.out.println("Please enter the message you would like to edit:");
                                                 String oldMessage = s.nextLine();
@@ -299,7 +305,7 @@ public class Main {
                                             } else if (messageLogOption.equals("3")) {
                                                 System.out.println("Please enter the message you would like to delete:");
                                                 String message = s.nextLine();
-                                                //messageLog.deleteMessage(message, );
+                                                messageLog.deleteMessage(message, currentUser.getEmail(), recipient.getEmail());
 
                                             } else if (messageLogOption.equals("4")) {
                                                 String filename = messageLog.exportMessages(currentUser.getEmail(), recipient.getEmail());
@@ -314,7 +320,8 @@ public class Main {
                                                 } else {
                                                     System.out.println("Import Unsuccessful!");
                                                 }
-
+                                            } else if (messageLogOption.equals("6")) {
+                                                System.out.println("Returning to the Dashboard...");
                                             } else {
                                                 System.out.println("Error: Invalid selection, please enter an Integer from 1-5!" +
                                                         "\nReturning to the Dashboard...");
@@ -329,6 +336,91 @@ public class Main {
 
                                 //read through the Accounts
                             } else if (dashBoardSelection.equals("2")) {
+                                String sellerPassword = "";
+                                boolean noSellers = true;
+                                System.out.println("Enter the Email of the Seller you would like to message:");
+                                String sellerEmail = s.nextLine();
+
+                                try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                                    String next;
+                                    while ((next = acr.readLine()) != null) {
+                                        String[] sellerInfo = next.split(",");
+                                        if (sellerInfo[0].equals(sellerEmail)) {
+                                            noSellers = false;
+                                            sellerPassword = sellerInfo[1];
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                }
+                                if (noSellers) {
+                                    System.out.println("There are no Sellers in the MarketPlace with that Email!" +
+                                            "\nReturning to the Dashboard...\n");
+                                } else {
+                                    Seller recipient = new Seller(sellerEmail, sellerPassword);
+
+
+                                    //Create the Message log
+                                    MessageLog messageLog = new MessageLog();
+
+
+                                    System.out.println("\"" + sellerEmail + "\" Selected!" +
+                                            "\nHere is your Conservation History with " + recipient.getEmail() + "!");
+                                    //call printMessages
+                                    messageLog.printMessages(currentUser.getEmail(), recipient.getEmail());
+
+                                    System.out.println("\nHere are your options:" +
+                                            "\nEnter 1 to create and send a new Message:" +
+                                            "\nEnter 2 to edit a Message:" +
+                                            "\nEnter 3 to delete a Message:" +
+                                            "\nEnter 4 to export the Message Log to a .csv file:" +
+                                            "\nEnter 5 to import a .txt file to your Message Log:" +
+                                            "\nEnter 6 to Return to the Dashboard:");
+                                    String messageLogOption = s.nextLine();
+                                    if (messageLogOption.equals("1")) {
+                                        System.out.println("Please enter the message you would like to send. No Commas Allowed!:");
+                                        String message = s.nextLine();
+                                        if(!(message.contains(","))) {
+                                            //messageLog.sendMessage(message, currentUser, recipient, store);
+                                        } else {
+                                            System.out.println("No commas allowed for your message!" +
+                                                    "\nReturning to the Dashboard...");
+                                        }
+                                    } else if (messageLogOption.equals("2")) {
+                                        System.out.println("Please enter the message you would like to edit:");
+                                        String oldMessage = s.nextLine();
+                                        System.out.println("Please enter the new message to replace the old message:");
+                                        String newMessage = s.nextLine();
+                                        messageLog.editMessage(oldMessage, newMessage, currentUser.getEmail(), recipient.getEmail());
+                                    } else if (messageLogOption.equals("3")) {
+                                        System.out.println("Please enter the message you would like to delete:");
+                                        String message = s.nextLine();
+                                        messageLog.deleteMessage(message, currentUser.getEmail(), recipient.getEmail());
+
+                                    } else if (messageLogOption.equals("4")) {
+                                        String filename = messageLog.exportMessages(currentUser.getEmail(), recipient.getEmail());
+                                        System.out.println("Your conservation has been exported successfully to the file called: " + filename);
+
+                                    } else if (messageLogOption.equals("5")) {
+                                        System.out.println("Please enter the filename of the .txt file you would like to import:");
+                                        String filename = s.nextLine();
+                                        boolean imported = messageLog.importMessages(filename);
+                                        if (imported) {
+                                            System.out.println("Successfully imported \"" + filename + "\"!");
+                                        } else {
+                                            System.out.println("Import Unsuccessful!");
+                                        }
+
+                                    } else if (messageLogOption.equals("6")) {
+                                        System.out.println("Returning to the Dashboard...");
+                                    } else {
+                                        System.out.println("Error: Invalid selection, please enter an Integer from 1-5!" +
+                                                "\nReturning to the Dashboard...");
+                                    }
+                                }
+
+
+                                /*
                                 ArrayList<String> allCurrentSellers = new ArrayList<>();
                                 String sellerEmail = "";
                                 String sellerPassword = "";
@@ -352,7 +444,7 @@ public class Main {
                                     System.out.println("There are no Sellers in the MarketPlace!(YET)" +
                                             "\nReturning to the Dashboard...\n");
                                 } else {
-                                    System.out.println("Please Enter the name of the Seller you want " +
+                                    System.out.println("\nPlease Enter the name of the Seller you want " +
                                             "to Message or Return to Dashboard!" +
                                             "\nEnter 1 to return to the Dashboard:");
                                     String seller = s.nextLine();
@@ -390,12 +482,13 @@ public class Main {
                                             //call printMessages
                                             messageLog.printMessages(currentUser.getEmail(), recipient.getEmail());
 
-                                            System.out.println("Here are your options:" +
+                                            System.out.println("\nHere are your options:" +
                                                     "\nEnter 1 to create and send a new Message:" +
                                                     "\nEnter 2 to edit a Message:" +
                                                     "\nEnter 3 to delete a Message:" +
                                                     "\nEnter 4 to export the Message Log to a .csv file:" +
-                                                    "\nEnter 5 to import a .txt file to your Message Log:");
+                                                    "\nEnter 5 to import a .txt file to your Message Log:" +
+                                                    "\nEnter 6 to Return to the Dashboard:");
                                             String messageLogOption = s.nextLine();
 
                                             if (messageLogOption.equals("1")) {
@@ -411,7 +504,7 @@ public class Main {
                                             } else if (messageLogOption.equals("3")) {
                                                 System.out.println("Please enter the message you would like to delete:");
                                                 String message = s.nextLine();
-                                                //messageLog.deleteMessage(message, );
+                                                messageLog.deleteMessage(message, currentUser.getEmail(), recipient.getEmail());
 
                                             } else if (messageLogOption.equals("4")) {
                                                 String filename = messageLog.exportMessages(currentUser.getEmail(), recipient.getEmail());
@@ -427,19 +520,28 @@ public class Main {
                                                     System.out.println("Import Unsuccessful!");
                                                 }
 
+                                            } else if (messageLogOption.equals("6")) {
+                                                System.out.println("Returning to the Dashboard...");
                                             } else {
                                                 System.out.println("Error: Invalid selection, please enter an Integer from 1-5!" +
                                                         "\nReturning to the Dashboard...");
                                             }
                                         }
                                     }
+                                    if (sellerNotFound) {
+                                        System.out.println("ERROR: The Seller you entered is incorrect or does not exist!" +
+                                                "\nReturning to Main Dashboard...");
+                                    }
                                 }
+
+                                 */
 
 
                             } else if (dashBoardSelection.equals("3")) {
                                 System.out.println("Welcome to the stats page!" +
                                         "\nEnter 1 to View Stats:" +
-                                        "\nEnter 2 to Sort Stats:");
+                                        "\nEnter 2 to Sort Stats:" +
+                                        "\nEnter 3 to Return to the Dashboard:");
                                 String statsSelection = s.nextLine();
                                 if (statsSelection.equals("1")) {
                                     MessageLog statsLog = new MessageLog();
@@ -447,6 +549,8 @@ public class Main {
                                 } else if (statsSelection.equals("2")) {
                                     MessageLog statsLog = new MessageLog();
                                     System.out.println(statsLog.sortDashboard(currentUser));
+                                } else if (statsSelection.equals("3")) {
+                                    System.out.println("Returning to the Dashboard...");
                                 } else {
                                     System.out.println("Error: Invalid Input! Please enter an Integer 1-2!" +
                                             "\nReturning to the Dashboard...");
@@ -639,11 +743,220 @@ public class Main {
 
                                 //read through the Accounts
                             } else if (dashBoardSelection.equals("2")) {
-                                System.out.println("settings!");
+                                ArrayList<String> allCurrentCustomers = new ArrayList<>();
+                                String customerEmail = "";
+                                String customerPassword = "";
+                                boolean noCustomers = true;
+
+                                System.out.println("Here are all of the Customers in the Marketplace:");
+                                try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                                    String next;
+                                    while ((next = acr.readLine()) != null) {
+                                        String[] sellerInfo = next.split(",");
+                                        if (sellerInfo[2].equals("Customer")) {
+                                            System.out.println(sellerInfo[0]);
+                                            allCurrentCustomers.add(sellerInfo[0]);
+                                            noCustomers = false;
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                }
+                                if (noCustomers) {
+                                    System.out.println("There are no Customers in the MarketPlace!(YET)" +
+                                            "\nReturning to the Dashboard...\n");
+                                } else {
+                                    System.out.println("\nPlease Enter the name of the Customer you want " +
+                                            "to Message or Return to Dashboard!" +
+                                            "\nEnter 1 to return to the Dashboard:");
+                                    String customer = s.nextLine();
+                                    boolean customerNotFound = true;
+
+                                    for (int i = 0; i < allCurrentCustomers.size(); i++) {
+                                        if (customer.equals("1")) {
+                                            System.out.println("Returning to the Dashboard...");
+                                            customerNotFound = false;
+                                            break;
+                                        }
+                                        if (customer.equals(allCurrentCustomers.get(i))) {
+                                            customerNotFound = false;
+                                            try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                                                String next;
+                                                while ((next = acr.readLine()) != null) {
+                                                    String[] customerInfo = next.split(",");
+                                                    if (customerInfo[0].equals(customer)) {
+                                                        customerEmail = customerInfo[0];
+                                                        customerPassword = customerInfo[1];
+                                                    }
+                                                }
+                                            } catch (Exception e) {
+                                                e.printStackTrace();
+                                            }
+                                            Customer recipient = new Customer(customerEmail, customerPassword);
+                                            //Create the Message log
+                                            MessageLog messageLog = new MessageLog();
+                                            System.out.println("\"" + customer + "\" Selected!" +
+                                                    "\nHere is your Conservation History with " + recipient.getEmail() + "!");
+                                            //call printMessages
+                                            messageLog.printMessages(currentUser.getEmail(), recipient.getEmail());
+
+                                            System.out.println("\nHere are your options:" +
+                                                    "\nEnter 1 to create and send a new Message:" +
+                                                    "\nEnter 2 to edit a Message:" +
+                                                    "\nEnter 3 to delete a Message:" +
+                                                    "\nEnter 4 to export the Message Log to a .csv file:" +
+                                                    "\nEnter 5 to import a .txt file to your Message Log:" +
+                                                    "\nEnter 6 to Return to the Dashboard:");
+                                            String messageLogOption = s.nextLine();
+
+                                            if (messageLogOption.equals("1")) {
+                                                System.out.println("Please enter the message you would like to send. No Commas Allowed!:");
+                                                String message = s.nextLine();
+                                                if(!(message.contains(","))) {
+                                                    messageLog.sendMessage(message, currentUser, recipient);
+                                                } else {
+                                                    System.out.println("No commas allowed for your message!" +
+                                                            "\nReturning to the Dashboard...");
+                                                }
+                                            } else if (messageLogOption.equals("2")) {
+                                                System.out.println("Please enter the message you would like to edit:");
+                                                String oldMessage = s.nextLine();
+                                                System.out.println("Please enter the new message to replace the old message:");
+                                                String newMessage = s.nextLine();
+                                                messageLog.editMessage(oldMessage, newMessage, currentUser.getEmail(), recipient.getEmail());
+                                            } else if (messageLogOption.equals("3")) {
+                                                System.out.println("Please enter the message you would like to delete:");
+                                                String message = s.nextLine();
+                                                messageLog.deleteMessage(message, currentUser.getEmail(), recipient.getEmail());
+
+                                            } else if (messageLogOption.equals("4")) {
+                                                String filename = messageLog.exportMessages(currentUser.getEmail(), recipient.getEmail());
+                                                System.out.println("Your conservation has been exported successfully to the file called: " + filename);
+
+                                            } else if (messageLogOption.equals("5")) {
+                                                System.out.println("Please enter the filename of the .txt file you would like to import:");
+                                                String filename = s.nextLine();
+                                                boolean imported = messageLog.importMessages(filename);
+                                                if (imported) {
+                                                    System.out.println("Successfully imported \"" + filename + "\"!");
+                                                } else {
+                                                    System.out.println("Import Unsuccessful!");
+                                                }
+
+                                            } else if (messageLogOption.equals("6")) {
+                                                System.out.println("Returning to the Dashboard...");
+                                            } else {
+                                                System.out.println("Error: Invalid selection, please enter an Integer from 1-5!" +
+                                                        "\nReturning to the Dashboard...");
+                                            }
+                                        }
+                                    }
+                                    if (customerNotFound) {
+                                        System.out.println("ERROR: The Customer you entered is incorrect or does not exist!" +
+                                                "\nReturning to Main Dashboard...");
+                                    }
+                                }
                             } else if (dashBoardSelection.equals("3")) {
+                                String customerPassword = "";
+                                boolean noCustomers = true;
+                                System.out.println("Enter the Email of the Customer you would like to message:");
+                                String customerEmail = s.nextLine();
 
+                                try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                                    String next;
+                                    while ((next = acr.readLine()) != null) {
+                                        String[] sellerInfo = next.split(",");
+                                        if (sellerInfo[0].equals(customerEmail)) {
+                                            noCustomers = false;
+                                            customerPassword = sellerInfo[1];
+                                        }
+                                    }
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                }
+                                if (noCustomers) {
+                                    System.out.println("There are no Customers in the MarketPlace with that Email!" +
+                                            "\nReturning to the Dashboard...\n");
+                                } else {
+                                    Customer recipient = new Customer(customerEmail, customerPassword);
+
+
+                                    //Create the Message log
+                                    MessageLog messageLog = new MessageLog();
+
+
+                                    System.out.println("\"" + customerEmail + "\" Selected!" +
+                                            "\nHere is your Conservation History with " + recipient.getEmail() + "!");
+                                    //call printMessages
+                                    messageLog.printMessages(currentUser.getEmail(), recipient.getEmail());
+
+                                    System.out.println("\nHere are your options:" +
+                                            "\nEnter 1 to create and send a new Message:" +
+                                            "\nEnter 2 to edit a Message:" +
+                                            "\nEnter 3 to delete a Message:" +
+                                            "\nEnter 4 to export the Message Log to a .csv file:" +
+                                            "\nEnter 5 to import a .txt file to your Message Log:" +
+                                            "\nEnter 6 to Return to the Dashboard:");
+                                    String messageLogOption = s.nextLine();
+                                    if (messageLogOption.equals("1")) {
+                                        System.out.println("Please enter the message you would like to send. No Commas Allowed!:");
+                                        String message = s.nextLine();
+                                        if(!(message.contains(","))) {
+                                            messageLog.sendMessage(message, currentUser, recipient);
+                                        } else {
+                                            System.out.println("No commas allowed for your message!" +
+                                                    "\nReturning to the Dashboard...");
+                                        }
+                                    } else if (messageLogOption.equals("2")) {
+                                        System.out.println("Please enter the message you would like to edit:");
+                                        String oldMessage = s.nextLine();
+                                        System.out.println("Please enter the new message to replace the old message:");
+                                        String newMessage = s.nextLine();
+                                        messageLog.editMessage(oldMessage, newMessage, currentUser.getEmail(), recipient.getEmail());
+                                    } else if (messageLogOption.equals("3")) {
+                                        System.out.println("Please enter the message you would like to delete:");
+                                        String message = s.nextLine();
+                                        messageLog.deleteMessage(message, currentUser.getEmail(), recipient.getEmail());
+
+                                    } else if (messageLogOption.equals("4")) {
+                                        String filename = messageLog.exportMessages(currentUser.getEmail(), recipient.getEmail());
+                                        System.out.println("Your conservation has been exported successfully to the file called: " + filename);
+
+                                    } else if (messageLogOption.equals("5")) {
+                                        System.out.println("Please enter the filename of the .txt file you would like to import:");
+                                        String filename = s.nextLine();
+                                        boolean imported = messageLog.importMessages(filename);
+                                        if (imported) {
+                                            System.out.println("Successfully imported \"" + filename + "\"!");
+                                        } else {
+                                            System.out.println("Import Unsuccessful!");
+                                        }
+
+                                    } else if (messageLogOption.equals("6")) {
+                                        System.out.println("Returning to the Dashboard...");
+                                    } else {
+                                        System.out.println("Error: Invalid selection, please enter an Integer from 1-5!" +
+                                                "\nReturning to the Dashboard...");
+                                    }
+                                }
                             } else if (dashBoardSelection.equals("4")) {
-
+                                System.out.println("Welcome to the stats page!" +
+                                        "\nEnter 1 to View Stats:" +
+                                        "\nEnter 2 to Sort Stats:" +
+                                        "\nEnter 3 to Return to the Dashboard:");
+                                String statsSelection = s.nextLine();
+                                if (statsSelection.equals("1")) {
+                                    MessageLog statsLog = new MessageLog();
+                                    System.out.println(statsLog.getStats(currentUser));
+                                } else if (statsSelection.equals("2")) {
+                                    MessageLog statsLog = new MessageLog();
+                                    System.out.println(statsLog.sortDashboard(currentUser));
+                                } else if (statsSelection.equals("3")) {
+                                    System.out.println("Returning to the Dashboard...");
+                                } else {
+                                    System.out.println("Error: Invalid Input! Please enter an Integer 1-2!" +
+                                            "\nReturning to the Dashboard...");
+                                }
                             } else if (dashBoardSelection.equals("5")) {
                                 System.out.println("Welcome to the settings tab!" +
                                         "\nTo change your Email: 1" +

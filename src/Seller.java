@@ -27,7 +27,7 @@ public class Seller extends Account{
             while ((line = br.readLine()) != null) {
                 sb.append(line);
                 if (line.startsWith(getEmail()))
-                    sb.append(storeName + " ");
+                    sb.append(storeName + "; ");
                 sb.append("\n");
             }
             PrintWriter pw = new PrintWriter(new FileWriter("data/Accounts.csv"), true);
