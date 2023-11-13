@@ -31,11 +31,11 @@ public class MessageLog {
 
     //constructor
     public MessageLog(ArrayList<Message> messages) {
-        this.messages = messages;
+        messages = messages;
     }
 
     public MessageLog() {
-        this.messages = new ArrayList<>();
+        messages = new ArrayList<>();
         this.updateMessages();
     }
 
@@ -66,7 +66,7 @@ public class MessageLog {
     }
 
     public void setMessages(ArrayList<Message> messages) {
-        this.messages = messages;
+        messages = messages;
     }
 
     public void sendMessage(String msg, Customer sender, Seller receiver,
@@ -262,7 +262,7 @@ public class MessageLog {
                      new BufferedReader(new FileReader("data" + "/MessageLog" + ".csv"))) {
             String line;
             reader.readLine(); // Skip the first line containing the headers
-            this.messages = new ArrayList<>();
+            messages = new ArrayList<>();
 
             while ((line = reader.readLine()) != null) {
                 String[] message = line.split(",");
@@ -278,7 +278,7 @@ public class MessageLog {
 
     public void printMessages(String user1email, String user2email) {
         this.updateMessages();
-        for (Message message : this.messages) {
+        for (Message message : messages) {
 
             if (message.getSenderEmail().equals(user1email) && message.getReceiverEmail().equals(user2email)) {
                 if (message.getSenderView().isEmpty()) {
@@ -390,7 +390,7 @@ public class MessageLog {
             pw.println(user1email + "," + user2email + ",Message," + "Time," +
                     "Edited");
 
-            for (Message message : this.messages) {
+            for (Message message : messages) {
                 if ((message.getSenderEmail().equals(user1email) && message.getReceiverEmail().equals(user2email)) || (message.getReceiverEmail().equals(user1email) && message.getSenderEmail().equals(user2email))) {
                     pw.println(message.toCSVFormat(user1email));
                 }
