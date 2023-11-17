@@ -12,8 +12,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * this program stores all of the users' messages and calcualtes the statistics for each seller and customer
- * @author David Panek and Aniruddh Srivastava
+ * this program stores all the users' messages and calculates the statistics for each seller and customer
+ * @author David Panek,  Aniruddh Srivastava
  * @version 11/13/23
  */
 public class MessageLog {
