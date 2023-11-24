@@ -211,6 +211,15 @@ public class MessageLog {
         storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg, Instant.now().getEpochSecond(), false);
     }
 
+    private boolean checkIfMessageExists(String senderEmail, String receiverEmail, String senderView) {
+        for (Message message : messages) {
+            if (message.getSenderEmail().equals(senderEmail) && message.getReceiverEmail().equals(receiverEmail) && message.getSenderView().equals(senderView)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // for this I basically rewrite the csv without the deleted message for
     // that person
     public String deleteMessage(String rawMsg, String senderEmail,
