@@ -133,6 +133,8 @@ public class MessageLog {
         } catch (IOException e) {
             e.printStackTrace();
         }
+
+        messages.add(new Message(senderEmail, receiverEmail, senderView, receiverView, timestamp, edited));
     }
 
     public void sendMessage(String msg, Customer sender, Seller receiver,
