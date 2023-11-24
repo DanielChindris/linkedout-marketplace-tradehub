@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import javax.json.*;
 
 /**
  * this program stores all the users' messages and calculates the statistics for each seller and customer
@@ -82,94 +83,122 @@ public class MessageLog {
         messages = messages;
     }
 
-    public void sendMessage(String rawMsg, Customer sender, Seller receiver,
+    private String locateFile(String senderEmail, String receiverEmail) {
+
+        File file = new File(senderEmail.split("@")[0] + "-" +
+                receiverEmail.split("@")[0] + ".json");
+        if (!file.exists()) {
+            try {
+                file.createNewFile();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+
+        return file.getAbsolutePath();
+    }
+
+    private void storeSentMessage(String senderEmail, String receiverEmail,
+                                  String senderView, String receiverView,
+                                  long timestamp, Boolean edited) {
+        String fileName = locateFile(senderEmail, receiverEmail);
+
+        try (FileReader fileReader = new FileReader(fileName);
+            JsonReader reader = Json.createReader(fileReader)) {
+            JsonObject existingMessagesObject = reader.readObject();
+            JsonArray existingMessages =
+                    existingMessagesObject.getJsonArray("messages");
+            JsonObject newMessage = Json.createObjectBuilder()
+                    .add("senderEmail", senderEmail)
+                    .add("receiverEmail", receiverEmail)
+                    .add("senderView", senderView)
+                    .add("receiverView", receiverView)
+                    .add("timestamp", timestamp)
+                    .add("edited", edited)
+                    .build();
+
+            JsonArrayBuilder messagesBuilder = Json.createArrayBuilder(existingMessages);
+            messagesBuilder.add(newMessage);
+            JsonArray messages = messagesBuilder.build();
+
+            JsonObject updatedMessagesObject = Json.createObjectBuilder(existingMessagesObject)
+                    .remove("messages")
+                    .add("messages", messages)
+                    .build();
+
+            try (FileWriter fileWriter = new FileWriter(fileName)) {
+                JsonWriter writer = Json.createWriter(fileWriter);
+                writer.writeObject(updatedMessagesObject);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void sendMessage(String msg, Customer sender, Seller receiver,
                             String store) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
 
-        String msg = rawMsg.replaceAll(",", ";");
-        try {
-            PrintWriter pw = new PrintWriter(new FileWriter("data" +
-                    "/MessageLog.csv", true));
-            pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + Instant.now().getEpochSecond() + ",false");
-            pw.flush();
-            if (!sellers.contains(receiver)) {
-                MessageLog.sellers.add(receiver);
-            }
-            if (!customers.contains(sender)) {
-                MessageLog.customers.add(sender);
-            }
-            // calculates the number of messages each store receives
-            if(MessageLog.stores.indexOf(store)<0){
-                stores.add(store);
-                numMSG.add(1);
-            } else {
-                MessageLog.numMSG.set(stores.indexOf(store),
-                                      MessageLog.numMSG.get(stores.indexOf(store)) + 1);
-            }
+        storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg, Instant.now().getEpochSecond(), false);
+        if (!sellers.contains(receiver)) {
+            MessageLog.sellers.add(receiver);
 
-            // keeps track of the number of messages a customer has sent to
-            // each store
-            if (!MessageLog.customers.get(customers.indexOf(sender)).getStores().contains(store)) {
-                // if  the customer has no message this store before
-                MessageLog.customers.get(customers.indexOf(sender)).addStore(store);
-            } else {
-                // if the customer has already messaged this store add 1 to
-                // the Num times they message this store in
-                // their private field in their class/object
-                int indexOfCustomer =   MessageLog.customers.indexOf(sender);
-                int indexOfStore =
-                        MessageLog.customers.get(indexOfCustomer).getStores().indexOf(store);
-                int nummessage =
-                        MessageLog.customers.get(indexOfCustomer).getnumMSG().get(indexOfStore);
-                // adds 1 to the num of messages this customer has sent to
-                // that store
-                MessageLog.customers.get(indexOfCustomer).addMSG(indexOfStore, nummessage);
-            }
-            String[] word = msg.split(" ");
-            // goes through each word in message
-            for (int i = 0; i < word.length; i++) {
-                int indexOfStore = sender.getStores().indexOf(store);
-                // adds 1 to the number of occurances to the map for each word
-                //index of store is equal to the index of map in the customer
-                // class
-                sender.addWord(indexOfStore, word[i]);
-            }
-
-        } catch (IOException e) {
-            e.printStackTrace();
         }
+        if (!customers.contains(sender)) {
+            MessageLog.customers.add(sender);
+        }
+        // calculates the number of messages each store receives
+        if (MessageLog.stores.indexOf(store) < 0) {
+            stores.add(store);
+            numMSG.add(1);
+        } else {
+            MessageLog.numMSG.set(stores.indexOf(store),
+                    MessageLog.numMSG.get(stores.indexOf(store)) + 1);
+        }
+
+        // keeps track of the number of messages a customer has sent to
+        // each store
+        if (!MessageLog.customers.get(customers.indexOf(sender)).getStores().contains(store)) {
+            // if  the customer has no message this store before
+            MessageLog.customers.get(customers.indexOf(sender)).addStore(store);
+        } else {
+            // if the customer has already messaged this store add 1 to
+            // the Num times they message this store in
+            // their private field in their class/object
+            int indexOfCustomer = MessageLog.customers.indexOf(sender);
+            int indexOfStore =
+                    MessageLog.customers.get(indexOfCustomer).getStores().indexOf(store);
+            int nummessage =
+                    MessageLog.customers.get(indexOfCustomer).getnumMSG().get(indexOfStore);
+            // adds 1 to the num of messages this customer has sent to
+            // that store
+            MessageLog.customers.get(indexOfCustomer).addMSG(indexOfStore, nummessage);
+        }
+        String[] word = msg.split(" ");
+        // goes through each word in message
+        for (int i = 0; i < word.length; i++) {
+            int indexOfStore = sender.getStores().indexOf(store);
+            // adds 1 to the number of occurances to the map for each word
+            //index of store is equal to the index of map in the customer
+            // class
+            sender.addWord(indexOfStore, word[i]);
+        }
+
     }
 
     // sendMessage method for when a Customer directly messages a Seller rather than through a store
-    public void sendMessage(String rawMsg, Customer sender, Seller receiver) {
+    public void sendMessage(String msg, Customer sender, Seller receiver) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
 
-        String msg = rawMsg.replaceAll(",", ";");
-
-        try {
-            PrintWriter pw = new PrintWriter(new FileWriter("data" +
-                    "/MessageLog.csv", true));
-            pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + Instant.now().getEpochSecond() + ",false");
-            pw.flush();
-            if (!sellers.contains(receiver)) {
-                MessageLog.sellers.add(receiver);
-            }
-            if (!customers.contains(sender)) {
-                MessageLog.customers.add(sender);
-            }
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg, Instant.now().getEpochSecond(), false);
     }
 
-    public void sendMessage(String rawMsg, Seller sender, Customer receiver) {
+    public void sendMessage(String msg, Seller sender, Customer receiver) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
 
-        String msg = rawMsg.replaceAll(",", ";");
 
         if (!sellers.contains(sender)) {
             sellers.add(sender);
@@ -177,15 +206,7 @@ public class MessageLog {
         if (!customers.contains(receiver)) {
             customers.add(receiver);
         }
-        try {
-            // adds the message to the end of the csv
-            PrintWriter pw = new PrintWriter(new FileWriter("data" +
-                    "/MessageLog.csv", true));
-            pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + Instant.now().getEpochSecond() + ",false");
-            pw.flush();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg, Instant.now().getEpochSecond(), false);
     }
 
     // for this I basically rewrite the csv without the deleted message for
