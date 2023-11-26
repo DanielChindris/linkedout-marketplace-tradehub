@@ -266,7 +266,9 @@ public class MessageLog {
             for (int i = 0; i < existingMessages.size(); i++) {
                 JsonObject message = existingMessages.getJsonObject(i);
                 if (message.getString("senderEmail").equals(senderEmail) && message.getString("receiverEmail").equals(receiverEmail) && message.getString("senderView").equals(_message)) {
-                    existingMessages.getJsonObject(i).remove("senderView");
+                    JsonObjectBuilder messageBuilder = Json.createObjectBuilder(message);
+                    messageBuilder.remove("senderView");
+                    messageBuilder.add("senderView", "");
                     break;
                 }
             }
