@@ -314,7 +314,6 @@ public class Main {
                                                 } else {
                                                     System.out.println("Message Not Found!");
                                                 }
-                                                System.out.println(messageLog.deleteMessage(message, currentUser.getEmail(), recipient.getEmail()) + "\n");
 
                                             } else if (messageLogOption.equals("4")) {
                                                 String filename = messageLog.exportMessages(currentUser.getEmail(), recipient.getEmail());
