@@ -211,6 +211,15 @@ public class MessageLog {
         storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg, Instant.now().getEpochSecond(), false);
     }
 
+    /**
+     * Deletes a message.
+     *
+     * @param senderView the message to be deleted
+     *                 (the message as seen by the sender)
+     * @param senderEmail    the email of the sender
+     * @param receiverEmail  the email of the receiver
+     * @return a Boolean value indicating whether the message was deleted
+     */
     private boolean checkIfMessageExists(String senderEmail, String receiverEmail, String senderView) {
         for (Message message : messages) {
             if (message.getSenderEmail().equals(senderEmail) && message.getReceiverEmail().equals(receiverEmail) && message.getSenderView().equals(senderView)) {
