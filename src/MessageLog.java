@@ -212,7 +212,7 @@ public class MessageLog {
     }
 
     /**
-     * Deletes a message.
+     * Checks if a message exists.
      *
      * @param senderView the message to be deleted
      *                 (the message as seen by the sender)
