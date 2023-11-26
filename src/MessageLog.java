@@ -229,45 +229,56 @@ public class MessageLog {
         return false;
     }
 
-    // for this I basically rewrite the csv without the deleted message for
-    // that person
-    public String deleteMessage(String rawMsg, String senderEmail,
+    /**
+     * Deletes a message.
+     *
+     * @param _message the message to be deleted
+     *                 (the message as seen by the sender)
+     * @param senderEmail    the email of the sender
+     * @param receiverEmail  the email of the receiver
+     * @return a Boolean value indicating whether the message was deleted
+     */
+    public boolean deleteMessage(String _message, String senderEmail,
                               String receiverEmail) {
 
-        String msg = rawMsg.replaceAll(",", ";");
+        if (!checkIfMessageExists(senderEmail, receiverEmail, _message)) {
+            return false;
+        }
 
-        try {
-            //creates temp file to write csv to and just ignores/ excludes
-            // message to be deleted
-            // renames the temp file to the correct/old file name and deletes
-            // the old one
-            File old = new File("data" + "/MessageLog.csv");
-            BufferedReader br = new BufferedReader(new FileReader(old));
-            File temp = new File("temp.csv");
-            PrintWriter pw = new PrintWriter(new FileWriter(temp));
-            String line = br.readLine(); //ignores the first line oof labels
-            line = br.readLine();
-            boolean found = false;
-            while (line != null) {
-                String[] message = line.split(",");
-                if (message[0].equalsIgnoreCase(senderEmail) && message[1].equalsIgnoreCase(receiverEmail) && message[2].equalsIgnoreCase(msg)) {
-                    pw.println(message[0] + "," + message[1] + "," + "" + "," + message[3] + "," + message[4] + "," + message[5]);
-                    found = true;
-                    pw.flush();
-                } else {
-                    pw.println(message[0] + "," + message[1] + "," + message[2] + "," + message[3] + "," + message[4] + "," + message[5]);
-                    pw.flush();
+        String fileName = locateFile(senderEmail, receiverEmail);
+
+        try (FileReader fileReader = new FileReader(fileName);
+             JsonReader reader = Json.createReader(fileReader)) {
+            JsonObject existingMessagesObject = reader.readObject();
+            JsonArray existingMessages =
+                    existingMessagesObject.getJsonArray("messages");
+
+            for (int i = 0; i < existingMessages.size(); i++) {
+                JsonObject message = existingMessages.getJsonObject(i);
+                if (message.getString("senderEmail").equals(senderEmail) && message.getString("receiverEmail").equals(receiverEmail) && message.getString("senderView").equals(_message)) {
+                    existingMessages.getJsonObject(i).remove("senderView");
+                    break;
                 }
-                line = br.readLine();
             }
-            old.delete();
-            temp.renameTo(old);
-            if (found)
-                return "Edit was Successful!";
+
+            JsonArrayBuilder messagesBuilder = Json.createArrayBuilder(existingMessages);
+            JsonArray messages = messagesBuilder.build();
+
+            JsonObject updatedMessagesObject = Json.createObjectBuilder(existingMessagesObject)
+                    .remove("messages")
+                    .add("messages", messages)
+                    .build();
+
+            try (FileWriter fileWriter = new FileWriter(fileName)) {
+                JsonWriter writer = Json.createWriter(fileWriter);
+                writer.writeObject(updatedMessagesObject);
+            }
+
+            return true;
         } catch (IOException e) {
             e.printStackTrace();
+            return false;
         }
-        return "Message not Found! No edits were made!";
     }
 
     public String editMessage(String oldMsg, String rawMsg, String user1email,

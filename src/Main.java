@@ -308,6 +308,12 @@ public class Main {
                                             } else if (messageLogOption.equals("3")) {
                                                 System.out.println("Please enter the message you would like to delete:");
                                                 String message = s.nextLine();
+
+                                                if (messageLog.deleteMessage(message, currentUser.getEmail(), recipient.getEmail())) {
+                                                    System.out.println("Message Deleted!");
+                                                } else {
+                                                    System.out.println("Message Not Found!");
+                                                }
                                                 System.out.println(messageLog.deleteMessage(message, currentUser.getEmail(), recipient.getEmail()) + "\n");
 
                                             } else if (messageLogOption.equals("4")) {
