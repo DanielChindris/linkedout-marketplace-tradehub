@@ -98,6 +98,16 @@ public class MessageLog {
         return file.getAbsolutePath();
     }
 
+    /**
+     * Stores a message in a JSON file.
+     *
+     * @param senderEmail    the email of the sender
+     * @param receiverEmail  the email of the receiver
+     * @param senderView     the message to be stored
+     * @param receiverView   the message to be stored
+     * @param timestamp      the timestamp of the message
+     * @param edited         a Boolean value indicating whether the message was edited
+     */
     private void storeSentMessage(String senderEmail, String receiverEmail,
                                   String senderView, String receiverView,
                                   long timestamp, Boolean edited) {
