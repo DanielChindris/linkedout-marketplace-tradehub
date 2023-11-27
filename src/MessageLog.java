@@ -456,6 +456,18 @@ public class MessageLog {
         }
     }
 
+    /**
+     * Prints the messages exchanged between two users.
+     * The method first updates the messages, then iterates through each
+     * message.
+     * If the message is between the two specified users, it formats the
+     * timestamp and prints the sender's email, the formatted timestamp, and
+     * the message.
+     * If the message view is empty, it skips the message.
+     *
+     * @param user1email The email address of the first user.
+     * @param user2email The email address of the second user.
+     */
     public void printMessages(String user1email, String user2email) {
         this.updateMessages();
         for (Message message : messages) {
