@@ -1,4 +1,7 @@
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -353,6 +356,25 @@ public class MessageLog {
             e.printStackTrace();
         }
         return result;
+    }
+
+    /**
+     * Lists all the names of the files in a specified directory.
+     *
+     * @param directoryPath The path of the directory to list the files from.
+     * @return A list of file names in the specified directory. Returns null if an IOException occurs.
+     */
+    public static List<String> listFilesInDirectory(String directoryPath) {
+        try {
+            return Files.list(Paths.get(directoryPath))
+                    .filter(Files::isRegularFile)
+                    .map(Path::getFileName)
+                    .map(Path::toString)
+                    .collect(Collectors.toList());
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
     public void updateMessages() {
