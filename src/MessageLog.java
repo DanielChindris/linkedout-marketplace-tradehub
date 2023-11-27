@@ -83,6 +83,14 @@ public class MessageLog {
         messages = messages;
     }
 
+    /**
+     * Locates a file based on the sender's and receiver's email addresses.
+     * If the file does not exist, it creates a new one.
+     *
+     * @param senderEmail The email address of the sender.
+     * @param receiverEmail The email address of the receiver.
+     * @return The absolute path of the file.
+     */
     private String locateFile(String senderEmail, String receiverEmail) {
 
         File file = new File(senderEmail.split("@")[0] + "-" +
