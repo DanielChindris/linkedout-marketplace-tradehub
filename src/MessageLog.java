@@ -378,21 +378,33 @@ public class MessageLog {
     }
 
     public void updateMessages() {
-        try (BufferedReader reader =
-                     new BufferedReader(new FileReader("data" + "/MessageLog" + ".csv"))) {
-            String line;
-            reader.readLine(); // Skip the first line containing the headers
-            messages = new ArrayList<>();
+        String[] files =
+                listFilesInDirectory("data/messages").toArray(new String[0]);
+        messages = new ArrayList<>();
 
-            while ((line = reader.readLine()) != null) {
-                String[] message = line.split(",");
-                messages.add(new Message(message[0], message[1], message[2],
-                        message[3], Long.parseLong(message[4]),
-                        Boolean.parseBoolean(message[5])));
+        for (String fileName: files) {
+            try (FileReader fileReader = new FileReader("data/messages/" + fileName);
+                 JsonReader reader = Json.createReader(fileReader)) {
+                JsonObject existingMessagesObject = reader.readObject();
+                JsonArray existingMessages =
+                        existingMessagesObject.getJsonArray("messages");
 
+                for (int i = 0; i < existingMessages.size(); i++) {
+                    JsonObject message = existingMessages.getJsonObject(i);
+                    String senderEmail = message.getString("senderEmail");
+                    String receiverEmail = message.getString("receiverEmail");
+                    String senderView = message.getString("senderView");
+                    String receiverView = message.getString("receiverView");
+                    long timestamp = message.getJsonNumber("timestamp").longValue();
+                    boolean edited = message.getBoolean("edited");
+
+                    if (!checkIfMessageExists(senderEmail, receiverEmail, senderView)) {
+                        messages.add(new Message(senderEmail, receiverEmail, senderView, receiverView, timestamp, edited));
+                    }
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
             }
-        } catch (IOException e) {
-            e.printStackTrace();
         }
     }
 
