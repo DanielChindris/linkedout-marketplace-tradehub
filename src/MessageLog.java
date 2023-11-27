@@ -492,13 +492,19 @@ public class MessageLog {
         String user1Email = uniqueEmails.toArray()[0].toString();
         String user2Email = uniqueEmails.toArray()[1].toString();
 
-        try (BufferedReader reader =
+        try (BufferedReader bfr =
                      new BufferedReader(new FileReader(fileName))) {
-            try (PrintWriter pw = new PrintWriter(new FileWriter("data" +
-                    "/MessageLog.csv", true))) {
+            try (FileReader fileReader = new FileReader(locateFile(user1Email
+                    ,user2Email));
+                 JsonReader reader = Json.createReader(fileReader)) {
                 String line;
 
-                while ((line = reader.readLine()) != null) {
+                JsonObject existingMessagesObject = reader.readObject();
+                JsonArray existingMessages =
+                        existingMessagesObject.getJsonArray("messages");
+                JsonArrayBuilder messagesBuilder = Json.createArrayBuilder(existingMessages);
+
+                while ((line = bfr.readLine()) != null) {
                     Matcher matcher = pattern.matcher(line);
 
                     String email = matcher.group(1);
@@ -515,10 +521,35 @@ public class MessageLog {
 
 
                     if (email.equals(user1Email)) {
-                        pw.println(user1Email + "," + user2Email + "," + message + "," + message + "," + instant.getEpochSecond() + "," + "false");
+                        JsonObjectBuilder messageBuilder = Json.createObjectBuilder()
+                                .add("senderEmail", user1Email)
+                                .add("receiverEmail", user2Email)
+                                .add("senderView", message)
+                                .add("receiverView", message)
+                                .add("timestamp", instant.getEpochSecond())
+                                .add("edited", false);
+                        messagesBuilder.add(messageBuilder.build());
                     } else if (email.equals(user2Email)) {
-                        pw.println(user2Email + "," + user1Email + "," + message + "," + message + "," + instant.getEpochSecond() + "," + "false");
+                        JsonObjectBuilder messageBuilder = Json.createObjectBuilder()
+                                .add("senderEmail", user2Email)
+                                .add("receiverEmail", user1Email)
+                                .add("senderView", message)
+                                .add("receiverView", message)
+                                .add("timestamp", instant.getEpochSecond())
+                                .add("edited", false);
+                        messagesBuilder.add(messageBuilder.build());
                     }
+                }
+
+                JsonArray messages = messagesBuilder.build();
+                JsonObject updatedMessagesObject = Json.createObjectBuilder(existingMessagesObject)
+                        .remove("messages")
+                        .add("messages", messages)
+                        .build();
+
+                try (FileWriter fileWriter = new FileWriter(locateFile(user1Email, user2Email))) {
+                    JsonWriter writer = Json.createWriter(fileWriter);
+                    writer.writeObject(updatedMessagesObject);
                 }
             }
         } catch (Exception e) {
