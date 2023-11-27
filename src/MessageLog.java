@@ -87,24 +87,30 @@ public class MessageLog {
      * Locates a file based on the sender's and receiver's email addresses.
      * If the file does not exist, it creates a new one.
      *
-     * @param senderEmail The email address of the sender.
-     * @param receiverEmail The email address of the receiver.
+     * @param user1email The email address of the sender.
+     * @param user2email The email address of the receiver.
      * @return The absolute path of the file.
      */
-    private String locateFile(String senderEmail, String receiverEmail) {
+    private String locateFile(String user1email, String user2email) {
 
-        File file = new File("data/messages/" + senderEmail.split("@")[0] +
-                "-" +
-                receiverEmail.split("@")[0] + ".json");
-        if (!file.exists()) {
+        String user1 = user1email.split("@")[0];
+        String user2 = user2email.split("@")[0];
+
+        File file1 = new File("data/messages/" + user1 + "-" + user2 + ".json");
+        File file2 = new File("data/messages/" + user2 + "-" + user1 + ".json");
+
+        if (file1.exists()) {
+            return file1.getAbsolutePath();
+        } else if (file2.exists()) {
+            return file2.getAbsolutePath();
+        } else {
             try {
-                file.createNewFile();
+                file1.createNewFile();
             } catch (IOException e) {
                 e.printStackTrace();
             }
+            return file1.getAbsolutePath();
         }
-
-        return file.getAbsolutePath();
     }
 
     /**
