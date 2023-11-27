@@ -408,6 +408,19 @@ public class MessageLog {
         return result;
     }
 
+    /**
+     * Updates the list of messages by reading from all JSON files in the
+     * "data/messages" directory.
+     * Each JSON file contains an array of messages. Each message is a JSON
+     * object with the following properties:
+     * - senderEmail: The email address of the sender.
+     * - receiverEmail: The email address of the receiver.
+     * - senderView: The message as seen by the sender.
+     * - receiverView: The message as seen by the receiver.
+     * - timestamp: The timestamp of the message.
+     * - edited: A boolean value indicating whether the message was edited.
+     * If a message does not already exist in the list, it is added to the list.
+     */
     public void updateMessages() {
         String[] files =
                 listFilesInDirectory("data/messages").toArray(new String[0]);
