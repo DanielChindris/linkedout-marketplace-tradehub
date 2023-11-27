@@ -262,18 +262,23 @@ public class MessageLog {
             JsonObject existingMessagesObject = reader.readObject();
             JsonArray existingMessages =
                     existingMessagesObject.getJsonArray("messages");
+            JsonObjectBuilder messageBuilder = null;
+            int index = 0;
 
             for (int i = 0; i < existingMessages.size(); i++) {
                 JsonObject message = existingMessages.getJsonObject(i);
                 if (message.getString("senderEmail").equals(senderEmail) && message.getString("receiverEmail").equals(receiverEmail) && message.getString("senderView").equals(_message)) {
-                    JsonObjectBuilder messageBuilder = Json.createObjectBuilder(message);
+                    messageBuilder= Json.createObjectBuilder(message);
                     messageBuilder.remove("senderView");
                     messageBuilder.add("senderView", "");
+                    index = i;
                     break;
                 }
             }
 
             JsonArrayBuilder messagesBuilder = Json.createArrayBuilder(existingMessages);
+            messagesBuilder.remove(index);
+            messagesBuilder.add(messageBuilder.build());
             JsonArray messages = messagesBuilder.build();
 
             JsonObject updatedMessagesObject = Json.createObjectBuilder(existingMessagesObject)
