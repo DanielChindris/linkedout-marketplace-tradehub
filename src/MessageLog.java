@@ -461,6 +461,11 @@ public class MessageLog {
             return false;
         }
 
+        if (!fileName.endsWith(".csv")) {
+            System.out.println("Error: The file is not a CSV file.");
+            return false;
+        }
+
         String patternString =
                 "(\\S+) (\\d{4}-\\d{2}-\\d{2} " + "\\d{2}:\\d" + "{2}:\\d{2})" +
                         " (.*)";
