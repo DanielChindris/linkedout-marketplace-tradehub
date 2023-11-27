@@ -93,7 +93,8 @@ public class MessageLog {
      */
     private String locateFile(String senderEmail, String receiverEmail) {
 
-        File file = new File(senderEmail.split("@")[0] + "-" +
+        File file = new File("data/messages/" + senderEmail.split("@")[0] +
+                "-" +
                 receiverEmail.split("@")[0] + ".json");
         if (!file.exists()) {
             try {
