@@ -455,6 +455,16 @@ public class MessageLog {
         }
     }
 
+    /**
+     * Imports messages from a CSV file and stores them in a JSON file.
+     * The CSV file should contain messages between two unique email addresses.
+     * Each line in the CSV file should match the pattern "(\\S+) (\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}) (.*)".
+     * The method reads the CSV file, creates a JSON object for each message, and adds the JSON objects to a JSON array.
+     * The JSON array is then stored in a JSON file.
+     *
+     * @param fileName The name of the CSV file to import messages from.
+     * @return A boolean value indicating whether the import was successful. Returns false if the file does not exist, is not a CSV file, or does not contain messages between two unique email addresses.
+     */
     public boolean importMessages(String fileName) {
         if (!(new File(fileName).isFile())) {
             System.out.println("File does not exist");
