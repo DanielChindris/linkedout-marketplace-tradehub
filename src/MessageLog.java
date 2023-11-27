@@ -1,3 +1,4 @@
+import javax.json.*;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,10 +11,11 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import javax.json.*;
 
 /**
- * this program stores all the users' messages and calculates the statistics for each seller and customer
+ * this program stores all the users' messages and calculates the statistics
+ * for each seller and customer
+ *
  * @author David Panek,  Aniruddh Srivastava
  * @version 11/13/23
  */
@@ -39,7 +41,7 @@ public class MessageLog {
     public MessageLog(ArrayList<Message> pMessages) {
         messages = pMessages;
         File dir = new File("temp");
-        if (!dir.exists()){
+        if (!dir.exists()) {
             dir.mkdir();
         }
     }
@@ -48,7 +50,7 @@ public class MessageLog {
         messages = new ArrayList<>();
         this.updateMessages();
         File dir = new File("temp");
-        if (!dir.exists()){
+        if (!dir.exists()) {
             dir.mkdir();
         }
     }
@@ -72,6 +74,26 @@ public class MessageLog {
         // used to add a store to stores arraylist when a new one is created
         if (!customers.contains(customer)) {
             MessageLog.customers.add(customer);
+        }
+    }
+
+    /**
+     * Lists all the names of the files in a specified directory.
+     *
+     * @param directoryPath The path of the directory to list the files from.
+     * @return A list of file names in the specified directory. Returns null
+     * if an IOException occurs.
+     */
+    public static List<String> listFilesInDirectory(String directoryPath) {
+        try {
+            return Files.list(Paths.get(directoryPath))
+                    .filter(Files::isRegularFile)
+                    .map(Path::getFileName)
+                    .map(Path::toString)
+                    .collect(Collectors.toList());
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
         }
     }
 
@@ -116,12 +138,13 @@ public class MessageLog {
     /**
      * Stores a message in a JSON file.
      *
-     * @param senderEmail    the email of the sender
-     * @param receiverEmail  the email of the receiver
-     * @param senderView     the message to be stored
-     * @param receiverView   the message to be stored
-     * @param timestamp      the timestamp of the message
-     * @param edited         a Boolean value indicating whether the message was edited
+     * @param senderEmail   the email of the sender
+     * @param receiverEmail the email of the receiver
+     * @param senderView    the message to be stored
+     * @param receiverView  the message to be stored
+     * @param timestamp     the timestamp of the message
+     * @param edited        a Boolean value indicating whether the message
+     *                      was edited
      */
     private void storeSentMessage(String senderEmail, String receiverEmail,
                                   String senderView, String receiverView,
@@ -129,7 +152,7 @@ public class MessageLog {
         String fileName = locateFile(senderEmail, receiverEmail);
 
         try (FileReader fileReader = new FileReader(fileName);
-            JsonReader reader = Json.createReader(fileReader)) {
+             JsonReader reader = Json.createReader(fileReader)) {
             JsonObject existingMessagesObject = reader.readObject();
             JsonArray existingMessages =
                     existingMessagesObject.getJsonArray("messages");
@@ -142,11 +165,13 @@ public class MessageLog {
                     .add("edited", edited)
                     .build();
 
-            JsonArrayBuilder messagesBuilder = Json.createArrayBuilder(existingMessages);
+            JsonArrayBuilder messagesBuilder =
+                    Json.createArrayBuilder(existingMessages);
             messagesBuilder.add(newMessage);
             JsonArray messages = messagesBuilder.build();
 
-            JsonObject updatedMessagesObject = Json.createObjectBuilder(existingMessagesObject)
+            JsonObject updatedMessagesObject =
+                    Json.createObjectBuilder(existingMessagesObject)
                     .remove("messages")
                     .add("messages", messages)
                     .build();
@@ -159,7 +184,8 @@ public class MessageLog {
             e.printStackTrace();
         }
 
-        messages.add(new Message(senderEmail, receiverEmail, senderView, receiverView, timestamp, edited));
+        messages.add(new Message(senderEmail, receiverEmail, senderView,
+                receiverView, timestamp, edited));
     }
 
     public void sendMessage(String msg, Customer sender, Seller receiver,
@@ -167,7 +193,8 @@ public class MessageLog {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
 
-        storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg, Instant.now().getEpochSecond(), false);
+        storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
+                Instant.now().getEpochSecond(), false);
         if (!sellers.contains(receiver)) {
             MessageLog.sellers.add(receiver);
 
@@ -200,7 +227,8 @@ public class MessageLog {
                     MessageLog.customers.get(indexOfCustomer).getnumMSG().get(indexOfStore);
             // adds 1 to the num of messages this customer has sent to
             // that store
-            MessageLog.customers.get(indexOfCustomer).addMSG(indexOfStore, nummessage);
+            MessageLog.customers.get(indexOfCustomer).addMSG(indexOfStore,
+                    nummessage);
         }
         String[] word = msg.split(" ");
         // goes through each word in message
@@ -214,12 +242,14 @@ public class MessageLog {
 
     }
 
-    // sendMessage method for when a Customer directly messages a Seller rather than through a store
+    // sendMessage method for when a Customer directly messages a Seller
+    // rather than through a store
     public void sendMessage(String msg, Customer sender, Seller receiver) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
 
-        storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg, Instant.now().getEpochSecond(), false);
+        storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
+                Instant.now().getEpochSecond(), false);
     }
 
     public void sendMessage(String msg, Seller sender, Customer receiver) {
@@ -233,19 +263,22 @@ public class MessageLog {
         if (!customers.contains(receiver)) {
             customers.add(receiver);
         }
-        storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg, Instant.now().getEpochSecond(), false);
+        storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
+                Instant.now().getEpochSecond(), false);
     }
 
     /**
      * Checks if a message exists.
      *
-     * @param senderView the message to be deleted
-     *                 (the message as seen by the sender)
-     * @param senderEmail    the email of the sender
-     * @param receiverEmail  the email of the receiver
+     * @param senderView    the message to be deleted
+     *                      (the message as seen by the sender)
+     * @param senderEmail   the email of the sender
+     * @param receiverEmail the email of the receiver
      * @return a Boolean value indicating whether the message was deleted
      */
-    private boolean checkIfMessageExists(String senderEmail, String receiverEmail, String senderView) {
+    private boolean checkIfMessageExists(String senderEmail,
+                                         String receiverEmail,
+                                         String senderView) {
         for (Message message : messages) {
             if (message.getSenderEmail().equals(senderEmail) && message.getReceiverEmail().equals(receiverEmail) && message.getSenderView().equals(senderView)) {
                 return true;
@@ -257,14 +290,14 @@ public class MessageLog {
     /**
      * Deletes a message.
      *
-     * @param _message the message to be deleted
-     *                 (the message as seen by the sender)
-     * @param senderEmail    the email of the sender
-     * @param receiverEmail  the email of the receiver
+     * @param _message      the message to be deleted
+     *                      (the message as seen by the sender)
+     * @param senderEmail   the email of the sender
+     * @param receiverEmail the email of the receiver
      * @return a Boolean value indicating whether the message was deleted
      */
     public boolean deleteMessage(String _message, String senderEmail,
-                              String receiverEmail) {
+                                 String receiverEmail) {
 
         if (!checkIfMessageExists(senderEmail, receiverEmail, _message)) {
             return false;
@@ -283,7 +316,7 @@ public class MessageLog {
             for (int i = 0; i < existingMessages.size(); i++) {
                 JsonObject message = existingMessages.getJsonObject(i);
                 if (message.getString("senderEmail").equals(senderEmail) && message.getString("receiverEmail").equals(receiverEmail) && message.getString("senderView").equals(_message)) {
-                    messageBuilder= Json.createObjectBuilder(message);
+                    messageBuilder = Json.createObjectBuilder(message);
                     messageBuilder.remove("senderView");
                     messageBuilder.add("senderView", "");
                     index = i;
@@ -291,12 +324,14 @@ public class MessageLog {
                 }
             }
 
-            JsonArrayBuilder messagesBuilder = Json.createArrayBuilder(existingMessages);
+            JsonArrayBuilder messagesBuilder =
+                    Json.createArrayBuilder(existingMessages);
             messagesBuilder.remove(index);
             messagesBuilder.add(messageBuilder.build());
             JsonArray messages = messagesBuilder.build();
 
-            JsonObject updatedMessagesObject = Json.createObjectBuilder(existingMessagesObject)
+            JsonObject updatedMessagesObject =
+                    Json.createObjectBuilder(existingMessagesObject)
                     .remove("messages")
                     .add("messages", messages)
                     .build();
@@ -314,7 +349,7 @@ public class MessageLog {
     }
 
     public String editMessage(String oldMsg, String rawMsg, String user1email,
-                            String user2email) {
+                              String user2email) {
 
         String newMsg = rawMsg.replaceAll(",", ";");
 
@@ -373,32 +408,14 @@ public class MessageLog {
         return result;
     }
 
-    /**
-     * Lists all the names of the files in a specified directory.
-     *
-     * @param directoryPath The path of the directory to list the files from.
-     * @return A list of file names in the specified directory. Returns null if an IOException occurs.
-     */
-    public static List<String> listFilesInDirectory(String directoryPath) {
-        try {
-            return Files.list(Paths.get(directoryPath))
-                    .filter(Files::isRegularFile)
-                    .map(Path::getFileName)
-                    .map(Path::toString)
-                    .collect(Collectors.toList());
-        } catch (IOException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
     public void updateMessages() {
         String[] files =
                 listFilesInDirectory("data/messages").toArray(new String[0]);
         messages = new ArrayList<>();
 
-        for (String fileName: files) {
-            try (FileReader fileReader = new FileReader("data/messages/" + fileName);
+        for (String fileName : files) {
+            try (FileReader fileReader =
+                         new FileReader("data/messages/" + fileName);
                  JsonReader reader = Json.createReader(fileReader)) {
                 JsonObject existingMessagesObject = reader.readObject();
                 JsonArray existingMessages =
@@ -410,11 +427,14 @@ public class MessageLog {
                     String receiverEmail = message.getString("receiverEmail");
                     String senderView = message.getString("senderView");
                     String receiverView = message.getString("receiverView");
-                    long timestamp = message.getJsonNumber("timestamp").longValue();
+                    long timestamp =
+                            message.getJsonNumber("timestamp").longValue();
                     boolean edited = message.getBoolean("edited");
 
-                    if (!checkIfMessageExists(senderEmail, receiverEmail, senderView)) {
-                        messages.add(new Message(senderEmail, receiverEmail, senderView, receiverView, timestamp, edited));
+                    if (!checkIfMessageExists(senderEmail, receiverEmail,
+                            senderView)) {
+                        messages.add(new Message(senderEmail, receiverEmail,
+                                senderView, receiverView, timestamp, edited));
                     }
                 }
             } catch (IOException e) {
@@ -458,12 +478,16 @@ public class MessageLog {
     /**
      * Imports messages from a CSV file and stores them in a JSON file.
      * The CSV file should contain messages between two unique email addresses.
-     * Each line in the CSV file should match the pattern "(\\S+) (\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}) (.*)".
-     * The method reads the CSV file, creates a JSON object for each message, and adds the JSON objects to a JSON array.
+     * Each line in the CSV file should match the pattern "(\\S+) (\\d{4}-\\d
+     * {2}-\\d{2} \\d{2}:\\d{2}:\\d{2}) (.*)".
+     * The method reads the CSV file, creates a JSON object for each message,
+     * and adds the JSON objects to a JSON array.
      * The JSON array is then stored in a JSON file.
      *
      * @param fileName The name of the CSV file to import messages from.
-     * @return A boolean value indicating whether the import was successful. Returns false if the file does not exist, is not a CSV file, or does not contain messages between two unique email addresses.
+     * @return A boolean value indicating whether the import was successful.
+     * Returns false if the file does not exist, is not a CSV file, or does
+     * not contain messages between two unique email addresses.
      */
     public boolean importMessages(String fileName) {
         if (!(new File(fileName).isFile())) {
@@ -510,14 +534,15 @@ public class MessageLog {
         try (BufferedReader bfr =
                      new BufferedReader(new FileReader(fileName))) {
             try (FileReader fileReader = new FileReader(locateFile(user1Email
-                    ,user2Email));
+                    , user2Email));
                  JsonReader reader = Json.createReader(fileReader)) {
                 String line;
 
                 JsonObject existingMessagesObject = reader.readObject();
                 JsonArray existingMessages =
                         existingMessagesObject.getJsonArray("messages");
-                JsonArrayBuilder messagesBuilder = Json.createArrayBuilder(existingMessages);
+                JsonArrayBuilder messagesBuilder =
+                        Json.createArrayBuilder(existingMessages);
 
                 while ((line = bfr.readLine()) != null) {
                     Matcher matcher = pattern.matcher(line);
@@ -536,7 +561,8 @@ public class MessageLog {
 
 
                     if (email.equals(user1Email)) {
-                        JsonObjectBuilder messageBuilder = Json.createObjectBuilder()
+                        JsonObjectBuilder messageBuilder =
+                                Json.createObjectBuilder()
                                 .add("senderEmail", user1Email)
                                 .add("receiverEmail", user2Email)
                                 .add("senderView", message)
@@ -545,7 +571,8 @@ public class MessageLog {
                                 .add("edited", false);
                         messagesBuilder.add(messageBuilder.build());
                     } else if (email.equals(user2Email)) {
-                        JsonObjectBuilder messageBuilder = Json.createObjectBuilder()
+                        JsonObjectBuilder messageBuilder =
+                                Json.createObjectBuilder()
                                 .add("senderEmail", user2Email)
                                 .add("receiverEmail", user1Email)
                                 .add("senderView", message)
@@ -557,12 +584,15 @@ public class MessageLog {
                 }
 
                 JsonArray messages = messagesBuilder.build();
-                JsonObject updatedMessagesObject = Json.createObjectBuilder(existingMessagesObject)
+                JsonObject updatedMessagesObject =
+                        Json.createObjectBuilder(existingMessagesObject)
                         .remove("messages")
                         .add("messages", messages)
                         .build();
 
-                try (FileWriter fileWriter = new FileWriter(locateFile(user1Email, user2Email))) {
+                try (FileWriter fileWriter =
+                             new FileWriter(locateFile(user1Email,
+                                     user2Email))) {
                     JsonWriter writer = Json.createWriter(fileWriter);
                     writer.writeObject(updatedMessagesObject);
                 }
@@ -578,7 +608,8 @@ public class MessageLog {
     public String exportMessages(String user1email, String user2email) {
         this.updateMessages();
         String fileName =
-                "data/" + user1email.split("@")[0] + "-" + user2email.split("@")[0] + ".csv";
+                "data/" + user1email.split("@")[0] + "-" + user2email.split(
+                        "@")[0] + ".csv";
 
         try (PrintWriter pw = new PrintWriter(new FileOutputStream(fileName))) {
             pw.println(user1email + "," + user2email + ",Message," + "Time," +
