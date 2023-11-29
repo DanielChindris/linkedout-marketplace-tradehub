@@ -1,10 +1,11 @@
-import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Instant;
 import java.util.ArrayList;
 
@@ -12,6 +13,29 @@ import static org.junit.Assert.*;
 
 public class MessageLogTest {
     private MessageLog messageLog;
+
+    public void wipeMessages(){
+        try {
+            Path directory = Paths.get("data/messages");
+            Files.walkFileTree(directory, new SimpleFileVisitor<>() {
+                @Override
+                public FileVisitResult visitFile(Path file,
+                                                 BasicFileAttributes attrs) throws IOException {
+                    Files.delete(file);
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult postVisitDirectory(Path dir,
+                                                          IOException exc) throws IOException {
+                    Files.delete(dir);
+                    return FileVisitResult.CONTINUE;
+                }
+            });
+            Files.createDirectories(directory);
+        } catch (Exception ignored) {
+        }
+    }
 
     public void resetMessageLog() {
         try {
@@ -32,18 +56,8 @@ public class MessageLogTest {
         }
     }
 
-    public void wipeMessageLog() {
-        try {
-            PrintWriter pw = new PrintWriter(new FileWriter("data/MessageLog" +
-                    ".csv"));
-            pw.print("Sender,Receiver,SenderView,ReceiverView,Time,Edited");
-            pw.flush();
-            pw.close();
-        } catch (Exception ignored) {}
-    }
-
     @Before
-    public void setUp() throws IOException {
+    public void setUp(){
         // Prepare the test data
         resetMessageLog();
 
@@ -124,7 +138,7 @@ public class MessageLogTest {
 
     @Test
     public void testImportMessages() {
-        wipeMessageLog();
+        wipeMessages();
 
         // Make import file
         try (PrintWriter pw = new PrintWriter(new FileWriter("input.txt"))) {
@@ -137,7 +151,8 @@ public class MessageLogTest {
             pw.println("bob@purdue.edu 2023-11-11 01:25:10 Yes, I am!");
             pw.print("jake@purdue.edu 2023-11-11 01:25:30 Great! Let's meet " +
                     "up in that case.");
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+        }
 
         // Call the method to be tested
         boolean a = new MessageLog().importMessages("input.txt");
