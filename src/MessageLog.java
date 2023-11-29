@@ -36,6 +36,7 @@ public class MessageLog {
     private static ArrayList<Seller> sellers = new ArrayList<>();
 
     private static ArrayList<Message> messages;
+    private static final Object lock = new Object();
 
     //constructor
     public MessageLog(ArrayList<Message> pMessages) {
@@ -166,9 +167,11 @@ public class MessageLog {
                     Json.createObjectBuilder(existingMessagesObject).remove(
                             "messages").add("messages", messages).build();
 
-            try (FileWriter fileWriter = new FileWriter(fileName)) {
-                JsonWriter writer = Json.createWriter(fileWriter);
-                writer.writeObject(updatedMessagesObject);
+            synchronized (lock) {
+                try (FileWriter fileWriter = new FileWriter(fileName)) {
+                    JsonWriter writer = Json.createWriter(fileWriter);
+                    writer.writeObject(updatedMessagesObject);
+                }
             }
         } catch (IOException e) {
             e.printStackTrace();
@@ -323,9 +326,11 @@ public class MessageLog {
                     Json.createObjectBuilder(existingMessagesObject).remove(
                             "messages").add("messages", messages).build();
 
-            try (FileWriter fileWriter = new FileWriter(fileName)) {
-                JsonWriter writer = Json.createWriter(fileWriter);
-                writer.writeObject(updatedMessagesObject);
+            synchronized (lock) {
+                try (FileWriter fileWriter = new FileWriter(fileName)) {
+                    JsonWriter writer = Json.createWriter(fileWriter);
+                    writer.writeObject(updatedMessagesObject);
+                }
             }
 
             return true;
@@ -384,9 +389,11 @@ public class MessageLog {
                     Json.createObjectBuilder(existingMessagesObject).remove(
                             "messages").add("messages", messages).build();
 
-            try (FileWriter fileWriter = new FileWriter(fileName)) {
-                JsonWriter writer = Json.createWriter(fileWriter);
-                writer.writeObject(updatedMessagesObject);
+            synchronized (lock) {
+                try (FileWriter fileWriter = new FileWriter(fileName)) {
+                    JsonWriter writer = Json.createWriter(fileWriter);
+                    writer.writeObject(updatedMessagesObject);
+                }
             }
 
             return true;
@@ -588,11 +595,13 @@ public class MessageLog {
                 JsonObject updatedMessagesObject =
                         Json.createObjectBuilder(existingMessagesObject).remove("messages").add("messages", messages).build();
 
-                try (FileWriter fileWriter =
-                             new FileWriter(locateFile(user1Email,
-                                     user2Email))) {
-                    JsonWriter writer = Json.createWriter(fileWriter);
-                    writer.writeObject(updatedMessagesObject);
+                synchronized (lock) {
+                    try (FileWriter fileWriter =
+                                 new FileWriter(locateFile(user1Email,
+                                         user2Email))) {
+                        JsonWriter writer = Json.createWriter(fileWriter);
+                        writer.writeObject(updatedMessagesObject);
+                    }
                 }
             }
         } catch (Exception e) {
@@ -620,16 +629,18 @@ public class MessageLog {
                 "data/" + user1email.split("@")[0] + "-" + user2email.split(
                         "@")[0] + ".csv";
 
-        try (PrintWriter pw = new PrintWriter(new FileOutputStream(fileName))) {
-            pw.println(user1email + "," + user2email + ",Message," + "Time," + "Edited");
+        synchronized (lock) {
+            try (PrintWriter pw = new PrintWriter(new FileOutputStream(fileName))) {
+                pw.println(user1email + "," + user2email + ",Message," + "Time," + "Edited");
 
-            for (Message message : messages) {
-                if ((message.getSenderEmail().equals(user1email) && message.getReceiverEmail().equals(user2email)) || (message.getReceiverEmail().equals(user1email) && message.getSenderEmail().equals(user2email))) {
-                    pw.println(message.toCSVFormat(user1email));
+                for (Message message : messages) {
+                    if ((message.getSenderEmail().equals(user1email) && message.getReceiverEmail().equals(user2email)) || (message.getReceiverEmail().equals(user1email) && message.getSenderEmail().equals(user2email))) {
+                        pw.println(message.toCSVFormat(user1email));
+                    }
                 }
+            } catch (Exception e) {
+                e.printStackTrace();
             }
-        } catch (Exception e) {
-            e.printStackTrace();
         }
 
         return fileName;
