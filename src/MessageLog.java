@@ -86,11 +86,7 @@ public class MessageLog {
      */
     public static List<String> listFilesInDirectory(String directoryPath) {
         try {
-            return Files.list(Paths.get(directoryPath))
-                    .filter(Files::isRegularFile)
-                    .map(Path::getFileName)
-                    .map(Path::toString)
-                    .collect(Collectors.toList());
+            return Files.list(Paths.get(directoryPath)).filter(Files::isRegularFile).map(Path::getFileName).map(Path::toString).collect(Collectors.toList());
         } catch (IOException e) {
             e.printStackTrace();
             return null;
@@ -151,19 +147,15 @@ public class MessageLog {
                                   long timestamp, Boolean edited) {
         String fileName = locateFile(senderEmail, receiverEmail);
 
-        try (FileReader fileReader = new FileReader(fileName);
-             JsonReader reader = Json.createReader(fileReader)) {
+        try (FileReader fileReader = new FileReader(fileName); JsonReader reader = Json.createReader(fileReader)) {
             JsonObject existingMessagesObject = reader.readObject();
-            JsonArray existingMessages =
-                    existingMessagesObject.getJsonArray("messages");
-            JsonObject newMessage = Json.createObjectBuilder()
-                    .add("senderEmail", senderEmail)
-                    .add("receiverEmail", receiverEmail)
-                    .add("senderView", senderView)
-                    .add("receiverView", receiverView)
-                    .add("timestamp", timestamp)
-                    .add("edited", edited)
-                    .build();
+            JsonArray existingMessages = existingMessagesObject.getJsonArray(
+                    "messages");
+            JsonObject newMessage = Json.createObjectBuilder().add(
+                    "senderEmail", senderEmail).add("receiverEmail",
+                    receiverEmail).add("senderView", senderView).add(
+                            "receiverView", receiverView).add("timestamp",
+                    timestamp).add("edited", edited).build();
 
             JsonArrayBuilder messagesBuilder =
                     Json.createArrayBuilder(existingMessages);
@@ -171,10 +163,8 @@ public class MessageLog {
             JsonArray messages = messagesBuilder.build();
 
             JsonObject updatedMessagesObject =
-                    Json.createObjectBuilder(existingMessagesObject)
-                    .remove("messages")
-                    .add("messages", messages)
-                    .build();
+                    Json.createObjectBuilder(existingMessagesObject).remove(
+                            "messages").add("messages", messages).build();
 
             try (FileWriter fileWriter = new FileWriter(fileName)) {
                 JsonWriter writer = Json.createWriter(fileWriter);
@@ -305,11 +295,10 @@ public class MessageLog {
 
         String fileName = locateFile(senderEmail, receiverEmail);
 
-        try (FileReader fileReader = new FileReader(fileName);
-             JsonReader reader = Json.createReader(fileReader)) {
+        try (FileReader fileReader = new FileReader(fileName); JsonReader reader = Json.createReader(fileReader)) {
             JsonObject existingMessagesObject = reader.readObject();
-            JsonArray existingMessages =
-                    existingMessagesObject.getJsonArray("messages");
+            JsonArray existingMessages = existingMessagesObject.getJsonArray(
+                    "messages");
             JsonObjectBuilder messageBuilder = null;
             int index = 0;
 
@@ -331,10 +320,8 @@ public class MessageLog {
             JsonArray messages = messagesBuilder.build();
 
             JsonObject updatedMessagesObject =
-                    Json.createObjectBuilder(existingMessagesObject)
-                    .remove("messages")
-                    .add("messages", messages)
-                    .build();
+                    Json.createObjectBuilder(existingMessagesObject).remove(
+                            "messages").add("messages", messages).build();
 
             try (FileWriter fileWriter = new FileWriter(fileName)) {
                 JsonWriter writer = Json.createWriter(fileWriter);
@@ -360,19 +347,17 @@ public class MessageLog {
      * successfully
      */
     public boolean editMessage(String oldMessage, String newMessage,
-                               String user1email,
-                               String user2email) {
+                               String user1email, String user2email) {
         String fileName = locateFile(user1email, user2email);
 
         if (!checkIfMessageExists(user1email, user2email, oldMessage)) {
             return false;
         }
 
-        try (FileReader fileReader = new FileReader(fileName);
-             JsonReader reader = Json.createReader(fileReader)) {
+        try (FileReader fileReader = new FileReader(fileName); JsonReader reader = Json.createReader(fileReader)) {
             JsonObject existingMessagesObject = reader.readObject();
-            JsonArray existingMessages =
-                    existingMessagesObject.getJsonArray("messages");
+            JsonArray existingMessages = existingMessagesObject.getJsonArray(
+                    "messages");
             JsonObjectBuilder messageBuilder = null;
             int index = 0;
 
@@ -396,10 +381,8 @@ public class MessageLog {
             JsonArray messages = messagesBuilder.build();
 
             JsonObject updatedMessagesObject =
-                    Json.createObjectBuilder(existingMessagesObject)
-                            .remove("messages")
-                            .add("messages", messages)
-                            .build();
+                    Json.createObjectBuilder(existingMessagesObject).remove(
+                            "messages").add("messages", messages).build();
 
             try (FileWriter fileWriter = new FileWriter(fileName)) {
                 JsonWriter writer = Json.createWriter(fileWriter);
@@ -433,8 +416,7 @@ public class MessageLog {
 
         for (String fileName : files) {
             try (FileReader fileReader =
-                         new FileReader("data/messages/" + fileName);
-                 JsonReader reader = Json.createReader(fileReader)) {
+                         new FileReader("data/messages/" + fileName); JsonReader reader = Json.createReader(fileReader)) {
                 JsonObject existingMessagesObject = reader.readObject();
                 JsonArray existingMessages =
                         existingMessagesObject.getJsonArray("messages");
@@ -531,8 +513,8 @@ public class MessageLog {
         }
 
         String patternString =
-                "(\\S+) (\\d{4}-\\d{2}-\\d{2} " + "\\d{2}:\\d" + "{2}:\\d{2})" +
-                        " (.*)";
+                "(\\S+) (\\d{4}-\\d{2}-\\d{2} " + "\\d{2}:\\d" + "{2}:\\d{2})"
+                        + " (.*)";
         Pattern pattern = Pattern.compile(patternString);
 
         Set<String> uniqueEmails;
@@ -564,8 +546,8 @@ public class MessageLog {
         try (BufferedReader bfr =
                      new BufferedReader(new FileReader(fileName))) {
             try (FileReader fileReader = new FileReader(locateFile(user1Email
-                    , user2Email));
-                 JsonReader reader = Json.createReader(fileReader)) {
+                    , user2Email)); JsonReader reader =
+                    Json.createReader(fileReader)) {
                 String line;
 
                 JsonObject existingMessagesObject = reader.readObject();
@@ -592,33 +574,24 @@ public class MessageLog {
 
                     if (email.equals(user1Email)) {
                         JsonObjectBuilder messageBuilder =
-                                Json.createObjectBuilder()
-                                .add("senderEmail", user1Email)
-                                .add("receiverEmail", user2Email)
-                                .add("senderView", message)
-                                .add("receiverView", message)
-                                .add("timestamp", instant.getEpochSecond())
-                                .add("edited", false);
+                                Json.createObjectBuilder().add("senderEmail",
+                                        user1Email).add("receiverEmail",
+                                        user2Email).add("senderView",
+                                        message).add("receiverView", message).add("timestamp", instant.getEpochSecond()).add("edited", false);
                         messagesBuilder.add(messageBuilder.build());
                     } else if (email.equals(user2Email)) {
                         JsonObjectBuilder messageBuilder =
-                                Json.createObjectBuilder()
-                                .add("senderEmail", user2Email)
-                                .add("receiverEmail", user1Email)
-                                .add("senderView", message)
-                                .add("receiverView", message)
-                                .add("timestamp", instant.getEpochSecond())
-                                .add("edited", false);
+                                Json.createObjectBuilder().add("senderEmail",
+                                        user2Email).add("receiverEmail",
+                                        user1Email).add("senderView",
+                                        message).add("receiverView", message).add("timestamp", instant.getEpochSecond()).add("edited", false);
                         messagesBuilder.add(messageBuilder.build());
                     }
                 }
 
                 JsonArray messages = messagesBuilder.build();
                 JsonObject updatedMessagesObject =
-                        Json.createObjectBuilder(existingMessagesObject)
-                        .remove("messages")
-                        .add("messages", messages)
-                        .build();
+                        Json.createObjectBuilder(existingMessagesObject).remove("messages").add("messages", messages).build();
 
                 try (FileWriter fileWriter =
                              new FileWriter(locateFile(user1Email,
@@ -635,6 +608,17 @@ public class MessageLog {
         return true;
     }
 
+    /**
+     * Exports messages between two users to a CSV file.
+     * The CSV file is named based on the users' email addresses and is
+     * stored in the "data" directory.
+     * Each line in the CSV file represents a message and contains the
+     * sender's email, receiver's email, message, time, and edited status.
+     *
+     * @param user1email The email address of the first user.
+     * @param user2email The email address of the second user.
+     * @return The name of the CSV file where the messages were exported.
+     */
     public String exportMessages(String user1email, String user2email) {
         this.updateMessages();
         String fileName =
@@ -642,8 +626,7 @@ public class MessageLog {
                         "@")[0] + ".csv";
 
         try (PrintWriter pw = new PrintWriter(new FileOutputStream(fileName))) {
-            pw.println(user1email + "," + user2email + ",Message," + "Time," +
-                    "Edited");
+            pw.println(user1email + "," + user2email + ",Message," + "Time," + "Edited");
 
             for (Message message : messages) {
                 if ((message.getSenderEmail().equals(user1email) && message.getReceiverEmail().equals(user2email)) || (message.getReceiverEmail().equals(user1email) && message.getSenderEmail().equals(user2email))) {
@@ -682,8 +665,7 @@ public class MessageLog {
                     // seller has
                     int indexOfMap =
                             customers.get(j).getStores().indexOf(store);
-                    str += customers.get(j).getEmail() + " sent " +
-                            customers.get(j).getnumMSG().get(customers.get(j).getStores().indexOf(store)) + " messages";
+                    str += customers.get(j).getEmail() + " sent " + customers.get(j).getnumMSG().get(customers.get(j).getStores().indexOf(store)) + " messages";
                     // number of messages sent to that store and the 5 most
                     // common words
                     str += " the 5 most common words are:\n";
