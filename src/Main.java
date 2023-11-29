@@ -1,6 +1,5 @@
 import java.io.*;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Scanner;
 
 public class Main {
@@ -282,7 +281,7 @@ public class Main {
                                             System.out.println("\"" + store + "\" Selected!" +
                                                     "\nHere is your Conservation History with " + recipient.getEmail() + ":\n");
                                             //call printMessages
-                                            messageLog.printMessages(currentUser.getEmail(), recipient.getEmail());
+                                            messageLog.getMessages(currentUser.getEmail(), recipient.getEmail());
 
                                             System.out.println("\nHere are your options:" +
                                                     "\nEnter 1 to create and send a new Message:" +
@@ -375,7 +374,7 @@ public class Main {
                                     System.out.println("\"" + sellerEmail + "\" Selected!" +
                                             "\nHere is your Conservation History with " + recipient.getEmail() + ":\n");
                                     //call printMessages
-                                    messageLog.printMessages(currentUser.getEmail(), recipient.getEmail());
+                                    messageLog.getMessages(currentUser.getEmail(), recipient.getEmail());
 
                                     System.out.println("\nHere are your options:" +
                                             "\nEnter 1 to create and send a new Message:" +
@@ -684,7 +683,7 @@ public class Main {
                                             System.out.println("\"" + customer + "\" Selected!" +
                                                     "\nHere is your Conservation History with " + recipient.getEmail() + ":\n");
                                             //call printMessages
-                                            messageLog.printMessages(currentUser.getEmail(), recipient.getEmail());
+                                            messageLog.getMessages(currentUser.getEmail(), recipient.getEmail());
 
                                             System.out.println("\nHere are your options:" +
                                                     "\nEnter 1 to create and send a new Message:" +
@@ -771,7 +770,7 @@ public class Main {
                                     System.out.println("\"" + customerEmail + "\" Selected!" +
                                             "\nHere is your Conservation History with " + recipient.getEmail() + ":\n");
                                     //call printMessages
-                                    messageLog.printMessages(currentUser.getEmail(), recipient.getEmail());
+                                    messageLog.getMessages(currentUser.getEmail(), recipient.getEmail());
 
                                     System.out.println("\nHere are your options:" +
                                             "\nEnter 1 to create and send a new Message:" +

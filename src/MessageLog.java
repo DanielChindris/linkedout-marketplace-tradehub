@@ -444,19 +444,19 @@ public class MessageLog {
     }
 
     /**
-     * Prints the messages exchanged between two users.
-     * The method first updates the messages, then iterates through each
-     * message.
-     * If the message is between the two specified users, it formats the
-     * timestamp and prints the sender's email, the formatted timestamp, and
-     * the message.
+     * Returns the messages exchanged between two users as an array of Strings.
+     * The method first updates the messages, then iterates through each message.
+     * If the message is between the two specified users, it formats the timestamp and adds the sender's email,
+     * the formatted timestamp, and the message to the array.
      * If the message view is empty, it skips the message.
      *
      * @param user1email The email address of the first user.
      * @param user2email The email address of the second user.
+     * @return An array of Strings, where each String is a formatted message.
      */
-    public void printMessages(String user1email, String user2email) {
+    public String[] getMessages(String user1email, String user2email) {
         this.updateMessages();
+        ArrayList<String> messagesList = new ArrayList<>();
         for (Message message : messages) {
 
             if (message.getSenderEmail().equals(user1email) && message.getReceiverEmail().equals(user2email)) {
@@ -465,26 +465,21 @@ public class MessageLog {
                 }
 
                 Instant instant = Instant.ofEpochSecond(message.getTimestamp());
-                LocalDateTime localDateTime = LocalDateTime.ofInstant(instant
-                        , ZoneId.systemDefault());
-                String formattedDateTime =
-                        localDateTime.format(DateTimeFormatter.ofPattern(
-                                "yyyy-MM-dd HH:mm:ss"));
-                System.out.println(message.getSenderEmail() + " " + formattedDateTime + " " + message.getSenderView().replaceAll(";", ","));
+                LocalDateTime localDateTime = LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
+                String formattedDateTime = localDateTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+                messagesList.add(message.getSenderEmail() + " " + formattedDateTime + " " + message.getSenderView().replaceAll(";", ","));
             } else if (message.getReceiverEmail().equals(user1email) && message.getSenderEmail().equals(user2email)) {
                 if (message.getReceiverView().isEmpty()) {
                     continue;
                 }
 
                 Instant instant = Instant.ofEpochSecond(message.getTimestamp());
-                LocalDateTime localDateTime = LocalDateTime.ofInstant(instant
-                        , ZoneId.systemDefault());
-                String formattedDateTime =
-                        localDateTime.format(DateTimeFormatter.ofPattern(
-                                "yyyy-MM-dd HH:mm:ss"));
-                System.out.println(message.getSenderEmail() + " " + formattedDateTime + " " + message.getReceiverView().replaceAll(";", ","));
+                LocalDateTime localDateTime = LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
+                String formattedDateTime = localDateTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+                messagesList.add(message.getSenderEmail() + " " + formattedDateTime + " " + message.getReceiverView().replaceAll(";", ","));
             }
         }
+        return messagesList.toArray(new String[0]);
     }
 
     /**
