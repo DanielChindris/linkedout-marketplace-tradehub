@@ -348,64 +348,69 @@ public class MessageLog {
         }
     }
 
-    public String editMessage(String oldMsg, String rawMsg, String user1email,
-                              String user2email) {
+    /**
+     * Edits a message for both participants.
+     *
+     * @param oldMessage the message to be edited
+     *                   (the message as seen by the sender)
+     * @param newMessage the new message
+     * @param user1email the email of the sender
+     * @param user2email the email of the receiver
+     * @return a Boolean value indicating whether the message was edited
+     * successfully
+     */
+    public boolean editMessage(String oldMessage, String newMessage,
+                               String user1email,
+                               String user2email) {
+        String fileName = locateFile(user1email, user2email);
 
-        String newMsg = rawMsg.replaceAll(",", ";");
-
-        String result = "Message not Found! No edits were made!";
-        try (BufferedReader br = new BufferedReader(new FileReader("data" +
-                "/MessageLog.csv"))) {
-            try (PrintWriter pw = new PrintWriter(new FileWriter("data/temp" +
-                    ".csv"))) {
-                //creates temp file to write csv to and replaces the message you
-                // want to change with the new one
-                // renames the temp file to the correct/old file name and
-                // deletes
-                // the old one
-
-                pw.println("Sender,Receiver,SenderView,ReceiverView,Time," +
-                        "Edited");
-
-                // Skip the first line containing the headers
-                String line = br.readLine();
-                boolean found = false;
-                line = br.readLine();
-                while (line != null) {
-                    String[] message = line.split(",");
-                    if (message[0].equalsIgnoreCase(user1email) && message[1].equalsIgnoreCase(user2email) && message[2].equalsIgnoreCase(oldMsg)) {
-                        pw.println(message[0] + "," + message[1] + "," + newMsg + "," + newMsg + "," + Instant.now().getEpochSecond() + ",true");
-                        found = true;
-                        pw.flush();
-                    } else {
-                        pw.println(line);
-                        pw.flush();
-                    }
-                    line = br.readLine();
-                }
-                if (found)
-                    result = "Edit was Successful!";
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
+        if (!checkIfMessageExists(user1email, user2email, oldMessage)) {
+            return false;
         }
 
-        try (FileInputStream fis = new FileInputStream("data/temp.csv")) {
-            try (FileOutputStream fos = new FileOutputStream("data" +
-                    "/MessageLog.csv")) {
+        try (FileReader fileReader = new FileReader(fileName);
+             JsonReader reader = Json.createReader(fileReader)) {
+            JsonObject existingMessagesObject = reader.readObject();
+            JsonArray existingMessages =
+                    existingMessagesObject.getJsonArray("messages");
+            JsonObjectBuilder messageBuilder = null;
+            int index = 0;
 
-                byte[] buffer = new byte[1024];
-                int bytesRead;
-                while ((bytesRead = fis.read(buffer)) != -1) {
-                    fos.write(buffer, 0, bytesRead);
+            for (int i = 0; i < existingMessages.size(); i++) {
+                JsonObject message = existingMessages.getJsonObject(i);
+                if (message.getString("senderEmail").equals(user1email) && message.getString("receiverEmail").equals(user2email) && message.getString("senderView").equals(oldMessage)) {
+                    messageBuilder = Json.createObjectBuilder(message);
+                    messageBuilder.remove("senderView");
+                    messageBuilder.add("senderView", newMessage);
+                    messageBuilder.remove("receiverView");
+                    messageBuilder.add("receiverView", newMessage);
+                    index = i;
+                    break;
                 }
             }
+
+            JsonArrayBuilder messagesBuilder =
+                    Json.createArrayBuilder(existingMessages);
+            messagesBuilder.remove(index);
+            messagesBuilder.add(messageBuilder.build());
+            JsonArray messages = messagesBuilder.build();
+
+            JsonObject updatedMessagesObject =
+                    Json.createObjectBuilder(existingMessagesObject)
+                            .remove("messages")
+                            .add("messages", messages)
+                            .build();
+
+            try (FileWriter fileWriter = new FileWriter(fileName)) {
+                JsonWriter writer = Json.createWriter(fileWriter);
+                writer.writeObject(updatedMessagesObject);
+            }
+
+            return true;
         } catch (IOException e) {
             e.printStackTrace();
+            return false;
         }
-        return result;
     }
 
     /**
