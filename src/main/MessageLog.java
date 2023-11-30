@@ -889,10 +889,28 @@ public class MessageLog {
     }
 
     public String getStats(Customer cust) {
-        String str = "Messages each store has received\n";
-
-        str += "Stores you have messaged:\n";
-
+        String str = "Messages each store has received:\n";
+        try {
+            BufferedReader br = new BufferedReader(new FileReader(new File("data/" + "store.csv")));
+            String line = br.readLine();
+            while( line != null){
+                String storeName = line.substring(0,line.indexOf(":"));
+                int num = Integer.parseInt(line.substring(line.indexOf(":")));
+                str += storeName + ": " + num + "\n";
+            }
+            str += "Stores you have messaged:\n";
+            br = new BufferedReader(new FileReader(new File("data/" + cust.getEmail() + ".csv")));
+            line = br.readLine();
+            while( line != null){
+                String storeName = line.substring(0,line.indexOf(":"));
+                int num = Integer.parseInt(line.substring(line.indexOf(":")));
+                str += storeName + ": " + num + "\n";
+            }
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         return str;
     }
 
