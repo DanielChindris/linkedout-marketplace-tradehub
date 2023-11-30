@@ -164,6 +164,21 @@ public class MessageLog {
                                   long timestamp, Boolean edited) {
         String fileName = locateFile(senderEmail, receiverEmail);
 
+        if (isFileEmpty(Paths.get(fileName))) {
+            synchronized (lock) {
+                try (FileWriter fileWriter = new FileWriter(fileName)) {
+                    JsonWriter writer = Json.createWriter(fileWriter);
+                    JsonObjectBuilder chatBuilder = Json.createObjectBuilder();
+                    chatBuilder.add("users", Json.createArrayBuilder().add(
+                            senderEmail).add(receiverEmail));
+                    chatBuilder.add("messages", Json.createArrayBuilder());
+                    writer.writeObject(chatBuilder.build());
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+
         try (FileReader fileReader = new FileReader(fileName); JsonReader reader = Json.createReader(fileReader)) {
             JsonObject existingMessagesObject = reader.readObject();
             JsonArray existingMessages = existingMessagesObject.getJsonArray(
