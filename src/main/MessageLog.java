@@ -133,6 +133,22 @@ public class MessageLog {
     }
 
     /**
+     * Checks if a file is empty or not.
+     *
+     * @param filePath The path of the file to be checked.
+     * @return true if the file is empty, false otherwise. If an IOException
+     * occurs, the method will return false.
+     */
+    public boolean isFileEmpty(Path filePath) {
+        try {
+            return Files.size(filePath) == 0;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /**
      * Stores a message in a JSON file.
      *
      * @param senderEmail   the email of the sender
