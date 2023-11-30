@@ -87,21 +87,36 @@ public class MessageLogTest {
 
     @Test
     public void testSendMessage() {
-        // Reset the MessageLog.csv
-        resetMessageLog();
+        // Reset
+        wipeMessages();
 
-        // Call the method to be tested
-        Customer customer = new Customer("test1@purdue.edu", "test");
-        Seller seller = new Seller("test2@purdue.edu", "test");
+        // Create users
+        Customer user1 = new Customer("test1@purdue.edu", "test");
+        Seller user2 = new Seller("test2@purdue.edu", "test");
 
         long timestamp = Instant.now().getEpochSecond();
-        messageLog.sendMessage("Hello!", seller, customer);
+        messageLog.sendMessage("Hello!", user2, user1);
 
         // Check if the message has been sent correctly
         messageLog.updateMessages();
         ArrayList<Message> messages = messageLog.getMessages();
 
         Message latestMessage = messages.get(messages.size() - 1);
+
+        assertEquals("Hello!", latestMessage.getSenderView());
+        assertEquals("Hello!", latestMessage.getReceiverView());
+        assertEquals(timestamp, latestMessage.getTimestamp());
+        assertFalse(latestMessage.isEdited());
+
+        Customer user3 = new Customer("test3@purdue.edu", "test");
+
+        timestamp = Instant.now().getEpochSecond();
+        messageLog.sendMessage("Hello!", user3, user2);
+
+        // Check if the message has been sent correctly
+        messageLog.updateMessages();
+        messages = messageLog.getMessages();
+        latestMessage = messages.get(messages.size() - 1);
 
         assertEquals("Hello!", latestMessage.getSenderView());
         assertEquals("Hello!", latestMessage.getReceiverView());
