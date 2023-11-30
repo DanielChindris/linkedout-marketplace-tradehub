@@ -189,11 +189,7 @@ public class MessageLog {
         storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
                          Instant.now().getEpochSecond(), false);
         try {
-            PrintWriter pw = new PrintWriter(new FileWriter("data" +
-                                                                    "/MessageLog.csv", true));
-            pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + Instant.now().getEpochSecond() + ",false");
-            pw.flush();
-//my stuff
+            //my stuff
             File tempStat = new File("data" + "/tempStats.csv");
             PrintWriter statWriter = new PrintWriter(new FileWriter(tempStat, true));
 
@@ -233,7 +229,7 @@ public class MessageLog {
                 line = br.readLine();
             }
             if (noStore) {
-                statWriter.println(store + ":" + sender.getEmail());
+                statWriter.println(store + ":" + sender.getEmail() + ":" + 1);
                 statWriter.flush();
             }
             oldStat.delete();
@@ -286,6 +282,70 @@ public class MessageLog {
             //renames the temp files to finalize the replacement of the outdated file
             oldWord.delete();
             tempWord.renameTo(oldWord);
+
+            // creates customer csv
+            File tempCustomer = new File("data" + "/tempCustomer.csv");
+            PrintWriter customerWriter = new PrintWriter(new FileWriter(tempCustomer, true));
+
+            File oldCustomer = new File("data/" + sender.getEmail() + ".csv");
+            BufferedReader brCustomer = new BufferedReader(new FileReader(oldCustomer));
+            noStore = true;
+            line = brCustomer.readLine();
+            while (line != null) {
+                String str = line;
+                if (line.startsWith(store)) {
+                    noStore = false;
+                    // gets rid of the store name from the list of customers
+                    String storeName = line.substring(0, line.indexOf(":"));
+                    int num = Integer.parseInt(line.substring(line.indexOf(":"))) + 1;
+                    //storeName:# messages sent
+                    str = storeName + ":" + num;
+                    //searches the customers that messaged this store to find the one that sent this msg
+                }
+                // writes each of the seller's stores and the number of msg each customer sent to that store to a
+                // temp csv
+                customerWriter.println(str);
+                customerWriter.flush();
+                line = brCustomer.readLine();
+            }
+            if (noStore) {
+                statWriter.println(store + ":" + 1);
+                statWriter.flush();
+            }
+            oldCustomer.delete();
+            tempCustomer.renameTo(oldCustomer);
+
+            //creates stores csv
+            File tempStore = new File("data" + "/tempStore.csv");
+            PrintWriter storeWriter = new PrintWriter(new FileWriter(tempStore, true));
+
+            File oldStore = new File("data/" + "store" + ".csv");
+            BufferedReader brStore = new BufferedReader(new FileReader(oldStore));
+            noStore = true;
+            line = brStore.readLine();
+            while (line != null) {
+                String str = line;
+                if (line.startsWith(store)) {
+                    noStore = false;
+                    // gets rid of the store name from the list of customers
+                    String storeName = line.substring(0, line.indexOf(":"));
+                    int num = Integer.parseInt(line.substring(line.indexOf(":"))) + 1;
+                    //storeName:# messages sent
+                    str = storeName + ":" + num;
+                    //searches the customers that messaged this store to find the one that sent this msg
+                }
+                // writes each of the seller's stores and the number of msg each customer sent to that store to a
+                // temp csv
+                storeWriter.println(str);
+                storeWriter.flush();
+                line = brStore.readLine();
+            }
+            if (noStore) {
+                storeWriter.println(store + ":" + 1);
+                storeWriter.flush();
+            }
+            oldStore.delete();
+            tempStore.renameTo(oldStore);
             //end of my stuff
 
         } catch (IOException e) {
@@ -830,18 +890,9 @@ public class MessageLog {
 
     public String getStats(Customer cust) {
         String str = "Messages each store has received\n";
-        // list of stores by the # of messages they have received
-        for (int i = 0; i < stores.size(); i++) {
-            // goes through each store ever created and prints the number of
-            // messages it has received
-            str += stores.get(i) + ": " + numMSG.get(i) + " messages\n";
-        }
+
         str += "Stores you have messaged:\n";
-        for (int i = 0; i < cust.getStores().size(); i++) {
-            // prints the number of messages this custoemr has sent to each
-            // of the stores it has messaged
-            str += cust.getStores().get(i) + ": " + cust.getnumMSG().get(i) + " messages\n";
-        }
+
         return str;
     }
 
