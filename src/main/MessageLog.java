@@ -101,6 +101,23 @@ public class MessageLog {
         messages = messages;
     }
 
+    public void createNewFile(String fileName, String email1, String email2) {
+        synchronized (lock) {
+            try (FileWriter fileWriter = new FileWriter(fileName)) {
+                JsonWriter writer = Json.createWriter(fileWriter);
+                JsonObjectBuilder chatBuilder = Json.createObjectBuilder();
+                // Add the sender and receiver email to the "users" field.
+                chatBuilder.add("users", Json.createArrayBuilder().add(
+                        email1).add(email2));
+                // Initialize the "messages" field as an empty array.
+                chatBuilder.add("messages", Json.createArrayBuilder());
+                writer.writeObject(chatBuilder.build());
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
     /**
      * Locates a file based on the sender's and receiver's email addresses.
      * If the file does not exist, it creates a new one.
@@ -124,6 +141,7 @@ public class MessageLog {
         } else {
             try {
                 file1.createNewFile();
+                createNewFile(file1.getAbsolutePath(), user1email, user2email);
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -163,24 +181,6 @@ public class MessageLog {
                                   long timestamp, Boolean edited) {
         // Locate the file based on the sender's and receiver's email addresses.
         String fileName = locateFile(senderEmail, receiverEmail);
-
-        // If the file is empty, create a new JSON object with "users" and "messages" fields.
-        if (isFileEmpty(Paths.get(fileName))) {
-            synchronized (lock) {
-                try (FileWriter fileWriter = new FileWriter(fileName)) {
-                    JsonWriter writer = Json.createWriter(fileWriter);
-                    JsonObjectBuilder chatBuilder = Json.createObjectBuilder();
-                    // Add the sender and receiver email to the "users" field.
-                    chatBuilder.add("users", Json.createArrayBuilder().add(
-                            senderEmail).add(receiverEmail));
-                    // Initialize the "messages" field as an empty array.
-                    chatBuilder.add("messages", Json.createArrayBuilder());
-                    writer.writeObject(chatBuilder.build());
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
 
         // Read the existing messages from the file.
         try (FileReader fileReader = new FileReader(fileName); JsonReader reader = Json.createReader(fileReader)) {
