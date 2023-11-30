@@ -187,55 +187,112 @@ public class MessageLog {
         // method can work, makes this a lot easier
 
         storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
-                Instant.now().getEpochSecond(), false);
-        if (!sellers.contains(receiver)) {
-            MessageLog.sellers.add(receiver);
+                         Instant.now().getEpochSecond(), false);
+        try {
+            PrintWriter pw = new PrintWriter(new FileWriter("data" +
+                                                                    "/MessageLog.csv", true));
+            pw.println(sender.getEmail() + "," + receiver.getEmail() + "," + msg + "," + msg + "," + Instant.now().getEpochSecond() + ",false");
+            pw.flush();
+//my stuff
+            File tempStat = new File("data" + "/tempStats.csv");
+            PrintWriter statWriter = new PrintWriter(new FileWriter(tempStat, true));
 
-        }
-        if (!customers.contains(sender)) {
-            MessageLog.customers.add(sender);
-        }
-        // calculates the number of messages each store receives
-        if (MessageLog.stores.indexOf(store) < 0) {
-            stores.add(store);
-            numMSG.add(1);
-        } else {
-            MessageLog.numMSG.set(stores.indexOf(store),
-                    MessageLog.numMSG.get(stores.indexOf(store)) + 1);
-        }
+            File oldStat = new File("data/" + receiver.getEmail() + "stats.csv");
+            BufferedReader br = new BufferedReader(new FileReader(oldStat));
+            boolean noStore = true;
+            // go through seller's stores
+            String line = br.readLine();
+            while (line != null) {
+                String str = line;
+                if (line.startsWith(store)) {
+                    noStore = false;
+                    // gets rid of the store name from the list of customers
+                    String storeName = line.substring(0, line.indexOf(":"));
+                    line = line.substring(line.indexOf(":"));
+                    // creates a list of each customer and the number of msgs they have sent to that store
+                    //CustomerName:# messages,CustomerName:# messages,CustomerName:# messages
+                    String[] senders = line.split(",");
+                    str = storeName + ":";
+                    //searches the customers that messaged this store to find the one that sent this msg
+                    for (int i = 0; i < senders.length; i++) {
+                        //if the element starts with the customer's email
+                        if (senders[i].startsWith(sender.getEmail())) {
+                            int occurrences = Integer.parseInt(senders[i].substring(senders[i].indexOf(":")));
+                            // adds the new number of messages that store received from this customer
+                            str += senders[i].substring(0, senders[i].indexOf(":")) + ":" + (occurrences + 1) + ",";
+                        } else {
+                            str += senders[i] + ",";
+                        }
+                    }
+                    str = str.substring(0, str.length() - 1);
+                }
+                // writes each of the seller's stores and the number of msg each customer sent to that store to a
+                // temp csv
+                statWriter.println(str);
+                statWriter.flush();
+                line = br.readLine();
+            }
+            if (noStore) {
+                statWriter.println(store + ":" + sender.getEmail());
+                statWriter.flush();
+            }
+            oldStat.delete();
+            tempStat.renameTo(oldStat);
 
-        // keeps track of the number of messages a customer has sent to
-        // each store
-        if (!MessageLog.customers.get(customers.indexOf(sender)).getStores().contains(store)) {
-            // if  the customer has no message this store before
-            MessageLog.customers.get(customers.indexOf(sender)).addStore(store);
-        } else {
-            // if the customer has already messaged this store add 1 to
-            // the Num times they message this store in
-            // their private field in their class/object
-            int indexOfCustomer = MessageLog.customers.indexOf(sender);
-            int indexOfStore =
-                    MessageLog.customers.get(indexOfCustomer).getStores().indexOf(store);
-            int nummessage =
-                    MessageLog.customers.get(indexOfCustomer).getnumMSG().get(indexOfStore);
-            // adds 1 to the num of messages this customer has sent to
-            // that store
-            MessageLog.customers.get(indexOfCustomer).addMSG(indexOfStore,
-                    nummessage);
-        }
-        String[] word = msg.split(" ");
-        // goes through each word in message
-        for (int i = 0; i < word.length; i++) {
-            int indexOfStore = sender.getStores().indexOf(store);
-            // adds 1 to the number of occurances to the map for each word
-            //index of store is equal to the index of map in the customer
-            // class
-            sender.addWord(indexOfStore, word[i]);
-        }
+            // goes through the message to adjust the occurrences of each word in the store messagelog
 
+            String[] words = msg.split(" "); // gets each word in the message
+            TreeMap<String, Integer> map = new TreeMap<>();
+            for (int i = 0; i < words.length; i++) {
+                if (map.containsKey(words[i])) {
+                    map.replace(words[i], map.get(words[i]) + 1);
+                } else {
+                    map.put(words[i], 1);
+                }
+            }
+            // TOD create loop to add the already established words in the old word csv to the map
+            File tempWord = new File("data" + "/tempWords.csv");
+            PrintWriter wordsWriter = new PrintWriter(new FileWriter(tempWord, true));
+
+            File oldWord = new File("data" + "/" + store + "words.csv");
+            BufferedReader reader = new BufferedReader(new FileReader(oldWord));
+            line = reader.readLine();
+            while (line != null) {
+                String word = line.substring(0, line.indexOf(":"));
+                int numWord = Integer.parseInt(line.substring(line.indexOf(":")));
+                if (map.containsKey(word)) {
+                    map.replace(word, map.get(word) + numWord);
+                } else {
+                    map.put(word, numWord);
+                }
+                line = reader.readLine();
+            }
+            LinkedHashMap<String, Integer> sortedMap = map.entrySet()
+                    .stream()
+                    .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
+                    .collect(Collectors.toMap(
+                            Map.Entry::getKey,
+                            Map.Entry::getValue,
+                            (oldValue, newValue) -> oldValue, LinkedHashMap::new));
+
+            System.out.println(sortedMap);
+            //TOD: create loop to write the word(key) : the number of times that word appears (value) to the csv
+            for (Map.Entry<String, Integer> mapElement : sortedMap.entrySet()) {
+                String word = mapElement.getKey();
+                int num = mapElement.getValue();
+                wordsWriter.println(word + ":" + num);
+                wordsWriter.flush();
+            }
+            //renames the temp files to finalize the replacement of the outdated file
+            oldWord.delete();
+            tempWord.renameTo(oldWord);
+            //end of my stuff
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
-
-    // sendMessage method for when a Customer directly messages a Seller
+        // sendMessage method for when a Customer directly messages a Seller
     // rather than through a store
     public void sendMessage(String msg, Customer sender, Seller receiver) {
         // when the user selects a store to message just store that so this
@@ -647,62 +704,32 @@ public class MessageLog {
     }
 
     public String getStats(Seller seller) {
-        int max1 = -1;
-        String str1 = "";
-        int max2 = -1;
-        String str2 = "";
-        int max3 = -1;
-        String str3 = "";
-        int max4 = -1;
-        String str4 = "";
-        int max5 = -1;
-        String str5 = "";
-        String str = "Messages each store has received from each customer:\n";
-        // list of stores by the # of messages they have received
-        for (int i = 0; i < seller.getStores().size(); i++) {
-            // prints name of each of the seller's stores one at a time
-            str += seller.getStores().get(i) + ":\n";
-            String store = seller.getStores().get(i);
-            for (int j = 0; j < customers.size(); j++) {
-                // goes through each customer checking if they hav message a
-                // store in this seller and if so prints
-                if (customers.get(j).getStores().contains(seller.getStores().get(i))) {
-                    // customers.get(j) is a customer with a store that the
-                    // seller has
-                    int indexOfMap =
-                            customers.get(j).getStores().indexOf(store);
-                    str += customers.get(j).getEmail() + " sent " + customers.get(j).getnumMSG().get(customers.get(j).getStores().indexOf(store)) + " messages";
-                    // number of messages sent to that store and the 5 most
-                    // common words
-                    str += " the 5 most common words are:\n";
-                    //using this for convenience
-                    HashMap<String, Integer> tempMap =
-                            customers.get(j).getMaps().get(indexOfMap);
-                    ArrayList<Integer> values =
-                            (ArrayList<Integer>) tempMap.values();
-                    String[] keys =
-                            (String[]) customers.get(j).getMaps().get(indexOfMap).keySet().toArray();
-                    for (int k = 0; k < keys.length; k++) {
-                        if (values.get(k) > max1) {
-                            max1 = values.get(k);
-                            str1 = keys[k];
-                        } else if (values.get(k) > max2) {
-                            max2 = values.get(k);
-                            str2 = keys[k];
-                        } else if (values.get(k) > max3) {
-                            max3 = values.get(k);
-                            str3 = keys[k];
-                        } else if (values.get(k) > max4) {
-                            max4 = values.get(k);
-                            str4 = keys[k];
-                        } else if (values.get(k) > max5) {
-                            max5 = values.get(k);
-                            str5 = keys[k];
-                        }
-                    }
+        String str = "";
+        try {
+            File oldStat = new File("data/" + seller.getEmail() + "stats.csv");
+            BufferedReader br = new BufferedReader(new FileReader(oldStat));
+            String line = br.readLine();
+            while( line != null){
+                String storeName = line.substring(0,line.indexOf(":"));
+                str += storeName + ":\n";
+                String [] customers = line.split("'");
+                for (int i = 0; i < customers.length; i++) {
+                    String customer = customers[i].substring(0,customers[i].indexOf(":"));
+                    int numMsg = Integer.parseInt(customers[i].substring(customers[i].indexOf(":")));
+                    str += customer + ": " + numMSG + "\n";
+                }
+                BufferedReader statsReader = new BufferedReader(new FileReader(new File("data/" + storeName +
+                                                                                       "words" + ".csv")));
+                line = statsReader.readLine();
+                str += "Most common words: \n";
+                for (int i = 1; i <= 5; i++) {
+                    str += i + ". " + line.substring(0,line.indexOf(":"))+ "\n";
                 }
             }
-            str += str1 + ", " + str2 + "," + str3 + "," + str4 + "," + str5;
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
         }
         return str;
     }
