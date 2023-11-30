@@ -162,15 +162,19 @@ public class MessageLog {
     private void storeSentMessage(String senderEmail, String receiverEmail,
                                   String senderView, String receiverView,
                                   long timestamp, Boolean edited) {
+        // Locate the file based on the sender's and receiver's email addresses.
         String fileName = locateFile(senderEmail, receiverEmail);
 
+        // If the file is empty, create a new JSON object with "users" and "messages" fields.
         if (isFileEmpty(Paths.get(fileName))) {
             synchronized (lock) {
                 try (FileWriter fileWriter = new FileWriter(fileName)) {
                     JsonWriter writer = Json.createWriter(fileWriter);
                     JsonObjectBuilder chatBuilder = Json.createObjectBuilder();
+                    // Add the sender and receiver email to the "users" field.
                     chatBuilder.add("users", Json.createArrayBuilder().add(
                             senderEmail).add(receiverEmail));
+                    // Initialize the "messages" field as an empty array.
                     chatBuilder.add("messages", Json.createArrayBuilder());
                     writer.writeObject(chatBuilder.build());
                 } catch (IOException e) {
@@ -179,25 +183,30 @@ public class MessageLog {
             }
         }
 
+        // Read the existing messages from the file.
         try (FileReader fileReader = new FileReader(fileName); JsonReader reader = Json.createReader(fileReader)) {
             JsonObject existingMessagesObject = reader.readObject();
             JsonArray existingMessages = existingMessagesObject.getJsonArray(
                     "messages");
+            // Create a new JSON object for the new message.
             JsonObject newMessage = Json.createObjectBuilder().add(
                     "senderEmail", senderEmail).add("receiverEmail",
                     receiverEmail).add("senderView", senderView).add(
                             "receiverView", receiverView).add("timestamp",
                     timestamp).add("edited", edited).build();
 
+            // Add the new message to the existing messages.
             JsonArrayBuilder messagesBuilder =
                     Json.createArrayBuilder(existingMessages);
             messagesBuilder.add(newMessage);
             JsonArray messages = messagesBuilder.build();
 
+            // Update the "messages" field in the JSON file with the new messages array.
             JsonObject updatedMessagesObject =
                     Json.createObjectBuilder(existingMessagesObject).remove(
                             "messages").add("messages", messages).build();
 
+            // Write the updated messages object to the file.
             synchronized (lock) {
                 try (FileWriter fileWriter = new FileWriter(fileName)) {
                     JsonWriter writer = Json.createWriter(fileWriter);
@@ -208,6 +217,7 @@ public class MessageLog {
             e.printStackTrace();
         }
 
+        // Add the new message to the messages list in memory.
         messages.add(new Message(senderEmail, receiverEmail, senderView,
                 receiverView, timestamp, edited));
     }
