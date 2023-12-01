@@ -64,19 +64,7 @@ public class MessageLog {
         }
     }
 
-    public static void addSeller(Seller seller) {
-        // used to add a store to stores arraylist when a new one is created
-        if (!sellers.contains(seller)) {
-            MessageLog.sellers.add(seller);
-        }
-    }
 
-    public static void addCustomer(Customer customer) {
-        // used to add a store to stores arraylist when a new one is created
-        if (!customers.contains(customer)) {
-            MessageLog.customers.add(customer);
-        }
-    }
 
     /**
      * Lists all the names of the files in a specified directory.
@@ -795,97 +783,7 @@ public class MessageLog {
     }
 
     public String sortDashboard(Seller seller) {
-        String most_common_words = "";
-        ArrayList<String> common_words = new ArrayList<>();
-        ArrayList<String> sorted_customers = new ArrayList<String>();
-        ArrayList<Integer> sorted_nums = new ArrayList<Integer>();
-
-        //printing of sorted dashboard
-        //creating max occurrence variables ->
-        int max1 = -1;
-        String str1 = "";
-        int max2 = -1;
-        String str2 = "";
-        int max3 = -1;
-        String str3 = "";
-        int max4 = -1;
-        String str4 = "";
-        int max5 = -1;
-        String str5 = "";
-        String str = "Messages each store has received from each customer\n";
-        // list of stores by the # of messages they have received
-        for (int i = 0; i < seller.getStores().size(); i++) {
-            // prints name of each of the seller's stores one at a time
-            String store = seller.getStores().get(i);
-            for (int j = 0; j < customers.size(); j++) {
-                // goes through each customer checking if they have message a
-                // store in this seller and if so prints
-                if (customers.get(j).getStores().contains(seller.getStores().get(i))) {
-                    sorted_customers.add(customers.get(j).getEmail());
-                    int index = customers.get(j).getStores().indexOf(store);
-                    sorted_nums.add(customers.get(j).getnumMSG().get(index));
-
-
-//TODO: need to m,ake this add occureneces accross cutomers
-// look  at to make sure it finds the max at the correct level, per store
-                    int indexOfMap =
-                            customers.get(j).getStores().indexOf(store);
-                    // customers.get(j) is a customer with a store that the
-                    // seller has
-                    // number of messages sent to that store and the 5 most
-                    // common work
-                    //using this for convenience
-                    HashMap<String, Integer> tempMap =
-                            customers.get(j).getMaps().get(indexOfMap);
-                    ArrayList<Integer> values =
-                            (ArrayList<Integer>) tempMap.values();
-                    String[] keys =
-                            (String[]) customers.get(j).getMaps().get(indexOfMap).keySet().toArray();
-                    for (int k = 0; k < keys.length; k++) {
-                        if (values.get(k) > max1) {
-                            max1 = values.get(k);
-                            str1 = keys[k];
-                        } else if (values.get(k) > max2) {
-                            max2 = values.get(k);
-                            str2 = keys[k];
-                        } else if (values.get(k) > max3) {
-                            max3 = values.get(k);
-                            str3 = keys[k];
-                        } else if (values.get(k) > max4) {
-                            max4 = values.get(k);
-                            str4 = keys[k];
-                        } else if (values.get(k) > max5) {
-                            max5 = values.get(k);
-                            str5 = keys[k];
-                        }
-                    }
-                }
-            }
-            most_common_words =
-                    str1 + ", " + str2 + "," + str3 + "," + str4 + "," + str5;
-            common_words.add(most_common_words);
-            max1 = -1;
-            str1 = "";
-            max2 = -1;
-            str2 = "";
-            max3 = -1;
-            str3 = "";
-            max4 = -1;
-            str4 = "";
-            max5 = -1;
-            str5 = "";
-        }
-        sorted_customers = sort_Store(sorted_customers, sorted_nums);
-        sorted_nums = sort(sorted_nums, sorted_customers);
-        for (int i = 0; i < seller.getStores().size(); i++) {
-            str += seller.getStores().get(i) + ":\n";
-            for (int j = 0; j < sorted_customers.size(); j++) {
-                str += sorted_customers.get(j) + " sent " + sorted_nums.get(j) + "messages";
-            }
-            str += " the 5 most common words are:\n";
-            str += common_words.get(i);
-        }
-        return str;
+        return "";
     }
 
     public String getStats(Customer cust) {
@@ -936,38 +834,7 @@ public class MessageLog {
     }
 
     public String sortDashboard(Customer cust) {
-        ArrayList<String> sorted_stores = new ArrayList<String>();
-        sorted_stores.addAll(stores);
-        ArrayList<Integer> sorted_nums = new ArrayList<Integer>();
-        sorted_nums.addAll(numMSG);
-        sorted_stores = sort_Store(sorted_stores, sorted_nums);
-        sorted_nums = sort(sorted_nums, sorted_stores);
-
-
-        String str = "Messages each store has received\n";
-        // list of stores by the # of messages they have received sorted in
-        // descending order
-        for (int i = 0; i < sorted_stores.size(); i++) {
-            // goes through each store ever created and prints the number of
-            // messages it has received
-            str += sorted_stores.get(i) + ": " + sorted_nums.get(i) + " " +
-                    "messages\n";
-        }
-        str += "Stores you have messaged:\n";
-        // list of stores this customer has messaged sorted in descending
-        // order by number of messages sne to store
-        ArrayList<String> sorted_customer_stores = new ArrayList<String>();
-        sorted_customer_stores.addAll(cust.getStores());
-        ArrayList<Integer> sorted_customer_nums = new ArrayList<Integer>();
-        sorted_customer_nums.addAll(cust.getnumMSG());
-        sorted_customer_stores = sort_Store(sorted_customer_stores,
-                sorted_customer_nums);
-        for (int i = 0; i < sorted_customer_stores.size(); i++) {
-            // prints the number of messages this customer has sent to each
-            // of the stores it has messaged
-            str += sorted_customer_stores.get(i) + ": " + sorted_customer_nums.get(i) + " messages\n";
-        }
-        return str;
+       return "";
     }
 
     public ArrayList<String> sort_Store(ArrayList<String> stores1,
