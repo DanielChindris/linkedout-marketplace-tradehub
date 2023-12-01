@@ -38,25 +38,6 @@ public class MessageLogTest {
         }
     }
 
-    public void resetMessageLog() {
-        try {
-            PrintWriter pw = new PrintWriter(new FileWriter("data/MessageLog" +
-                    ".csv"));
-            pw.println("Sender,Receiver,SenderView,ReceiverView,Time,Edited");
-            pw.println("bob@purdue.edu,jake@purdue.edu,Hey!,Hey!,1699681722," +
-                    "false");
-            pw.println("jake@purdue.edu,bob@purdue.edu,,Heu there!," +
-                    "1699681800,false");
-            pw.println("brad@purdue.edu,jake@purdue.edu,Is item #8 still " +
-                    "available?,Is item #8 still available?,1699682999,true");
-            pw.print("jake@purdue.edu,bob@purdue.edu,Hey there!,Hey there!," +
-                    "1699681870,false");
-            pw.flush();
-            pw.close();
-        } catch (Exception ignored) {
-        }
-    }
-
     @Before
     public void setUp(){
         // Prepare the test data
