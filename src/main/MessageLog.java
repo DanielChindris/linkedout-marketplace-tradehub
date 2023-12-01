@@ -558,6 +558,8 @@ public class MessageLog {
                     messageBuilder.add("senderView", newMessage);
                     messageBuilder.remove("receiverView");
                     messageBuilder.add("receiverView", newMessage);
+                    messageBuilder.remove("edited");
+                    messageBuilder.add("edited", true);
                     index = i;
                     break;
                 }
