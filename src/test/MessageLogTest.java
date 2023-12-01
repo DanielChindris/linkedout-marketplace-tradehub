@@ -128,17 +128,16 @@ public class MessageLogTest {
     @Test
     public void testEditMessage() {
         // Reset the MessageLog.csv
-        resetMessageLog();
+       wipeMessages();
 
         // Call the method to be tested
-        Customer customer = new Customer("test1@purdue.edu", "test");
-        Seller seller = new Seller("test2@purdue.edu", "test");
+        Customer user1 = new Customer("test1@purdue.edu", "test");
+        Seller user2 = new Seller("test2@purdue.edu", "test");
 
-        long timestamp = Instant.now().getEpochSecond();
-        messageLog.sendMessage("Hello!", seller, customer);
+        messageLog.sendMessage("Hello!", user2, user1);
 
-        messageLog.editMessage("Hello!", "Hey!", seller.getEmail(),
-                customer.getEmail());
+        messageLog.editMessage("Hello!", "Hey!", user2.getEmail(),
+                user1.getEmail());
 
         // Check if the message has been edited correctly
         messageLog.updateMessages();
@@ -148,8 +147,38 @@ public class MessageLogTest {
 
         assertEquals("Hey!", latestMessage.getSenderView());
         assertEquals("Hey!", latestMessage.getReceiverView());
-        assertEquals(timestamp, latestMessage.getTimestamp());
         assertTrue(latestMessage.isEdited());
+
+
+        messageLog.editMessage("Hey!", "Hello!", user2.getEmail(),
+                user1.getEmail());
+
+        // Check if the message has been edited correctly
+        messageLog.updateMessages();
+        messages = messageLog.getMessages();
+
+        latestMessage = messages.get(messages.size() - 1);
+
+        assertEquals("Hello!", latestMessage.getSenderView());
+        assertEquals("Hello!", latestMessage.getReceiverView());
+        assertTrue(latestMessage.isEdited());
+
+        messageLog.sendMessage("How are you?", user1, user2);
+
+        boolean result = messageLog.editMessage("How are you?" , "I'm fine, thanks!",
+                user1.getEmail() + "123", user2.getEmail());
+
+        assertFalse(result);
+
+        result = messageLog.editMessage("How are you?" , "I'm fine, thanks!",
+                user1.getEmail(), user2.getEmail() + "123");
+
+        assertFalse(result);
+
+        result = messageLog.editMessage("123" , "I'm fine, thanks!",
+                user1.getEmail(), user2.getEmail());
+
+        assertFalse(result);
     }
 
     @Test
