@@ -15,6 +15,7 @@ public class MessageLogTest {
     private MessageLog messageLog;
 
     public void wipeMessages(){
+        messageLog = new MessageLog(new ArrayList<>());
         try {
             Path directory = Paths.get("data/messages");
             Files.walkFileTree(directory, new SimpleFileVisitor<>() {
