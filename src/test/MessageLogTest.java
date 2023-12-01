@@ -40,8 +40,8 @@ public class MessageLogTest {
 
     @Before
     public void setUp(){
-        // Prepare the test data
-        resetMessageLog();
+        // Wipe
+        wipeMessages();
 
         // Initialize the MessageLog instance
         messageLog = new MessageLog(new ArrayList<>());
@@ -49,9 +49,6 @@ public class MessageLogTest {
 
     @Test
     public void testUpdateMessages() {
-        // Reset the MessageLog.csv
-        resetMessageLog();
-
         // Call the method to be tested
         messageLog.updateMessages();
 
@@ -108,8 +105,6 @@ public class MessageLogTest {
 
     @Test
     public void testEditMessage() {
-        // Reset the MessageLog.csv
-       wipeMessages();
 
         // Call the method to be tested
         Customer user1 = new Customer("test1@purdue.edu", "test");
@@ -164,8 +159,6 @@ public class MessageLogTest {
 
     @Test
     public void testImportMessages() {
-        wipeMessages();
-
         // Make import file
         try (PrintWriter pw = new PrintWriter(new FileWriter("input.txt"))) {
             pw.println("bob@purdue.edu 2023-11-11 00:48:42 Hey!");
