@@ -49,6 +49,14 @@ public class MessageLogTest {
 
     @Test
     public void testUpdateMessages() {
+        // Insert data
+        try (PrintWriter pw = new PrintWriter(new FileWriter("data/messages/" +
+                "test2-test1.json"))) {
+            pw.print("{\"users\":[\"test2@purdue.edu\",\"test1@purdue.edu\"]," +
+                    "\"messages\":[{\"senderEmail\":\"test2@purdue.edu\",\"receiverEmail\":\"test1@purdue.edu\",\"senderView\":\"Hello!\",\"receiverView\":\"Hello!\",\"timestamp\":1701446445,\"edited\":false}]}");
+        }
+        catch (Exception ignored) {}
+
         // Call the method to be tested
         messageLog.updateMessages();
 
@@ -56,11 +64,31 @@ public class MessageLogTest {
         ArrayList<Message> messages = messageLog.getMessages();
 
         Message message = messages.get(0);
-        assertEquals("bob@purdue.edu", message.getSenderEmail());
-        assertEquals("jake@purdue.edu", message.getReceiverEmail());
-        assertEquals("Hey!", message.getSenderView());
-        assertEquals("Hey!", message.getReceiverView());
-        assertEquals(1699681722, message.getTimestamp());
+        assertEquals("test2@purdue.edu", message.getSenderEmail());
+        assertEquals("test1@purdue.edu", message.getReceiverEmail());
+        assertEquals("Hello!", message.getSenderView());
+        assertEquals("Hello!", message.getReceiverView());
+        assertEquals(1701446445, message.getTimestamp());
+        assertFalse(message.isEdited());
+
+        // Insert some more data
+        try (PrintWriter pw = new PrintWriter(new FileWriter("data/messages/" +
+                "test3-test2.json"))) {
+            pw.print("{\"users\":[\"test3@purdue.edu\",\"test2@purdue.edu\"],\"messages\":[{\"senderEmail\":\"test3@purdue.edu\",\"receiverEmail\":\"test2@purdue.edu\",\"senderView\":\"Hello!\",\"receiverView\":\"Hello!\",\"timestamp\":1701446785,\"edited\":false}]}");
+        }
+        catch (Exception ignored) {}
+
+        messageLog.updateMessages();
+
+        messages = messageLog.getMessages();
+
+        message = messages.get(messages.size() -1);
+
+        assertEquals("test3@purdue.edu", message.getSenderEmail());
+        assertEquals("test2@purdue.edu", message.getReceiverEmail());
+        assertEquals("Hello!", message.getSenderView());
+        assertEquals("Hello!", message.getReceiverView());
+        assertEquals(1701446785, message.getTimestamp());
         assertFalse(message.isEdited());
     }
 
