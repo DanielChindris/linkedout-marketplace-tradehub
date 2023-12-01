@@ -82,6 +82,8 @@ public class MessageLogTest {
 
         Message latestMessage = messages.get(messages.size() - 1);
 
+        assertEquals(user2.getEmail(), latestMessage.getSenderEmail());
+        assertEquals(user1.getEmail(), latestMessage.getReceiverEmail());
         assertEquals("Hello!", latestMessage.getSenderView());
         assertEquals("Hello!", latestMessage.getReceiverView());
         assertEquals(timestamp, latestMessage.getTimestamp());
@@ -97,6 +99,8 @@ public class MessageLogTest {
         messages = messageLog.getMessages();
         latestMessage = messages.get(messages.size() - 1);
 
+        assertEquals(user3.getEmail(), latestMessage.getSenderEmail());
+        assertEquals(user2.getEmail(), latestMessage.getReceiverEmail());
         assertEquals("Hello!", latestMessage.getSenderView());
         assertEquals("Hello!", latestMessage.getReceiverView());
         assertEquals(timestamp, latestMessage.getTimestamp());
