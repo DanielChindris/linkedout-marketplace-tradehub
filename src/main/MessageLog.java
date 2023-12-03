@@ -37,6 +37,8 @@ public class MessageLog {
     private static ArrayList<Seller> sellers = new ArrayList<>();
     private static ArrayList<Message> messages;
 
+    private static MessageLog instance;
+
     //constructor
     public MessageLog(ArrayList<Message> pMessages) {
         messages = pMessages;
@@ -53,6 +55,13 @@ public class MessageLog {
         if (!dir.exists()) {
             dir.mkdir();
         }
+    }
+
+    public static MessageLog getInstance() {
+        if (instance == null) {
+            instance = new MessageLog();
+        }
+        return instance;
     }
 
     public static void addStore(String store) {
