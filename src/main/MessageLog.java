@@ -21,19 +21,6 @@ import java.util.stream.Collectors;
  */
 public class MessageLog {
     //fields
-    // each store that has ever been created
-    private static ArrayList<String> stores = new ArrayList<>();
-    // num of messages each store has received, keeps track of the number of
-    // messages each store has received for the
-    // stats page
-    private static ArrayList<Integer> numMSG = new ArrayList<>();
-    // every customer that has ever been created
-    // used to hold every store a customer has message,how many times that
-    // customer has messaged the store and the
-    // most common words in the messages
-    private static ArrayList<Customer> customers = new ArrayList<>();
-    // every seller that has ever been created
-    private static ArrayList<Seller> sellers = new ArrayList<>();
 
     private static ArrayList<Message> messages;
     private static final Object lock = new Object();
@@ -56,13 +43,6 @@ public class MessageLog {
         }
     }
 
-    public static void addStore(String store) {
-        // used to add a store to stores arraylist when a new one is created
-        if (!stores.contains(store)) {
-            MessageLog.stores.add(store);
-            MessageLog.numMSG.add(0);
-        }
-    }
 
 
 
@@ -259,7 +239,7 @@ public class MessageLog {
                             Map.Entry::getValue,
                             (oldValue, newValue) -> oldValue, LinkedHashMap::new));
 
-            System.out.println(sortedMap);
+            //System.out.println(sortedMap);
             //TOD: create loop to write the word(key) : the number of times that word appears (value) to the csv
             for (Map.Entry<String, Integer> mapElement : sortedMap.entrySet()) {
                 String word = mapElement.getKey();
@@ -340,8 +320,11 @@ public class MessageLog {
             e.printStackTrace();
         }
     }
-        // sendMessage method for when a Customer directly messages a Seller
-    // rather than through a store
+    /**
+     * sendMessage method for when a Customer directly messages a Seller
+     rather than through a store
+
+     */
     public void sendMessage(String msg, Customer sender, Seller receiver) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
@@ -353,14 +336,6 @@ public class MessageLog {
     public void sendMessage(String msg, Seller sender, Customer receiver) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
-
-
-        if (!sellers.contains(sender)) {
-            sellers.add(sender);
-        }
-        if (!customers.contains(receiver)) {
-            customers.add(receiver);
-        }
         storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
                 Instant.now().getEpochSecond(), false);
     }
@@ -764,7 +739,7 @@ public class MessageLog {
                 for (int i = 0; i < customers.length; i++) {
                     String customer = customers[i].substring(0,customers[i].indexOf(":"));
                     int numMsg = Integer.parseInt(customers[i].substring(customers[i].indexOf(":")));
-                    str += customer + ": " + numMSG + "\n";
+                    str += customer + ": " + numMsg + "\n";
                 }
                 BufferedReader statsReader = new BufferedReader(new FileReader(new File("data/" + storeName +
                                                                                        "words" + ".csv")));
@@ -783,6 +758,56 @@ public class MessageLog {
     }
 
     public String sortDashboard(Seller seller) {
+        try {
+            File oldStat = new File("data/" + seller.getEmail() + "stats.csv");
+            BufferedReader brStat = new BufferedReader(new FileReader(oldStat));
+            File tempStat = new File("data/temp.csv");
+            PrintWriter bwTemp = new PrintWriter(new FileWriter(tempStat,true));
+        // go through seller's stores
+            String line = brStat.readLine();
+            // each iteration is a different store
+            while (line != null) {
+                TreeMap<String, Integer> map = new TreeMap<>();
+                String storeName = line.substring(0,line.indexOf(":")+1);
+                line = line.substring(line.indexOf(":")+1);
+                String[] customers = line.split(",");
+                //creates the map of the #MSG each customer has sent
+                for (int i = 0; i < customers.length; i++) {
+                    //correct format for cutting up string
+                    String customer = customers[i].substring(0,customers[i].indexOf(":"));
+                    int numMSG = Integer.parseInt(customers[i].substring(customers[i].indexOf(":")+1));
+                    if (map.containsKey(customer)) {
+                        // this should never be active
+                        map.replace(customer,map.get(customer) + 1);
+                    } else {
+                        map.put(customer, numMSG);
+                    }
+                }
+                //sorts the map
+                LinkedHashMap<String, Integer> sortedMap = map.entrySet()
+                        .stream()
+                        .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
+                        .collect(Collectors.toMap(
+                                Map.Entry::getKey,
+                                Map.Entry::getValue,
+                                (oldValue, newValue) -> oldValue, LinkedHashMap::new));
+                // adds sorted map to the string to be put into the new csv
+                for (Map.Entry<String, Integer> mapElement : sortedMap.entrySet()) {
+                    String customer = mapElement.getKey();
+                    int num = mapElement.getValue();
+                    storeName += (customer + ":" + num + ",");
+                }
+                bwTemp.println(storeName.substring(0,storeName.length()-1));
+                bwTemp.flush();
+                line = brStat.readLine();
+                //prints the sorted csv
+                return getStats(seller);
+            }
+        } catch (FileNotFoundException e) {
+        throw new RuntimeException(e);
+    } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
         return "";
     }
 
