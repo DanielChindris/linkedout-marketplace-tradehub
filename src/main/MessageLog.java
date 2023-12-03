@@ -693,17 +693,17 @@ public class MessageLog {
     }
 
     /**
-     * Imports messages from a CSV file and stores them in a JSON file.
-     * The CSV file should contain messages between two unique email addresses.
-     * Each line in the CSV file should match the pattern "(\\S+) (\\d{4}-\\d
+     * Imports messages from a text file and stores them in a JSON file.
+     * The text file should contain messages between two unique email addresses.
+     * Each line in the text file should match the pattern "(\\S+) (\\d{4}-\\d
      * {2}-\\d{2} \\d{2}:\\d{2}:\\d{2}) (.*)".
-     * The method reads the CSV file, creates a JSON object for each message,
+     * The method reads the text file, creates a JSON object for each message,
      * and adds the JSON objects to a JSON array.
      * The JSON array is then stored in a JSON file.
      *
-     * @param fileName The name of the CSV file to import messages from.
+     * @param fileName The name of the text file to import messages from.
      * @return A boolean value indicating whether the import was successful.
-     * Returns false if the file does not exist, is not a CSV file, or does
+     * Returns false if the file does not exist, is not a text file, or does
      * not contain messages between two unique email addresses.
      */
     public boolean importMessages(String fileName) {
@@ -712,13 +712,13 @@ public class MessageLog {
             return false;
         }
 
-        if (!fileName.endsWith(".csv")) {
-            System.out.println("Error: The file is not a CSV file.");
+        if (!fileName.endsWith(".txt")) {
+            System.out.println("Error: The file is not a txt file.");
             return false;
         }
 
         String patternString =
-                "(\\S+) (\\d{4}-\\d{2}-\\d{2} " + "\\d{2}:\\d" + "{2}:\\d{2})"
+                "(\\S+) (\\d{4}-\\d{2}-\\d{2} " + "\\d{2}:\\d{2}:\\d{2})"
                         + " (.*)";
         Pattern pattern = Pattern.compile(patternString);
 
@@ -764,9 +764,17 @@ public class MessageLog {
                 while ((line = bfr.readLine()) != null) {
                     Matcher matcher = pattern.matcher(line);
 
-                    String email = matcher.group(1);
-                    String time = matcher.group(2);
-                    String message = matcher.group(3);
+                    String email;
+                    String time;
+                    String message;
+
+                    if (matcher.find()) {
+                        email = matcher.group(1);
+                        time = matcher.group(2);
+                        message = matcher.group(3);
+                    } else {
+                        return false;
+                    }
 
                     DateTimeFormatter formatter =
                             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
