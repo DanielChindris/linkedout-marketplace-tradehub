@@ -12,10 +12,8 @@ import java.util.ArrayList;
 import static org.junit.Assert.*;
 
 public class MessageLogTest {
-    private MessageLog messageLog;
 
     public void wipeMessages(){
-        messageLog = new MessageLog(new ArrayList<>());
         try {
             Path directory = Paths.get("data/messages");
             Files.walkFileTree(directory, new SimpleFileVisitor<>() {
@@ -44,7 +42,6 @@ public class MessageLogTest {
         wipeMessages();
 
         // Initialize the MessageLog instance
-        messageLog = new MessageLog(new ArrayList<>());
     }
 
     @Test
@@ -58,10 +55,10 @@ public class MessageLogTest {
         catch (Exception ignored) {}
 
         // Call the method to be tested
-        messageLog.updateMessages();
+        MessageLog.getInstance().updateMessages();
 
         // Check if the messages have been updated correctly
-        ArrayList<Message> messages = messageLog.getMessages();
+        ArrayList<Message> messages = MessageLog.getInstance().getMessages();
 
         Message message = messages.get(0);
         assertEquals("test2@purdue.edu", message.getSenderEmail());
@@ -78,9 +75,9 @@ public class MessageLogTest {
         }
         catch (Exception ignored) {}
 
-        messageLog.updateMessages();
+        MessageLog.getInstance().updateMessages();
 
-        messages = messageLog.getMessages();
+        messages = MessageLog.getInstance().getMessages();
 
         message = messages.get(messages.size() -1);
 
@@ -102,11 +99,11 @@ public class MessageLogTest {
         Seller user2 = new Seller("test2@purdue.edu", "test");
 
         long timestamp = Instant.now().getEpochSecond();
-        messageLog.sendMessage("Hello!", user2, user1);
+        MessageLog.getInstance().sendMessage("Hello!", user2, user1);
 
         // Check if the message has been sent correctly
-        messageLog.updateMessages();
-        ArrayList<Message> messages = messageLog.getMessages();
+        MessageLog.getInstance().updateMessages();
+        ArrayList<Message> messages = MessageLog.getInstance().getMessages();
 
         Message latestMessage = messages.get(messages.size() - 1);
 
@@ -120,11 +117,11 @@ public class MessageLogTest {
         Customer user3 = new Customer("test3@purdue.edu", "test");
 
         timestamp = Instant.now().getEpochSecond();
-        messageLog.sendMessage("Hello!", user3, user2);
+        MessageLog.getInstance().sendMessage("Hello!", user3, user2);
 
         // Check if the message has been sent correctly
-        messageLog.updateMessages();
-        messages = messageLog.getMessages();
+        MessageLog.getInstance().updateMessages();
+        messages = MessageLog.getInstance().getMessages();
         latestMessage = messages.get(messages.size() - 1);
 
         assertEquals(user3.getEmail(), latestMessage.getSenderEmail());
@@ -142,14 +139,14 @@ public class MessageLogTest {
         Customer user1 = new Customer("test1@purdue.edu", "test");
         Seller user2 = new Seller("test2@purdue.edu", "test");
 
-        messageLog.sendMessage("Hello!", user2, user1);
+        MessageLog.getInstance().sendMessage("Hello!", user2, user1);
 
-        messageLog.editMessage("Hello!", "Hey!", user2.getEmail(),
+        MessageLog.getInstance().editMessage("Hello!", "Hey!", user2.getEmail(),
                 user1.getEmail());
 
         // Check if the message has been edited correctly
-        messageLog.updateMessages();
-        ArrayList<Message> messages = messageLog.getMessages();
+        MessageLog.getInstance().updateMessages();
+        ArrayList<Message> messages = MessageLog.getInstance().getMessages();
 
         Message latestMessage = messages.get(messages.size() - 1);
 
@@ -158,12 +155,12 @@ public class MessageLogTest {
         assertTrue(latestMessage.isEdited());
 
 
-        messageLog.editMessage("Hey!", "Hello!", user2.getEmail(),
+        MessageLog.getInstance().editMessage("Hey!", "Hello!", user2.getEmail(),
                 user1.getEmail());
 
         // Check if the message has been edited correctly
-        messageLog.updateMessages();
-        messages = messageLog.getMessages();
+        MessageLog.getInstance().updateMessages();
+        messages = MessageLog.getInstance().getMessages();
 
         latestMessage = messages.get(messages.size() - 1);
 
@@ -171,19 +168,19 @@ public class MessageLogTest {
         assertEquals("Hello!", latestMessage.getReceiverView());
         assertTrue(latestMessage.isEdited());
 
-        messageLog.sendMessage("How are you?", user1, user2);
+        MessageLog.getInstance().sendMessage("How are you?", user1, user2);
 
-        boolean result = messageLog.editMessage("How are you?" , "I'm fine, thanks!",
+        boolean result = MessageLog.getInstance().editMessage("How are you?" , "I'm fine, thanks!",
                 user1.getEmail() + "123", user2.getEmail());
 
         assertFalse(result);
 
-        result = messageLog.editMessage("How are you?" , "I'm fine, thanks!",
+        result = MessageLog.getInstance().editMessage("How are you?" , "I'm fine, thanks!",
                 user1.getEmail(), user2.getEmail() + "123");
 
         assertFalse(result);
 
-        result = messageLog.editMessage("123" , "I'm fine, thanks!",
+        result = MessageLog.getInstance().editMessage("123" , "I'm fine, thanks!",
                 user1.getEmail(), user2.getEmail());
 
         assertFalse(result);
@@ -212,8 +209,8 @@ public class MessageLogTest {
         assertTrue(a);
 
         // Check if the messages have been imported correctly
-        messageLog.updateMessages();
-        ArrayList<Message> messages = messageLog.getMessages();
+        MessageLog.getInstance().updateMessages();
+        ArrayList<Message> messages = MessageLog.getInstance().getMessages();
 
         Message message = messages.get(0);
         System.out.println(message.getSenderEmail());
