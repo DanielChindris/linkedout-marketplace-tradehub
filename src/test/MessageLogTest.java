@@ -213,11 +213,57 @@ public class MessageLogTest {
         ArrayList<Message> messages = MessageLog.getInstance().getMessages();
 
         Message message = messages.get(0);
-        System.out.println(message.getSenderEmail());
-        System.out.println(message.getReceiverEmail());
-        System.out.println(message.getSenderView());
-        System.out.println(message.getReceiverView());
-        System.out.println(message.getTimestamp());
-        System.out.println(message.isEdited());
+        assertEquals("bob@purdue.edu", message.getSenderEmail());
+        assertEquals("jake@purdue.edu", message.getReceiverEmail());
+        assertEquals("Hey!", message.getSenderView());
+        assertEquals("Hey!", message.getReceiverView());
+        assertEquals(1699681722, message.getTimestamp());
+        assertFalse(message.isEdited());
+
+        message = messages.get(1);
+        assertEquals("jake@purdue.edu", message.getSenderEmail());
+        assertEquals("bob@purdue.edu", message.getReceiverEmail());
+        assertEquals("Hey there!", message.getSenderView());
+        assertEquals("Hey there!", message.getReceiverView());
+        assertEquals(1699681870, message.getTimestamp());
+        assertFalse(message.isEdited());
+
+        message = messages.get(2);
+        assertEquals("bob@purdue.edu", message.getSenderEmail());
+        assertEquals("jake@purdue.edu", message.getReceiverEmail());
+        assertEquals("Do you still have item #8?", message.getSenderView());
+        assertEquals("Do you still have item #8?", message.getReceiverView());
+        assertEquals(1699681997, message.getTimestamp());
+        assertFalse(message.isEdited());
+
+        message = messages.get(3);
+        assertEquals("jake@purdue.edu", message.getSenderEmail());
+        assertEquals("bob@purdue.edu", message.getReceiverEmail());
+        assertEquals("Yes! Are you interested?", message.getSenderView());
+        assertEquals("Yes! Are you interested?", message.getReceiverView());
+        assertEquals(1699683870, message.getTimestamp());
+        assertFalse(message.isEdited());
+
+        message = messages.get(4);
+        assertEquals("bob@purdue.edu", message.getSenderEmail());
+        assertEquals("jake@purdue.edu", message.getReceiverEmail());
+        assertEquals("Yes, I am!", message.getSenderView());
+        assertEquals("Yes, I am!", message.getReceiverView());
+        assertEquals(1699683910, message.getTimestamp());
+        assertFalse(message.isEdited());
+
+        message = messages.get(5);
+        assertEquals("jake@purdue.edu", message.getSenderEmail());
+        assertEquals("bob@purdue.edu", message.getReceiverEmail());
+        assertEquals("Great! Let's meet up in that case.", message.getSenderView());
+        assertEquals("Great! Let's meet up in that case.", message.getReceiverView());
+        assertEquals(1699683930, message.getTimestamp());
+        assertFalse(message.isEdited());
+
+        Path filePath = Paths.get("input.txt");
+        try {
+            Files.delete(filePath);
+            System.out.println("File deleted successfully");
+        } catch (IOException ignored) {}
     }
 }
