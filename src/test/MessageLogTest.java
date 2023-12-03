@@ -91,9 +91,6 @@ public class MessageLogTest {
 
     @Test
     public void testSendMessage() {
-        // Reset
-        wipeMessages();
-
         // Create users
         Customer user1 = new Customer("test1@purdue.edu", "test");
         Seller user2 = new Seller("test2@purdue.edu", "test");
