@@ -263,4 +263,29 @@ public class MessageLogTest {
             System.out.println("File deleted successfully");
         } catch (IOException ignored) {}
     }
+
+    @Test
+    public void testDeleteMessage() {
+        // Create users
+        Customer user1 = new Customer("test1@purdue.edu", "test");
+        Seller user2 = new Seller("test2@purdue.edu", "test");
+
+        // Send a message
+        MessageLog.getInstance().sendMessage("Hello!", user2, user1);
+
+        // Delete the message
+        boolean a = MessageLog.getInstance().deleteMessage("Hello!",
+                user2.getEmail(),
+                user1.getEmail());
+
+        assertTrue(a);
+
+        // Check if the message has been deleted correctly
+        MessageLog.getInstance().updateMessages();
+        ArrayList<Message> messages = MessageLog.getInstance().getMessages();
+        Message message = messages.get(messages.size() - 1);
+
+        assertEquals("", message.getSenderView());
+        assertEquals("Hello!", message.getReceiverView());
+    }
 }
