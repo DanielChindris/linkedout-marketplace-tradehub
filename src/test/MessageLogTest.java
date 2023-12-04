@@ -260,7 +260,6 @@ public class MessageLogTest {
         Path filePath = Paths.get("input.txt");
         try {
             Files.delete(filePath);
-            System.out.println("File deleted successfully");
         } catch (IOException ignored) {}
     }
 
