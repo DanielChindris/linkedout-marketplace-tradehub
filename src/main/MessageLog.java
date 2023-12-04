@@ -809,6 +809,7 @@ public class MessageLog {
     } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        return "";
     }
 
     public String getStats(Customer cust) {
