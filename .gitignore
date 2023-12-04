@@ -30,3 +30,6 @@ bin/
 
 ### temp ###
 temp/
+
+### messages ###
+data/messages

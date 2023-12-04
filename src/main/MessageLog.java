@@ -20,10 +20,12 @@ import java.util.stream.Collectors;
  * @version 11/13/23
  */
 public class MessageLog {
+    private static final Object lock = new Object();
     //fields
 
     private static ArrayList<Message> messages;
-    private static final Object lock = new Object();
+
+    private static MessageLog instance;
 
     //constructor
     public MessageLog(ArrayList<Message> pMessages) {
@@ -42,6 +44,14 @@ public class MessageLog {
             dir.mkdir();
         }
     }
+
+    public static MessageLog getInstance() {
+        if (instance == null) {
+            instance = new MessageLog();
+        }
+        return instance;
+    }
+
 
 
 
@@ -70,6 +80,23 @@ public class MessageLog {
         messages = messages;
     }
 
+    public void createNewFile(String fileName, String email1, String email2) {
+        synchronized (lock) {
+            try (FileWriter fileWriter = new FileWriter(fileName)) {
+                JsonWriter writer = Json.createWriter(fileWriter);
+                JsonObjectBuilder chatBuilder = Json.createObjectBuilder();
+                // Add the sender and receiver email to the "users" field.
+                chatBuilder.add("users", Json.createArrayBuilder().add(
+                        email1).add(email2));
+                // Initialize the "messages" field as an empty array.
+                chatBuilder.add("messages", Json.createArrayBuilder());
+                writer.writeObject(chatBuilder.build());
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
     /**
      * Locates a file based on the sender's and receiver's email addresses.
      * If the file does not exist, it creates a new one.
@@ -93,10 +120,27 @@ public class MessageLog {
         } else {
             try {
                 file1.createNewFile();
+                createNewFile(file1.getAbsolutePath(), user1email, user2email);
             } catch (IOException e) {
                 e.printStackTrace();
             }
             return file1.getAbsolutePath();
+        }
+    }
+
+    /**
+     * Checks if a file is empty or not.
+     *
+     * @param filePath The path of the file to be checked.
+     * @return true if the file is empty, false otherwise. If an IOException
+     * occurs, the method will return false.
+     */
+    public boolean isFileEmpty(Path filePath) {
+        try {
+            return Files.size(filePath) == 0;
+        } catch (IOException e) {
+            e.printStackTrace();
+            return false;
         }
     }
 
@@ -114,27 +158,33 @@ public class MessageLog {
     private void storeSentMessage(String senderEmail, String receiverEmail,
                                   String senderView, String receiverView,
                                   long timestamp, Boolean edited) {
+        // Locate the file based on the sender's and receiver's email addresses.
         String fileName = locateFile(senderEmail, receiverEmail);
 
+        // Read the existing messages from the file.
         try (FileReader fileReader = new FileReader(fileName); JsonReader reader = Json.createReader(fileReader)) {
             JsonObject existingMessagesObject = reader.readObject();
             JsonArray existingMessages = existingMessagesObject.getJsonArray(
                     "messages");
+            // Create a new JSON object for the new message.
             JsonObject newMessage = Json.createObjectBuilder().add(
                     "senderEmail", senderEmail).add("receiverEmail",
                     receiverEmail).add("senderView", senderView).add(
-                            "receiverView", receiverView).add("timestamp",
+                    "receiverView", receiverView).add("timestamp",
                     timestamp).add("edited", edited).build();
 
+            // Add the new message to the existing messages.
             JsonArrayBuilder messagesBuilder =
                     Json.createArrayBuilder(existingMessages);
             messagesBuilder.add(newMessage);
             JsonArray messages = messagesBuilder.build();
 
+            // Update the "messages" field in the JSON file with the new messages array.
             JsonObject updatedMessagesObject =
                     Json.createObjectBuilder(existingMessagesObject).remove(
                             "messages").add("messages", messages).build();
 
+            // Write the updated messages object to the file.
             synchronized (lock) {
                 try (FileWriter fileWriter = new FileWriter(fileName)) {
                     JsonWriter writer = Json.createWriter(fileWriter);
@@ -145,6 +195,7 @@ public class MessageLog {
             e.printStackTrace();
         }
 
+        // Add the new message to the messages list in memory.
         messages.add(new Message(senderEmail, receiverEmail, senderView,
                 receiverView, timestamp, edited));
     }
@@ -155,13 +206,15 @@ public class MessageLog {
         // method can work, makes this a lot easier
 
         storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
-                         Instant.now().getEpochSecond(), false);
+                Instant.now().getEpochSecond(), false);
         try {
             //my stuff
             File tempStat = new File("data" + "/tempStats.csv");
-            PrintWriter statWriter = new PrintWriter(new FileWriter(tempStat, true));
+            PrintWriter statWriter = new PrintWriter(new FileWriter(tempStat,
+                    true));
 
-            File oldStat = new File("data/" + receiver.getEmail() + "stats.csv");
+            File oldStat = new File("data/" + receiver.getEmail() + "stats" +
+                    ".csv");
             BufferedReader br = new BufferedReader(new FileReader(oldStat));
             boolean noStore = true;
             // go through seller's stores
@@ -237,26 +290,32 @@ public class MessageLog {
                     .collect(Collectors.toMap(
                             Map.Entry::getKey,
                             Map.Entry::getValue,
-                            (oldValue, newValue) -> oldValue, LinkedHashMap::new));
+                            (oldValue, newValue) -> oldValue,
+                            LinkedHashMap::new));
 
             //System.out.println(sortedMap);
-            //TOD: create loop to write the word(key) : the number of times that word appears (value) to the csv
+
+            //TOD: create loop to write the word(key) : the number of times
+            // that word appears (value) to the csv
             for (Map.Entry<String, Integer> mapElement : sortedMap.entrySet()) {
                 String word = mapElement.getKey();
                 int num = mapElement.getValue();
                 wordsWriter.println(word + ":" + num);
                 wordsWriter.flush();
             }
-            //renames the temp files to finalize the replacement of the outdated file
+            //renames the temp files to finalize the replacement of the
+            // outdated file
             oldWord.delete();
             tempWord.renameTo(oldWord);
 
             // creates customer csv
             File tempCustomer = new File("data" + "/tempCustomer.csv");
-            PrintWriter customerWriter = new PrintWriter(new FileWriter(tempCustomer, true));
+            PrintWriter customerWriter =
+                    new PrintWriter(new FileWriter(tempCustomer, true));
 
             File oldCustomer = new File("data/" + sender.getEmail() + ".csv");
-            BufferedReader brCustomer = new BufferedReader(new FileReader(oldCustomer));
+            BufferedReader brCustomer =
+                    new BufferedReader(new FileReader(oldCustomer));
             noStore = true;
             line = brCustomer.readLine();
             while (line != null) {
@@ -285,10 +344,12 @@ public class MessageLog {
 
             //creates stores csv
             File tempStore = new File("data" + "/tempStore.csv");
-            PrintWriter storeWriter = new PrintWriter(new FileWriter(tempStore, true));
+            PrintWriter storeWriter =
+                    new PrintWriter(new FileWriter(tempStore, true));
 
             File oldStore = new File("data/" + "store" + ".csv");
-            BufferedReader brStore = new BufferedReader(new FileReader(oldStore));
+            BufferedReader brStore =
+                    new BufferedReader(new FileReader(oldStore));
             noStore = true;
             line = brStore.readLine();
             while (line != null) {
@@ -454,6 +515,8 @@ public class MessageLog {
                     messageBuilder.add("senderView", newMessage);
                     messageBuilder.remove("receiverView");
                     messageBuilder.add("receiverView", newMessage);
+                    messageBuilder.remove("edited");
+                    messageBuilder.add("edited", true);
                     index = i;
                     break;
                 }
@@ -532,8 +595,10 @@ public class MessageLog {
 
     /**
      * Returns the messages exchanged between two users as an array of Strings.
-     * The method first updates the messages, then iterates through each message.
-     * If the message is between the two specified users, it formats the timestamp and adds the sender's email,
+     * The method first updates the messages, then iterates through each
+     * message.
+     * If the message is between the two specified users, it formats the
+     * timestamp and adds the sender's email,
      * the formatted timestamp, and the message to the array.
      * If the message view is empty, it skips the message.
      *
@@ -552,8 +617,11 @@ public class MessageLog {
                 }
 
                 Instant instant = Instant.ofEpochSecond(message.getTimestamp());
-                LocalDateTime localDateTime = LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
-                String formattedDateTime = localDateTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+                LocalDateTime localDateTime = LocalDateTime.ofInstant(instant
+                        , ZoneId.systemDefault());
+                String formattedDateTime =
+                        localDateTime.format(DateTimeFormatter.ofPattern(
+                                "yyyy-MM-dd HH:mm:ss"));
                 messagesList.add(message.getSenderEmail() + " " + formattedDateTime + " " + message.getSenderView().replaceAll(";", ","));
             } else if (message.getReceiverEmail().equals(user1email) && message.getSenderEmail().equals(user2email)) {
                 if (message.getReceiverView().isEmpty()) {
@@ -561,8 +629,11 @@ public class MessageLog {
                 }
 
                 Instant instant = Instant.ofEpochSecond(message.getTimestamp());
-                LocalDateTime localDateTime = LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
-                String formattedDateTime = localDateTime.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+                LocalDateTime localDateTime = LocalDateTime.ofInstant(instant
+                        , ZoneId.systemDefault());
+                String formattedDateTime =
+                        localDateTime.format(DateTimeFormatter.ofPattern(
+                                "yyyy-MM-dd HH:mm:ss"));
                 messagesList.add(message.getSenderEmail() + " " + formattedDateTime + " " + message.getReceiverView().replaceAll(";", ","));
             }
         }
@@ -570,17 +641,17 @@ public class MessageLog {
     }
 
     /**
-     * Imports messages from a CSV file and stores them in a JSON file.
-     * The CSV file should contain messages between two unique email addresses.
-     * Each line in the CSV file should match the pattern "(\\S+) (\\d{4}-\\d
+     * Imports messages from a text file and stores them in a JSON file.
+     * The text file should contain messages between two unique email addresses.
+     * Each line in the text file should match the pattern "(\\S+) (\\d{4}-\\d
      * {2}-\\d{2} \\d{2}:\\d{2}:\\d{2}) (.*)".
-     * The method reads the CSV file, creates a JSON object for each message,
+     * The method reads the text file, creates a JSON object for each message,
      * and adds the JSON objects to a JSON array.
      * The JSON array is then stored in a JSON file.
      *
-     * @param fileName The name of the CSV file to import messages from.
+     * @param fileName The name of the text file to import messages from.
      * @return A boolean value indicating whether the import was successful.
-     * Returns false if the file does not exist, is not a CSV file, or does
+     * Returns false if the file does not exist, is not a text file, or does
      * not contain messages between two unique email addresses.
      */
     public boolean importMessages(String fileName) {
@@ -589,13 +660,13 @@ public class MessageLog {
             return false;
         }
 
-        if (!fileName.endsWith(".csv")) {
-            System.out.println("Error: The file is not a CSV file.");
+        if (!fileName.endsWith(".txt")) {
+            System.out.println("Error: The file is not a txt file.");
             return false;
         }
 
         String patternString =
-                "(\\S+) (\\d{4}-\\d{2}-\\d{2} " + "\\d{2}:\\d" + "{2}:\\d{2})"
+                "(\\S+) (\\d{4}-\\d{2}-\\d{2} " + "\\d{2}:\\d{2}:\\d{2})"
                         + " (.*)";
         Pattern pattern = Pattern.compile(patternString);
 
@@ -629,7 +700,7 @@ public class MessageLog {
                      new BufferedReader(new FileReader(fileName))) {
             try (FileReader fileReader = new FileReader(locateFile(user1Email
                     , user2Email)); JsonReader reader =
-                    Json.createReader(fileReader)) {
+                         Json.createReader(fileReader)) {
                 String line;
 
                 JsonObject existingMessagesObject = reader.readObject();
@@ -641,9 +712,17 @@ public class MessageLog {
                 while ((line = bfr.readLine()) != null) {
                     Matcher matcher = pattern.matcher(line);
 
-                    String email = matcher.group(1);
-                    String time = matcher.group(2);
-                    String message = matcher.group(3);
+                    String email;
+                    String time;
+                    String message;
+
+                    if (matcher.find()) {
+                        email = matcher.group(1);
+                        time = matcher.group(2);
+                        message = matcher.group(3);
+                    } else {
+                        return false;
+                    }
 
                     DateTimeFormatter formatter =
                             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -710,8 +789,10 @@ public class MessageLog {
                         "@")[0] + ".csv";
 
         synchronized (lock) {
-            try (PrintWriter pw = new PrintWriter(new FileOutputStream(fileName))) {
-                pw.println(user1email + "," + user2email + ",Message," + "Time," + "Edited");
+            try (PrintWriter pw =
+                         new PrintWriter(new FileOutputStream(fileName))) {
+                pw.println(user1email + "," + user2email + ",Message," +
+                        "Time," + "Edited");
 
                 for (Message message : messages) {
                     if ((message.getSenderEmail().equals(user1email) && message.getReceiverEmail().equals(user2email)) || (message.getReceiverEmail().equals(user1email) && message.getSenderEmail().equals(user2email))) {
