@@ -1,5 +1,6 @@
+package edu.Purdue.CS180.Gr2.data;
+
 import java.io.FileWriter;
-import java.io.IOException;
 import java.io.PrintWriter;
 
 /**

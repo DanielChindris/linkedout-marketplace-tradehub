@@ -1,3 +1,8 @@
+package edu.Purdue.CS180.Gr2;
+
+import edu.Purdue.CS180.Gr2.data.Customer;
+import edu.Purdue.CS180.Gr2.data.Seller;
+
 import javax.json.*;
 import java.io.*;
 import java.nio.file.Files;
@@ -45,7 +50,7 @@ public class MessageLog {
         }
     }
 
-    public static MessageLog getInstance() {
+    public static synchronized MessageLog getInstance() {
         if (instance == null) {
             instance = new MessageLog();
         }
@@ -995,5 +1000,10 @@ public class MessageLog {
 
         }
         return stores1;
+    }
+
+    //testing purposes
+    public List<String> getAllStores() {
+        return List.of("shoes", "snacks", "hats");
     }
 }

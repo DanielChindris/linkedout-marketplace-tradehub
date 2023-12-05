@@ -1,7 +1,8 @@
+package edu.Purdue.CS180.Gr2.data;
+
 import java.io.*;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
+import edu.Purdue.CS180.Gr2.MessageLog;
 
 /**
  * Seller.java

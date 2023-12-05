@@ -1,11 +1,15 @@
-public class RequestData {
+package edu.Purdue.CS180.Gr2.data;
+
+import java.io.Serializable;
+
+public class RequestData implements Serializable {
 
     private String commandType;
     private String email;
     private String password;
     private String type;
     private String store;
-    private String Message; // (send & delete)
+    private String message; // (send & delete)
     private String oldMessage;
     private String newMessage;
     private Seller seller;
@@ -13,6 +17,19 @@ public class RequestData {
     private Account currentUser;
     private Account recipient;
 
+    public RequestData() {
+        commandType = null;
+        email = null;
+        password = null;
+        type = null;
+        store = null;
+        message = null;
+        oldMessage = null;
+        newMessage = null;
+        customer = null;
+        currentUser = null;
+        recipient = null;
+    }
 
     public String getCommandType() {
         return commandType;
@@ -55,11 +72,11 @@ public class RequestData {
     }
 
     public String getMessage() {
-        return Message;
+        return message;
     }
 
     public void setMessage(String message) {
-        Message = message;
+        this.message = message;
     }
 
     public String getOldMessage() {

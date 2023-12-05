@@ -1,3 +1,4 @@
+import edu.Purdue.CS180.Gr2.Message;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;

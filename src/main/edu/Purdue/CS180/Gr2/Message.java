@@ -1,3 +1,5 @@
+package edu.Purdue.CS180.Gr2;
+
 public class Message {
     private final String senderEmail;
     private final String receiverEmail;

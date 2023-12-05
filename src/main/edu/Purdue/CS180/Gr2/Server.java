@@ -1,0 +1,52 @@
+package edu.Purdue.CS180.Gr2;
+
+import edu.Purdue.CS180.Gr2.commands.ListStoresCommand;
+import edu.Purdue.CS180.Gr2.commands.TestCommand;
+import edu.Purdue.CS180.Gr2.data.RequestData;
+
+import java.io.*;
+import java.net.ServerSocket;
+import java.net.Socket;
+
+public class Server {
+
+    public static void main(String[] args) throws IOException {
+
+        try {
+            edu.Purdue.CS180.Gr2.MessageLog.getInstance(); //not sure where this goes or how many times I need to call this
+            ServerSocket serverSocket = new ServerSocket(4242, 6);
+            while (true) {
+                Socket socket = serverSocket.accept();
+                ObjectOutputStream oos = new ObjectOutputStream(socket.getOutputStream());
+                ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
+//                PrintWriter writer = new PrintWriter(socket.getOutputStream());
+//                String request = "";
+                RequestData clientRequest = (RequestData) in.readObject();
+//                System.out.println(clientRequest.getCommandType() + " " + clientRequest.getMessage());
+                Runnable worker = null;
+                switch (clientRequest.getCommandType()) {
+                    case "Test":
+                        worker = new TestCommand(socket, clientRequest,oos);
+                        break;
+                    case "ListStores":
+                        worker = new ListStoresCommand(clientRequest, oos);
+                        break;
+                }
+                if (worker != null) {
+//                    worker.start();
+                    new Thread(worker).start();
+                }
+//                writer.println("Confirmed");
+//                writer.println();
+//                writer.flush();
+//                writer.close();
+//                in.close();
+                System.out.println("Looking for next command...");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+
+    }
+}

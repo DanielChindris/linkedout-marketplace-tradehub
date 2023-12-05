@@ -1,3 +1,7 @@
+import edu.Purdue.CS180.Gr2.data.Customer;
+import edu.Purdue.CS180.Gr2.data.Seller;
+import edu.Purdue.CS180.Gr2.Message;
+import edu.Purdue.CS180.Gr2.MessageLog;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -41,7 +45,7 @@ public class MessageLogTest {
         // Wipe
         wipeMessages();
 
-        // Initialize the MessageLog instance
+        // Initialize the edu.Purdue.CS180.Gr2.MessageLog instance
     }
 
     @Test
