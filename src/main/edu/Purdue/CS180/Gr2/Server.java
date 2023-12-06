@@ -1,6 +1,7 @@
 package edu.Purdue.CS180.Gr2;
 
 import edu.Purdue.CS180.Gr2.commands.ListStoresCommand;
+import edu.Purdue.CS180.Gr2.commands.SendMessage;
 import edu.Purdue.CS180.Gr2.commands.TestCommand;
 import edu.Purdue.CS180.Gr2.data.RequestData;
 
@@ -13,12 +14,17 @@ public class Server {
     public static void main(String[] args) throws IOException {
 
         try {
+            //TODO what does this do?
             edu.Purdue.CS180.Gr2.MessageLog.getInstance(); //not sure where this goes or how many times I need to call this
             ServerSocket serverSocket = new ServerSocket(4242, 6);
             while (true) {
                 Socket socket = serverSocket.accept();
                 ObjectOutputStream oos = new ObjectOutputStream(socket.getOutputStream());
                 ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
+
+                PrintWriter writer = new PrintWriter(socket.getOutputStream());
+                //TODO: for send message it returns a string so i'm using printWriter to accept the string
+
 //                PrintWriter writer = new PrintWriter(socket.getOutputStream());
 //                String request = "";
                 RequestData clientRequest = (RequestData) in.readObject();
@@ -30,6 +36,16 @@ public class Server {
                         break;
                     case "ListStores":
                         worker = new ListStoresCommand(clientRequest, oos);
+                        break;
+                    case "SendMessage":
+                        //TODO: send message to store
+                        ///TODO: I made it return a string containing if it was compeleted
+                        worker = new SendMessage(clientRequest,writer);
+                        break;
+                    case "SendMessagsse":
+                        //TODO: send message to store
+                        ///TODO: I made it return a string containing if it was compeleted
+                        worker = new SendMessage(clientRequest,writer);
                         break;
                 }
                 if (worker != null) {

@@ -160,12 +160,12 @@ public class MessageLog {
      * @param edited        a Boolean value indicating whether the message
      *                      was edited
      */
-    private void storeSentMessage(String senderEmail, String receiverEmail,
+    private String storeSentMessage(String senderEmail, String receiverEmail,
                                   String senderView, String receiverView,
                                   long timestamp, Boolean edited) {
         // Locate the file based on the sender's and receiver's email addresses.
         String fileName = locateFile(senderEmail, receiverEmail);
-
+        boolean sent = true;
         // Read the existing messages from the file.
         try (FileReader fileReader = new FileReader(fileName); JsonReader reader = Json.createReader(fileReader)) {
             JsonObject existingMessagesObject = reader.readObject();
@@ -197,19 +197,26 @@ public class MessageLog {
                 }
             }
         } catch (IOException e) {
+            sent = false;
             e.printStackTrace();
+            return "Failed to send message to seller!";
         }
 
         // Add the new message to the messages list in memory.
         messages.add(new Message(senderEmail, receiverEmail, senderView,
                 receiverView, timestamp, edited));
+        if(sent){
+            return "Message sent successfully";
+        } else{
+            return "Failed to send message to seller!";
+        }
     }
 
-    public void sendMessage(String msg, Customer sender, Seller receiver,
+    public String sendMessage(String msg, Customer sender, Seller receiver,
                             String store) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
-
+        boolean sent = true;
         storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
                 Instant.now().getEpochSecond(), false);
         try {
@@ -382,27 +389,35 @@ public class MessageLog {
             tempStore.renameTo(oldStore);
             //end of my stuff
 
-        } catch (IOException e) {
+        } catch (Exception e) {
+            sent = false;
+            //TODO: idk if we want to print stack trace in the final version
             e.printStackTrace();
+            return "failed to send message";
+
         }
+        if(sent){
+            return "Message sent successfully!";
+        }
+        return "Failed to send message!";
     }
     /**
      * sendMessage method for when a Customer directly messages a Seller
      rather than through a store
 
      */
-    public void sendMessage(String msg, Customer sender, Seller receiver) {
+    public String sendMessage(String msg, Customer sender, Seller receiver) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
 
-        storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
+        return storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
                 Instant.now().getEpochSecond(), false);
     }
 
-    public void sendMessage(String msg, Seller sender, Customer receiver) {
+    public String sendMessage(String msg, Seller sender, Customer receiver) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
-        storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
+        return storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
                 Instant.now().getEpochSecond(), false);
     }
 
