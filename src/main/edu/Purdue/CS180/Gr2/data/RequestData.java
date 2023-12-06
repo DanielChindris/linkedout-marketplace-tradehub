@@ -16,6 +16,7 @@ public class RequestData implements Serializable {
     private Customer customer;
     private Account currentUser;
     private Account recipient;
+    private String filename; // for import messageLog
 
     public RequestData() {
         commandType = null;
@@ -29,6 +30,7 @@ public class RequestData implements Serializable {
         customer = null;
         currentUser = null;
         recipient = null;
+        filename = null;
     }
 
     public String getCommandType() {
@@ -125,5 +127,13 @@ public class RequestData implements Serializable {
 
     public void setRecipient(Account recipient) {
         this.recipient = recipient;
+    }
+
+    public String getFilename() {
+        return filename;
+    }
+
+    public void setFilename(String filename) {
+        this.filename = filename;
     }
 }

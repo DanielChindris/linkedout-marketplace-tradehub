@@ -1,5 +1,6 @@
 package edu.Purdue.CS180.Gr2;
 
+import edu.Purdue.CS180.Gr2.commands.ImportMessageCommand;
 import edu.Purdue.CS180.Gr2.commands.ListStoresCommand;
 import edu.Purdue.CS180.Gr2.commands.SendMessageCommand;
 import edu.Purdue.CS180.Gr2.commands.TestCommand;
@@ -50,6 +51,9 @@ public class Server {
                         break;
                     case "EditMessage":
                         worker = new SendMessageCommand(clientRequest, writer);
+                        break;
+                    case "ImportMessages":
+                        worker = new ImportMessageCommand(clientRequest,writer);
                         break;
                 }
                 if (worker != null) {
