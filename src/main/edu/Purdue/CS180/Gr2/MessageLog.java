@@ -800,13 +800,13 @@ public class MessageLog {
      *
      * @param user1email The email address of the first user.
      * @param user2email The email address of the second user.
+     * @param fileName   The name of the CSV file to export messages to.
+     *
      * @return The name of the CSV file where the messages were exported.
      */
-    public String exportMessages(String user1email, String user2email) {
+    public String exportMessages(String user1email, String user2email,
+                                 String fileName) {
         this.updateMessages();
-        String fileName =
-                "data/" + user1email.split("@")[0] + "-" + user2email.split(
-                        "@")[0] + ".csv";
 
         synchronized (lock) {
             try (PrintWriter pw =
@@ -825,6 +825,25 @@ public class MessageLog {
         }
 
         return fileName;
+    }
+
+    /**
+     * Exports messages between two users to a CSV file.
+     * The CSV file is named based on the users' email addresses and is
+     * stored in the "data" directory.
+     * Each line in the CSV file represents a message and contains the
+     * sender's email, receiver's email, message, time, and edited status.
+     *
+     * @param user1email The email address of the first user.
+     * @param user2email The email address of the second user.
+     *
+     * @return The name of the CSV file where the messages were exported.
+     */
+    public String exportMessages(String user1email, String user2email) {
+        exportMessages(user1email, user2email,  "data/" + user1email.split("@")[0] + "-" + user2email.split(
+                        "@")[0] + ".csv");
+        return "data/" + user1email.split("@")[0] + "-" + user2email.split(
+                        "@")[0] + ".csv";
     }
 
     public String getStats(Seller seller) {
