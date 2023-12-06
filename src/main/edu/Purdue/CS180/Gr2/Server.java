@@ -55,6 +55,12 @@ public class Server {
                     case "ExportMessages":
                         worker = new ExportMessagesCommand(clientRequest,writer);
                         break;
+                    case "GetStats":
+                        worker = new GetStatsCommand(clientRequest,writer);
+                        break;
+                    case "SortDashboard":
+                        worker = new SortDashboardCommand(clientRequest,writer);
+                        break;
                 }
                 if (worker != null) {
 //                    worker.start();
