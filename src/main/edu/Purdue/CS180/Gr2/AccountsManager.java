@@ -1,0 +1,225 @@
+package edu.Purdue.CS180.Gr2;
+
+import edu.Purdue.CS180.Gr2.data.Account;
+import edu.Purdue.CS180.Gr2.data.Customer;
+import edu.Purdue.CS180.Gr2.data.RequestData;
+import edu.Purdue.CS180.Gr2.data.Seller;
+
+import java.io.*;
+import java.util.ArrayList;
+
+public class AccountsManager {
+
+    private static AccountsManager instance;
+
+    private AccountsManager() {
+
+    }
+
+    public static synchronized AccountsManager getInstance() {
+        if (instance == null)
+            instance = new AccountsManager();
+        return instance;
+    }
+
+    public synchronized String verifyEmail(RequestData requestData) {
+        try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+            if (requestData.getEmail().contains(" ") || requestData.getEmail().contains(",")) {
+                return "Error: Spaces and/or commas are not permitted for email creation";
+            } else {
+                String line;
+                boolean invalidEmail = false;
+                while ((line = acr.readLine()) != null) {
+                    String[] accountEmail = line.split(",");
+                    if (accountEmail[0].equals(requestData.getEmail())) {
+                        return "Error: Email already in use!";
+                    }
+                }
+                return "Success: Valid Email";
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return "Error: Failure in Verification";
+    }
+
+    public synchronized String createNewAccount(RequestData requestData) {
+        if (requestData.getType().equals("Customer")) {
+            Account newCustomer = new Customer(requestData.getEmail(), requestData.getPassword());
+            newCustomer.storeAccountDetails();
+            return "Success: New Customer Account successfully created";
+        } else if (requestData.getType().equals("Seller")) {
+            Account newSeller = new Seller(requestData.getEmail(), requestData.getPassword());
+            newSeller.storeAccountDetails();
+            return "Success: New Seller Account successfully created";
+        } else {
+            return "Error: Account Creation failed";
+        }
+    }
+
+    public synchronized String logIn(RequestData requestData) {
+        try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+            boolean emailNotFound = true;
+            String userType = "";
+            String line;
+            while ((line = acr.readLine()) != null) {
+                String[] accountElements = line.split(",");
+                if (accountElements[0].equals(requestData.getEmail())) {
+                    emailNotFound = false;
+                    boolean correctPassword = false;
+                    while (!correctPassword) {
+                        if (requestData.getPassword().equals(accountElements[1])) {
+                            if (accountElements[2].equals("Customer")) {
+                                userType = "Customer";
+                            } else if (accountElements[2].equals("Seller")) {
+                                userType = "Seller";
+                            }
+                            System.out.println("Welcome \"" + accountElements[0] + "\"!");
+                            return "Success: " + userType + " Account Logged In";
+                        } else {
+                            return "Error: Incorrect Password";
+                        }
+                    }
+                    break;
+                }
+            }
+            return "Error: Email Not Found";
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return "Error: LogIn Failed";
+    }
+
+    public synchronized String changeEmail(RequestData requestData) {
+        ArrayList<String> contentsOfCSV = new ArrayList<>();
+        boolean invalidEmail = false;
+        try {
+            try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                try (BufferedReader ecr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                    String l;
+                    while ((l = ecr.readLine()) != null) {
+                        String[] accountEmail = l.split(",");
+                        if (accountEmail[0].equals(requestData.getNewEmail())) {
+                            return "Error: Email already in use";
+                        }
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                String next;
+                while ((next = acr.readLine()) != null) {
+                    String[] accountInfo = next.split(",");
+                    for (int i = 0; i < accountInfo.length; i++) {
+                        if (accountInfo[i].equals(requestData.getEmail())) {
+                            //File f = new File("Accounts.csv");
+                            contentsOfCSV.add(requestData.getNewEmail());
+
+                        } else {
+                            contentsOfCSV.add(accountInfo[i]);
+                        }
+                    }
+                }
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            try (FileWriter pw = new FileWriter(new File("data/Accounts.csv"))) {
+                for (int i = 0; i < contentsOfCSV.size(); i++) {
+                    if (contentsOfCSV.get(i).contains(";") || contentsOfCSV.get(i).contains("-")) {
+                        pw.write(contentsOfCSV.get(i));
+                        pw.write("\n");
+                    } else {
+                        pw.write(contentsOfCSV.get(i) + ",");
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            if (!invalidEmail)
+                return "Success: Email Successfully changed";
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return "Error: Email changed unsuccessfully";
+    }
+
+    public synchronized String changePassword(RequestData requestData) {
+        try {
+            ArrayList<String> contentsOfCSV = new ArrayList<>();
+            try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                String next;
+                while ((next = acr.readLine()) != null) {
+                    String[] accountInfo = next.split(",");
+                    for (int i = 0; i < accountInfo.length; i++) {
+                        if (accountInfo[i].equals(requestData.getPassword()) && accountInfo[0].equals(requestData.getEmail())) {
+                            contentsOfCSV.add(requestData.getNewPassword());
+                        } else {
+                            contentsOfCSV.add(accountInfo[i]);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            try (FileWriter pw = new FileWriter(new File("data/Accounts.csv"))) {
+                for (int i = 0; i < contentsOfCSV.size(); i++) {
+                    if (contentsOfCSV.get(i).contains(";") || contentsOfCSV.get(i).contains("-")) {
+                        pw.write(contentsOfCSV.get(i));
+                        pw.write("\n");
+                    } else {
+                        pw.write(contentsOfCSV.get(i) + ",");
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            return "Success: Password Successfully changed";
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return "Error: Password changed unsuccessfully";
+    }
+
+    public synchronized String deleteAccount(RequestData requestData) {
+        try {
+            ArrayList<String> contentsOfCSV = new ArrayList<>();
+            try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+                String next;
+                while ((next = acr.readLine()) != null) {
+                    String[] accountInfo = next.split(",");
+                    for (int i = 0; i < 4; i++) {
+                        if (!(accountInfo[0].equals(requestData.getEmail()) &&
+                                accountInfo[1].equals(requestData.getPassword()) &&
+                                accountInfo[2].equals(requestData.getType()) &&
+                                accountInfo[3].contains("-"))) {
+                            contentsOfCSV.add(accountInfo[i]);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            try (FileWriter pw = new FileWriter(new File("data/Accounts.csv"))) {
+                for (int i = 0; i < contentsOfCSV.size(); i++) {
+                    if (contentsOfCSV.get(i).contains(";") || contentsOfCSV.get(i).contains("-")) {
+                        pw.write(contentsOfCSV.get(i));
+                        pw.write("\n");
+                    } else {
+                        pw.write(contentsOfCSV.get(i) + ",");
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            return "Success: Account Successfully Deleted";
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return "Error: Account deletion Unsuccessful";
+    }
+
+
+}

@@ -1,5 +1,6 @@
 package edu.Purdue.CS180.Gr2.commands;
 
+import edu.Purdue.CS180.Gr2.AccountsManager;
 import edu.Purdue.CS180.Gr2.data.RequestData;
 
 import java.io.BufferedReader;
@@ -18,24 +19,8 @@ public class VerifyEmailCommand extends Thread{
 
     @Override
     public void run() {
-        try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
-            if (requestData.getEmail().contains(" ") || requestData.getEmail().contains(",")) {
-                oos.writeObject("Error: Spaces and/or commas are not permitted for email creation");
-            } else {
-                String line;
-                boolean invalidEmail = false;
-                while ((line = acr.readLine()) != null) {
-                    String[] accountEmail = line.split(",");
-                    if (accountEmail[0].equals(requestData.getEmail())) {
-                        oos.writeObject("Error: Email already in use!");
-                        invalidEmail = true;
-                        break;
-                    }
-                }
-                if (!invalidEmail) {
-                    oos.writeObject("Success: Valid Email");
-                }
-            }
+        try {
+            oos.writeObject(AccountsManager.getInstance().verifyEmail(requestData));
             oos.flush();
         } catch (Exception e) {
             e.printStackTrace();
