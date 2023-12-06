@@ -1,7 +1,7 @@
 package edu.Purdue.CS180.Gr2;
 
 import edu.Purdue.CS180.Gr2.commands.ListStoresCommand;
-import edu.Purdue.CS180.Gr2.commands.SendMessage;
+import edu.Purdue.CS180.Gr2.commands.SendMessageCommand;
 import edu.Purdue.CS180.Gr2.commands.TestCommand;
 import edu.Purdue.CS180.Gr2.data.RequestData;
 
@@ -37,15 +37,19 @@ public class Server {
                     case "ListStores":
                         worker = new ListStoresCommand(clientRequest, oos);
                         break;
-                    case "SendMessage":
+                    case "SendMessageCommand":
                         //TODO: send message to store
                         ///TODO: I made it return a string containing if it was compeleted
-                        worker = new SendMessage(clientRequest,writer);
+                        //should I create the print writer in the command class instead of here in the server
+                        worker = new SendMessageCommand(clientRequest, writer);
                         break;
-                    case "SendMessagsse":
+                    case "DeleteMessage":
                         //TODO: send message to store
                         ///TODO: I made it return a string containing if it was compeleted
-                        worker = new SendMessage(clientRequest,writer);
+                        worker = new SendMessageCommand(clientRequest, writer);
+                        break;
+                    case "EditMessage":
+                        worker = new SendMessageCommand(clientRequest, writer);
                         break;
                 }
                 if (worker != null) {
