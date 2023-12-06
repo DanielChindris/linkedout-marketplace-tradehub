@@ -6,7 +6,9 @@ public class RequestData implements Serializable {
 
     private String commandType;
     private String email;
+    private String newEmail;
     private String password;
+    private String newPassword;
     private String type;
     private String store;
     private String message; // (send & delete)
@@ -20,7 +22,9 @@ public class RequestData implements Serializable {
     public RequestData() {
         commandType = null;
         email = null;
+        newEmail = null;
         password = null;
+        newPassword = null;
         type = null;
         store = null;
         message = null;
@@ -125,5 +129,21 @@ public class RequestData implements Serializable {
 
     public void setRecipient(Account recipient) {
         this.recipient = recipient;
+    }
+
+    public String getNewEmail() {
+        return newEmail;
+    }
+
+    public void setNewEmail(String newEmail) {
+        this.newEmail = newEmail;
+    }
+
+    public String getNewPassword() {
+        return newPassword;
+    }
+
+    public void setNewPassword(String newPassword) {
+        this.newPassword = newPassword;
     }
 }

@@ -1,8 +1,6 @@
 package edu.Purdue.CS180.Gr2;
 
-import edu.Purdue.CS180.Gr2.commands.ListStoresCommand;
-import edu.Purdue.CS180.Gr2.commands.SendMessageCommand;
-import edu.Purdue.CS180.Gr2.commands.TestCommand;
+import edu.Purdue.CS180.Gr2.commands.*;
 import edu.Purdue.CS180.Gr2.data.RequestData;
 
 import java.io.*;
@@ -15,7 +13,7 @@ public class Server {
 
         try {
             //TODO what does this do?
-            edu.Purdue.CS180.Gr2.MessageLog.getInstance(); //not sure where this goes or how many times I need to call this
+//            edu.Purdue.CS180.Gr2.MessageLog.getInstance(); //not sure where this goes or how many times I need to call this
             ServerSocket serverSocket = new ServerSocket(4242, 6);
             while (true) {
                 Socket socket = serverSocket.accept();
@@ -31,11 +29,34 @@ public class Server {
 //                System.out.println(clientRequest.getCommandType() + " " + clientRequest.getMessage());
                 Runnable worker = null;
                 switch (clientRequest.getCommandType()) {
-                    case "Test":
-                        worker = new TestCommand(socket, clientRequest,oos);
+//                    case "Test":
+//                        worker = new TestCommand(socket, clientRequest,oos);
+//                        break;
+//                    case "ListStores":
+//                        worker = new ListStoresCommand(clientRequest, oos);
+//                        break;
+                    case "ValidateEmail": // clientRequest(email) returns String Confirmation
+                        worker = new VerifyEmailCommand(clientRequest, oos);
                         break;
-                    case "ListStores":
-                        worker = new ListStoresCommand(clientRequest, oos);
+                    case "ValidatePassword": //clientRequest(password) returns String Confirmation
+                        worker = new VerifyPasswordCommand(clientRequest, oos);
+                        break;
+                    case "CreateNewAccount": //clientRequest(email, password, type) returns String Confirmation
+                        worker = new CreateNewAccountCommand(clientRequest, oos);
+                        break;
+                    case "LogIn": //clientRequest(email, password) returns String Confirmation with Account Type
+                        worker = new LogInCommand(clientRequest, oos);
+                        break;
+                    case "ChangeEmail": // Please verify newEmail first clientRequest(email, newEmail)
+                        // returns String Confirmation
+                        worker = new ChangeEmailCommand(clientRequest, oos);
+                        break;
+                    case "ChangePassword": //Please verify newPassword first clientRequest(email, password, newPassword)
+                        // returns String Confirmation
+                        worker = new ChangePasswordCommand(clientRequest, oos);
+                        break;
+                    case "DeleteAccount": // clientRequest(email, password, type) returns String Confirmation
+                        worker = new DeleteAccountCommand(clientRequest, oos);
                         break;
                     case "SendMessageCommand":
                         //TODO: send message to store
