@@ -1,9 +1,6 @@
 package edu.Purdue.CS180.Gr2;
 
-import edu.Purdue.CS180.Gr2.commands.ImportMessageCommand;
-import edu.Purdue.CS180.Gr2.commands.ListStoresCommand;
-import edu.Purdue.CS180.Gr2.commands.SendMessageCommand;
-import edu.Purdue.CS180.Gr2.commands.TestCommand;
+import edu.Purdue.CS180.Gr2.commands.*;
 import edu.Purdue.CS180.Gr2.data.RequestData;
 
 import java.io.*;
@@ -54,6 +51,9 @@ public class Server {
                         break;
                     case "ImportMessages":
                         worker = new ImportMessageCommand(clientRequest,writer);
+                        break;
+                    case "ExportMessages":
+                        worker = new ExportMessagesCommand(clientRequest,writer);
                         break;
                 }
                 if (worker != null) {
