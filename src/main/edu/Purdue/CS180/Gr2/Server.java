@@ -72,6 +72,18 @@ public class Server {
                     case "EditMessage":
                         worker = new SendMessageCommand(clientRequest, writer);
                         break;
+                    case "ImportMessages":
+                        worker = new ImportMessageCommand(clientRequest,writer);
+                        break;
+                    case "ExportMessages":
+                        worker = new ExportMessagesCommand(clientRequest,writer);
+                        break;
+                    case "GetStats":
+                        worker = new GetStatsCommand(clientRequest,writer);
+                        break;
+                    case "SortDashboard":
+                        worker = new SortDashboardCommand(clientRequest,writer);
+                        break;
                 }
                 if (worker != null) {
 //                    worker.start();
