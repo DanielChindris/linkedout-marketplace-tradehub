@@ -1,5 +1,6 @@
 package edu.Purdue.CS180.Gr2.commands;
 
+import edu.Purdue.CS180.Gr2.AccountsManager;
 import edu.Purdue.CS180.Gr2.data.Account;
 import edu.Purdue.CS180.Gr2.data.Customer;
 import edu.Purdue.CS180.Gr2.data.RequestData;
@@ -20,17 +21,7 @@ public class CreateNewAccountCommand extends Thread {
     @Override
     public void run() {
         try {
-            if (requestData.getType().equals("Customer")) {
-                Account newCustomer = new Customer(requestData.getEmail(), requestData.getPassword());
-                newCustomer.storeAccountDetails();
-                oos.writeObject("Success: New Customer Account successfully created");
-            } else if (requestData.getType().equals("Seller")) {
-                Account newSeller = new Seller(requestData.getEmail(), requestData.getPassword());
-                newSeller.storeAccountDetails();
-                oos.writeObject("Success: New Seller Account successfully created");
-            } else {
-                oos.writeObject("Error: Account Creation failed");
-            }
+            oos.writeObject(AccountsManager.getInstance().createNewAccount(requestData));
             oos.flush();
         } catch (Exception e) {
             e.printStackTrace();
