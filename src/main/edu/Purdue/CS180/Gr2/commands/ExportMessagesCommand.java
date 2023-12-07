@@ -19,8 +19,8 @@ public class ExportMessagesCommand extends Thread{
     public void run() {
         try {
             System.out.println("Command started");
-            MessageLog.getInstance().exportMessages(requestData.getEmail(),requestData.getRecipient().getEmail());
-            oos.writeObject("Message Log successfully exported!");
+            String filename = MessageLog.getInstance().exportMessages(requestData.getEmail(),requestData.getRecipient().getEmail());
+            oos.writeObject("Message Log successfully exported! Filename: " + filename);
             oos.flush();
             System.out.println("Command Completed");
         } catch (Exception e) {
