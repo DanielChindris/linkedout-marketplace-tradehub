@@ -61,10 +61,10 @@ public class Server {
                     case "DeleteMessage":
                         //TODO: send message to store
                         ///TODO: I made it return a string containing if it was completed
-                        worker = new SendMessageCommand(clientRequest, oos);
+                        worker = new DeleteMessageCommand(clientRequest, oos);
                         break;
                     case "EditMessage":
-                        worker = new SendMessageCommand(clientRequest, oos);
+                        worker = new EditMessageCommand(clientRequest, oos);
                         break;
                     case "ImportMessages":
                         worker = new ImportMessageCommand(clientRequest,oos);
