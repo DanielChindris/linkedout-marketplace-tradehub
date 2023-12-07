@@ -268,6 +268,42 @@ public class MessageLogTest {
     }
 
     @Test
+    public void testExportMessages() {
+        // Insert data
+        Customer user1 = new Customer("test1@purdue.edu", "test");
+        Seller user2 = new Seller("test2@purdue.edu", "test");
+
+        long timestamp = Instant.now().getEpochSecond();
+
+        MessageLog.getInstance().sendMessage("Hello!", user2, user1);
+        MessageLog.getInstance().sendMessage("Hey!", user1, user2);
+        MessageLog.getInstance().sendMessage("How are you?", user2, user1);
+        MessageLog.getInstance().sendMessage("I'm fine, thanks!", user1, user2);
+
+        // Call the method to be tested
+        String result =
+                MessageLog.getInstance().exportMessages(user1.getEmail(),
+                        user2.getEmail(), "output.txt");
+
+        // Check if export was successful
+        assertEquals("output.txt", result);
+
+        // Check if the messages have been exported correctly
+        try {
+            Path filePath = Paths.get("output.txt");
+            String content = Files.readString(filePath);
+
+            assertEquals(("test1@purdue.edu,test2@purdue.edu,Message,Time,Edited\r\n" +
+                    "test2@purdue.edu,test1@purdue.edu,Hello!,"  + timestamp + ",false\r\n" +
+            "test1@purdue.edu,test2@purdue.edu,Hey!,"  + timestamp + ",false\r\n" +
+            "test2@purdue.edu,test1@purdue.edu,How are you?,"  + timestamp + ",false\r\n" +
+            "test1@purdue.edu,test2@purdue.edu,I'm fine, thanks!,"  + timestamp + ",false\r\n")
+                    ,content);
+        }
+            catch (Exception ignored) {}
+    }
+
+    @Test
     public void testDeleteMessage() {
         // Create users
         Customer user1 = new Customer("test1@purdue.edu", "test");
