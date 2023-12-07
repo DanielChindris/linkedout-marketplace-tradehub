@@ -836,10 +836,10 @@ public class MessageLog {
             while( line != null){
                 String storeName = line.substring(0,line.indexOf(":"));
                 str += storeName + ":\n";
-                String [] customers = line.split("'");
+                String [] customers = line.split(",");
                 for (int i = 0; i < customers.length; i++) {
                     String customer = customers[i].substring(0,customers[i].indexOf(":"));
-                    int numMsg = Integer.parseInt(customers[i].substring(customers[i].indexOf(":")));
+                    int numMsg = Integer.parseInt(customers[i].substring(customers[i].indexOf(":")+1));
                     str += customer + ": " + numMsg + "\n";
                 }
                 BufferedReader statsReader = new BufferedReader(new FileReader(new File("data/" + storeName +
@@ -920,7 +920,7 @@ public class MessageLog {
             String line = br.readLine();
             while( line != null){
                 String storeName = line.substring(0,line.indexOf(":"));
-                int num = Integer.parseInt(line.substring(line.indexOf(":")));
+                int num = Integer.parseInt(line.substring(line.indexOf(":")+1));
                 str += storeName + ": " + num + "\n";
             }
 
@@ -928,7 +928,7 @@ public class MessageLog {
             line = br.readLine();
             while( line != null){
                 String storeName = line.substring(0,line.indexOf(":"));
-                int num = Integer.parseInt(line.substring(line.indexOf(":")));
+                int num = Integer.parseInt(line.substring(line.indexOf(":")+1));
                 str += storeName + ": " + num + "\n";
             }
         } catch (FileNotFoundException e) {
@@ -939,26 +939,7 @@ public class MessageLog {
         return str;
     }
 
-    public ArrayList<Integer> sort(ArrayList<Integer> nums,
-                                   ArrayList<String> stores1) {
-        int max_index = 0;
-        for (int i = 0; i < nums.size() - 1; i++) {
-            max_index = i;
-            for (int j = i + 1; j < nums.size(); j++) {
-                if (nums.get(j) > nums.get(max_index)) {
-                    max_index = j;
-                }
-            }
-            int temp = nums.get(max_index);
-            nums.set(max_index, nums.get(i));
-            nums.set(i, temp);
-            String temp1 = stores1.get(max_index);
-            stores1.set(max_index, stores1.get(i));
-            stores1.set(i, temp1);
 
-        }
-        return nums;
-    }
 
     public String sortDashboard(Customer cust) {
         String str = "";
@@ -994,27 +975,6 @@ public class MessageLog {
             e.printStackTrace();
         }
        return str;
-    }
-
-    public ArrayList<String> sort_Store(ArrayList<String> stores1,
-                                        ArrayList<Integer> nums) {
-        int max_index = 0;
-        for (int i = 0; i < nums.size() - 1; i++) {
-            max_index = i;
-            for (int j = i + 1; j < nums.size(); j++) {
-                if (nums.get(j) > nums.get(max_index)) {
-                    max_index = j;
-                }
-            }
-            int temp = nums.get(max_index);
-            nums.set(max_index, nums.get(i));
-            nums.set(i, temp);
-            String temp1 = stores1.get(max_index);
-            stores1.set(max_index, stores1.get(i));
-            stores1.set(i, temp1);
-
-        }
-        return stores1;
     }
 
     //testing purposes

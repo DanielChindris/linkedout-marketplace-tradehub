@@ -3,15 +3,17 @@ package edu.Purdue.CS180.Gr2.commands;
 import edu.Purdue.CS180.Gr2.data.RequestData;
 import edu.Purdue.CS180.Gr2.MessageLog;
 
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.io.PrintWriter;
 
 public class ImportMessageCommand extends Thread {
     private RequestData requestData;
-    private PrintWriter pw;
+    private ObjectOutputStream oos;
 
-    public ImportMessageCommand(RequestData requestData, PrintWriter pw) {
+    public ImportMessageCommand(RequestData requestData, ObjectOutputStream oos) {
         this.requestData = requestData;
-        this.pw = pw;
+        this.oos = oos;
     }
 
     @Override
@@ -19,14 +21,19 @@ public class ImportMessageCommand extends Thread {
         try {
             System.out.println("Command started");
             if (MessageLog.getInstance().importMessages(requestData.getFilename())) {
-                pw.write("Message Log successfully imported!");
+                oos.writeObject("Message Log successfully imported!");
             } else {
-                pw.write("Failed to import Message Log!");
+                oos.writeObject("Failed to import Message Log!");
             }
-            pw.flush();
+            oos.flush();
             System.out.println("Command Completed");
         } catch (Exception e) {
-            e.printStackTrace();
+            try {
+                oos.writeObject("Failed to import Message Log!");
+                oos.flush();
+            } catch (IOException ex) {
+                e.printStackTrace();
+            }
         }
 
     }

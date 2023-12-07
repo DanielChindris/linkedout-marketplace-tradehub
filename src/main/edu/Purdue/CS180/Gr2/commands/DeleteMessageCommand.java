@@ -3,15 +3,16 @@ package edu.Purdue.CS180.Gr2.commands;
 import edu.Purdue.CS180.Gr2.data.RequestData;
 import edu.Purdue.CS180.Gr2.MessageLog;
 
+import java.io.ObjectOutputStream;
 import java.io.PrintWriter;
 
 public class DeleteMessageCommand extends Thread {
     private RequestData requestData;
-    private PrintWriter pw;
+    private ObjectOutputStream oos;
 
-    public DeleteMessageCommand(RequestData requestData, PrintWriter pw) {
+    public DeleteMessageCommand(RequestData requestData, ObjectOutputStream oos) {
         this.requestData = requestData;
-        this.pw = pw;
+        this.oos = oos;
     }
 
     @Override
@@ -20,11 +21,11 @@ public class DeleteMessageCommand extends Thread {
             System.out.println("Command started");
             if (MessageLog.getInstance().deleteMessage(requestData.getMessage(), requestData.getEmail(),
                                                        requestData.getRecipient().getEmail())) {
-                pw.write("Message successfully deleted!");
+                oos.writeObject("Message successfully deleted!");
             } else {
-                pw.write("Failed to delete message!");
+                oos.writeObject("Failed to delete message!");
             }
-            pw.flush();
+            oos.flush();
             System.out.println("Command Completed");
         } catch (Exception e) {
             e.printStackTrace();

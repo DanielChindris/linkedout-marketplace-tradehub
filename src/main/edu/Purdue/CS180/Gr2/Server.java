@@ -29,12 +29,6 @@ public class Server {
 //                System.out.println(clientRequest.getCommandType() + " " + clientRequest.getMessage());
                 Runnable worker = null;
                 switch (clientRequest.getCommandType()) {
-//                    case "Test":
-//                        worker = new TestCommand(socket, clientRequest,oos);
-//                        break;
-//                    case "ListStores":
-//                        worker = new ListStoresCommand(clientRequest, oos);
-//                        break;
                     case "ValidateEmail": // clientRequest(email) returns String Confirmation
                         worker = new VerifyEmailCommand(clientRequest, oos);
                         break;
@@ -60,31 +54,32 @@ public class Server {
                         break;
                     case "SendMessageCommand":
                         //TODO: send message to store
-                        ///TODO: I made it return a string containing if it was compeleted
+                        //TODO: I made it return a string containing if it was completed
                         //should I create the print writer in the command class instead of here in the server
-                        worker = new SendMessageCommand(clientRequest, writer);
+                        worker = new SendMessageCommand(clientRequest, oos);
                         break;
                     case "DeleteMessage":
                         //TODO: send message to store
-                        ///TODO: I made it return a string containing if it was compeleted
-                        worker = new SendMessageCommand(clientRequest, writer);
+                        ///TODO: I made it return a string containing if it was completed
+                        worker = new SendMessageCommand(clientRequest, oos);
                         break;
                     case "EditMessage":
-                        worker = new SendMessageCommand(clientRequest, writer);
+                        worker = new SendMessageCommand(clientRequest, oos);
                         break;
                     case "ImportMessages":
-                        worker = new ImportMessageCommand(clientRequest,writer);
+                        worker = new ImportMessageCommand(clientRequest,oos);
                         break;
                     case "ExportMessages":
-                        worker = new ExportMessagesCommand(clientRequest,writer);
+                        worker = new ExportMessagesCommand(clientRequest,oos);
                         break;
                     case "GetStats":
-                        worker = new GetStatsCommand(clientRequest,writer);
+                        worker = new GetStatsCommand(clientRequest,oos);
                         break;
                     case "SortDashboard":
-                        worker = new SortDashboardCommand(clientRequest,writer);
+                        worker = new SortDashboardCommand(clientRequest,oos);
                         break;
                 }
+                //TODO: move this to a run method
                 if (worker != null) {
 //                    worker.start();
                     new Thread(worker).start();
