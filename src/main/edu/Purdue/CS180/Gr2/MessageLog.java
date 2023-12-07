@@ -808,6 +808,10 @@ public class MessageLog {
                                  String fileName) {
         this.updateMessages();
 
+        if (!fileName.endsWith(".csv")) {
+            return "Error: The file is not a csv file.";
+        }
+
         synchronized (lock) {
             try (PrintWriter pw =
                          new PrintWriter(new FileOutputStream(fileName))) {

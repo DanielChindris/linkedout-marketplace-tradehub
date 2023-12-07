@@ -296,13 +296,13 @@ public class MessageLogTest {
         // Call the method to be tested
         String result =
                 MessageLog.getInstance().exportMessages(user1.getEmail(),
-                        user2.getEmail(), "output.txt");
+                        user2.getEmail(), "output.csv");
 
         // Check if export was successful
-        assertEquals("output.txt", result);
+        assertEquals("output.csv", result);
 
         // Check if the messages have been exported correctly
-        Path path = Paths.get("output.txt");
+        Path path = Paths.get("output.csv");
 
         try {
             String content = Files.readString(path);
