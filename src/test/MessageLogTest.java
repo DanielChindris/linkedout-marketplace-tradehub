@@ -1,7 +1,7 @@
-import edu.Purdue.CS180.Gr2.data.Customer;
-import edu.Purdue.CS180.Gr2.data.Seller;
 import edu.Purdue.CS180.Gr2.Message;
 import edu.Purdue.CS180.Gr2.MessageLog;
+import edu.Purdue.CS180.Gr2.data.Customer;
+import edu.Purdue.CS180.Gr2.data.Seller;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -17,7 +17,7 @@ import static org.junit.Assert.*;
 
 public class MessageLogTest {
 
-    public void wipeMessages(){
+    public void wipeMessages() {
         try {
             Path directory = Paths.get("data/messages");
             Files.walkFileTree(directory, new SimpleFileVisitor<>() {
@@ -41,7 +41,7 @@ public class MessageLogTest {
     }
 
     @Before
-    public void setUp(){
+    public void setUp() {
         // Wipe
         wipeMessages();
 
@@ -51,12 +51,16 @@ public class MessageLogTest {
     @Test
     public void testUpdateMessages() {
         // Insert data
-        try (PrintWriter pw = new PrintWriter(new FileWriter("data/messages/" +
-                "test2-test1.json"))) {
-            pw.print("{\"users\":[\"test2@purdue.edu\",\"test1@purdue.edu\"]," +
-                    "\"messages\":[{\"senderEmail\":\"test2@purdue.edu\",\"receiverEmail\":\"test1@purdue.edu\",\"senderView\":\"Hello!\",\"receiverView\":\"Hello!\",\"timestamp\":1701446445,\"edited\":false}]}");
+        try (PrintWriter pw =
+                     new PrintWriter(new FileWriter("data/messages/" + "test2" +
+                             "-test1.json"))) {
+            pw.print("{\"users\":[\"test2@purdue.edu\",\"test1@purdue.edu\"],"
+                    + "\"messages\":[{\"senderEmail\":\"test2@purdue.edu\"," +
+                    "\"receiverEmail\":\"test1@purdue.edu\"," +
+                    "\"senderView\":\"Hello!\",\"receiverView\":\"Hello!\"," +
+                    "\"timestamp\":1701446445,\"edited\":false}]}");
+        } catch (Exception ignored) {
         }
-        catch (Exception ignored) {}
 
         // Call the method to be tested
         MessageLog.getInstance().updateMessages();
@@ -73,17 +77,22 @@ public class MessageLogTest {
         assertFalse(message.isEdited());
 
         // Insert some more data
-        try (PrintWriter pw = new PrintWriter(new FileWriter("data/messages/" +
-                "test3-test2.json"))) {
-            pw.print("{\"users\":[\"test3@purdue.edu\",\"test2@purdue.edu\"],\"messages\":[{\"senderEmail\":\"test3@purdue.edu\",\"receiverEmail\":\"test2@purdue.edu\",\"senderView\":\"Hello!\",\"receiverView\":\"Hello!\",\"timestamp\":1701446785,\"edited\":false}]}");
+        try (PrintWriter pw =
+                     new PrintWriter(new FileWriter("data/messages/" + "test3" +
+                             "-test2.json"))) {
+            pw.print("{\"users\":[\"test3@purdue.edu\",\"test2@purdue.edu\"],"
+                    + "\"messages\":[{\"senderEmail\":\"test3@purdue.edu\"," +
+                    "\"receiverEmail\":\"test2@purdue.edu\"," +
+                    "\"senderView\":\"Hello!\",\"receiverView\":\"Hello!\"," +
+                    "\"timestamp\":1701446785,\"edited\":false}]}");
+        } catch (Exception ignored) {
         }
-        catch (Exception ignored) {}
 
         MessageLog.getInstance().updateMessages();
 
         messages = MessageLog.getInstance().getMessages();
 
-        message = messages.get(messages.size() -1);
+        message = messages.get(messages.size() - 1);
 
         assertEquals("test3@purdue.edu", message.getSenderEmail());
         assertEquals("test2@purdue.edu", message.getReceiverEmail());
@@ -142,8 +151,8 @@ public class MessageLogTest {
 
         MessageLog.getInstance().sendMessage("Hello!", user2, user1);
 
-        MessageLog.getInstance().editMessage("Hello!", "Hey!", user2.getEmail(),
-                user1.getEmail());
+        MessageLog.getInstance().editMessage("Hello!", "Hey!",
+                user2.getEmail(), user1.getEmail());
 
         // Check if the message has been edited correctly
         MessageLog.getInstance().updateMessages();
@@ -156,8 +165,8 @@ public class MessageLogTest {
         assertTrue(latestMessage.isEdited());
 
 
-        MessageLog.getInstance().editMessage("Hey!", "Hello!", user2.getEmail(),
-                user1.getEmail());
+        MessageLog.getInstance().editMessage("Hey!", "Hello!",
+                user2.getEmail(), user1.getEmail());
 
         // Check if the message has been edited correctly
         MessageLog.getInstance().updateMessages();
@@ -171,18 +180,20 @@ public class MessageLogTest {
 
         MessageLog.getInstance().sendMessage("How are you?", user1, user2);
 
-        boolean result = MessageLog.getInstance().editMessage("How are you?" , "I'm fine, thanks!",
-                user1.getEmail() + "123", user2.getEmail());
+        boolean result = MessageLog.getInstance().editMessage("How are you?",
+                "I'm fine, thanks!", user1.getEmail() + "123",
+                user2.getEmail());
 
         assertFalse(result);
 
-        result = MessageLog.getInstance().editMessage("How are you?" , "I'm fine, thanks!",
-                user1.getEmail(), user2.getEmail() + "123");
+        result = MessageLog.getInstance().editMessage("How are you?",
+                "I'm " + "fine, thanks!", user1.getEmail(),
+                user2.getEmail() + "123");
 
         assertFalse(result);
 
-        result = MessageLog.getInstance().editMessage("123" , "I'm fine, thanks!",
-                user1.getEmail(), user2.getEmail());
+        result = MessageLog.getInstance().editMessage("123", "I'm fine, " +
+                "thanks!", user1.getEmail(), user2.getEmail());
 
         assertFalse(result);
     }
@@ -193,13 +204,12 @@ public class MessageLogTest {
         try (PrintWriter pw = new PrintWriter(new FileWriter("input.txt"))) {
             pw.println("bob@purdue.edu 2023-11-11 00:48:42 Hey!");
             pw.println("jake@purdue.edu 2023-11-11 00:51:10 Hey there!");
-            pw.println("bob@purdue.edu 2023-11-11 00:53:17 Do you still have " +
-                    "item #8?");
+            pw.println("bob@purdue.edu 2023-11-11 00:53:17 Do you still have "
+                    + "item #8?");
             pw.println("jake@purdue.edu 2023-11-11 01:24:30 Yes! Are you " +
                     "interested?");
             pw.println("bob@purdue.edu 2023-11-11 01:25:10 Yes, I am!");
-            pw.print("jake@purdue.edu 2023-11-11 01:25:30 Great! Let's meet " +
-                    "up in that case.");
+            pw.print("jake@purdue.edu 2023-11-11 01:25:30 Great! Let's meet " + "up in that case.");
         } catch (Exception ignored) {
         }
 
@@ -256,15 +266,18 @@ public class MessageLogTest {
         message = messages.get(5);
         assertEquals("jake@purdue.edu", message.getSenderEmail());
         assertEquals("bob@purdue.edu", message.getReceiverEmail());
-        assertEquals("Great! Let's meet up in that case.", message.getSenderView());
-        assertEquals("Great! Let's meet up in that case.", message.getReceiverView());
+        assertEquals("Great! Let's meet up in that case.",
+                message.getSenderView());
+        assertEquals("Great! Let's meet up in that case.",
+                message.getReceiverView());
         assertEquals(1699683930, message.getTimestamp());
         assertFalse(message.isEdited());
 
         Path filePath = Paths.get("input.txt");
         try {
             Files.delete(filePath);
-        } catch (IOException ignored) {}
+        } catch (IOException ignored) {
+        }
     }
 
     @Test
@@ -293,14 +306,14 @@ public class MessageLogTest {
             Path filePath = Paths.get("output.txt");
             String content = Files.readString(filePath);
 
-            assertEquals(("test1@purdue.edu,test2@purdue.edu,Message,Time,Edited\r\n" +
-                    "test2@purdue.edu,test1@purdue.edu,Hello!,"  + timestamp + ",false\r\n" +
-            "test1@purdue.edu,test2@purdue.edu,Hey!,"  + timestamp + ",false\r\n" +
-            "test2@purdue.edu,test1@purdue.edu,How are you?,"  + timestamp + ",false\r\n" +
-            "test1@purdue.edu,test2@purdue.edu,I'm fine, thanks!,"  + timestamp + ",false\r\n")
-                    ,content);
+            assertEquals(("test1@purdue.edu,test2@purdue.edu,Message,Time," + "Edited\r\n" +
+                    "test2@purdue.edu,test1@purdue.edu,Hello!," + timestamp + ",false\r\n" +
+                    "test1@purdue.edu,test2@purdue.edu,Hey!," + timestamp + ",false\r\n" +
+                    "test2@purdue.edu,test1@purdue.edu,How are you?," + timestamp + ",false\r\n" +
+                    "test1@purdue.edu,test2@purdue.edu,I'm fine, " + "thanks!," + timestamp + ",false\r\n")
+                    , content);
+        } catch (Exception ignored) {
         }
-            catch (Exception ignored) {}
     }
 
     @Test
@@ -314,8 +327,7 @@ public class MessageLogTest {
 
         // Delete the message
         boolean a = MessageLog.getInstance().deleteMessage("Hello!",
-                user2.getEmail(),
-                user1.getEmail());
+                user2.getEmail(), user1.getEmail());
 
         assertTrue(a);
 
