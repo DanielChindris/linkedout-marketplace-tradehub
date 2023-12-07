@@ -157,12 +157,10 @@ public class MessageLog {
      * @param senderView    the message to be stored
      * @param receiverView  the message to be stored
      * @param timestamp     the timestamp of the message
-     * @param edited        a Boolean value indicating whether the message
-     *                      was edited
      */
     private String storeSentMessage(String senderEmail, String receiverEmail,
                                   String senderView, String receiverView,
-                                  long timestamp, Boolean edited) {
+                                  long timestamp) {
         // Locate the file based on the sender's and receiver's email addresses.
         String fileName = locateFile(senderEmail, receiverEmail);
         boolean sent = true;
@@ -176,7 +174,7 @@ public class MessageLog {
                     "senderEmail", senderEmail).add("receiverEmail",
                     receiverEmail).add("senderView", senderView).add(
                     "receiverView", receiverView).add("timestamp",
-                    timestamp).add("edited", edited).build();
+                    timestamp).add("edited", false).build();
 
             // Add the new message to the existing messages.
             JsonArrayBuilder messagesBuilder =
@@ -204,7 +202,7 @@ public class MessageLog {
 
         // Add the new message to the messages list in memory.
         messages.add(new Message(senderEmail, receiverEmail, senderView,
-                receiverView, timestamp, edited));
+                receiverView, timestamp, false));
         if(sent){
             return "Message sent successfully";
         } else{
@@ -218,7 +216,7 @@ public class MessageLog {
         // method can work, makes this a lot easier
         boolean sent = true;
         storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
-                Instant.now().getEpochSecond(), false);
+                Instant.now().getEpochSecond());
         try {
             //my stuff
             File tempStat = new File("data" + "/tempStats.csv");
@@ -411,14 +409,14 @@ public class MessageLog {
         // method can work, makes this a lot easier
 
         return storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
-                Instant.now().getEpochSecond(), false);
+                Instant.now().getEpochSecond());
     }
 
     public String sendMessage(String msg, Seller sender, Customer receiver) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
         return storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
-                Instant.now().getEpochSecond(), false);
+                Instant.now().getEpochSecond());
     }
 
     /**
