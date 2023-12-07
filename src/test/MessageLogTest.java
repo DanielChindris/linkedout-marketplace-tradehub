@@ -302,9 +302,10 @@ public class MessageLogTest {
         assertEquals("output.txt", result);
 
         // Check if the messages have been exported correctly
+        Path path = Paths.get("output.txt");
+
         try {
-            Path filePath = Paths.get("output.txt");
-            String content = Files.readString(filePath);
+            String content = Files.readString(path);
 
             assertEquals(("test1@purdue.edu,test2@purdue.edu,Message,Time," + "Edited\r\n" +
                     "test2@purdue.edu,test1@purdue.edu,Hello!," + timestamp + ",false\r\n" +
@@ -313,6 +314,11 @@ public class MessageLogTest {
                     "test1@purdue.edu,test2@purdue.edu,I'm fine, " + "thanks!," + timestamp + ",false\r\n")
                     , content);
         } catch (Exception ignored) {
+        }
+
+        try {
+            Files.delete(path);
+        } catch (IOException ignored) {
         }
     }
 
