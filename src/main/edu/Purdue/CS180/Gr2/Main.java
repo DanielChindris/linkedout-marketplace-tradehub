@@ -69,8 +69,8 @@ public class Main {
                         while ((line = acr.readLine()) != null) {
                             String[] accountEmail = line.split(",");
                             if (accountEmail[0].equals(email)) {
-                                System.out.println("Error: Email already in use! Try logging into the existing data.Account!" +
-                                        "\nReturning to edu.Purdue.CS180.Gr2.Main Menu...");
+                                System.out.println("Error: Email already in use! Try logging into the existing Account!" +
+                                        "\nReturning to Main Menu...");
                                 invalidEmail = true;
                                 break;
                             }
@@ -104,7 +104,7 @@ public class Main {
                             validPassword = true;
                         }
                     }
-                    System.out.println("Please choose your user type:\nEnter 1 for: data.Customer\nEnter 2 for: data.Seller");
+                    System.out.println("Please choose your user type:\nEnter 1 for: Customer\nEnter 2 for: Seller");
                     String userType = s.nextLine();
                     while (true) {
                         if (userType.equals("1")) {
@@ -112,18 +112,18 @@ public class Main {
                             newCustomer.storeAccountDetails();
                             //accounts.add(newCustomer);
                             uniqueAccount = true;
-                            System.out.println("New data.Customer data.Account successfully created!\n" +
+                            System.out.println("New Customer Account successfully created!\n" +
                                     "Returning to main menu...\n");
                             break;
                         } else if (userType.equals("2")) {
                             Account newSeller = new Seller(email, password);
                             newSeller.storeAccountDetails();
                             uniqueAccount = true;
-                            System.out.println("New data.Seller data.Account successfully created!\n" +
+                            System.out.println("New Seller Account successfully created!\n" +
                                     "Returning to main menu...\n");
                             break;
                         } else {
-                            System.out.println("Please Enter either 1 for data.Customer or 2 for data.Seller!");
+                            System.out.println("Please Enter either 1 for Customer or 2 for Seller!");
                             userType = s.nextLine();
                         }
                     }
@@ -150,7 +150,7 @@ public class Main {
                         //An email of the exact same name already exists!
 
                         if (email.equals("1")) {
-                            System.out.println("Returning to edu.Purdue.CS180.Gr2.Main Menu...");
+                            System.out.println("Returning to Main Menu...");
                             break;
                         }
 
@@ -165,11 +165,11 @@ public class Main {
                                 while (!correctPassword) {
                                     password = s.nextLine();
                                     if (password.equals(accountElements[1])) {
-                                        if (accountElements[2].equals("data.Customer")) {
-                                            userType = "data.Customer";
+                                        if (accountElements[2].equals("Customer")) {
+                                            userType = "Customer";
                                             //currentUser = new data.Customer(email, password);
-                                        } else if (accountElements[2].equals("data.Seller")) {
-                                            userType = "data.Seller";
+                                        } else if (accountElements[2].equals("Seller")) {
+                                            userType = "Seller";
                                             //currentUser = new data.Seller(email, password);
                                         }
                                         System.out.println("Welcome \"" + accountElements[0] + "\"!");
@@ -177,9 +177,9 @@ public class Main {
                                         passWordNotFound = false;
                                         break;
                                     } else {
-                                        System.out.println("Incorrect Password! Would you like to (1) Try Again or (2) Return to edu.Purdue.CS180.Gr2.Main Menu?");
+                                        System.out.println("Incorrect Password! Would you like to (1) Try Again or (2) Return to Main Menu?");
                                         System.out.println("Enter 1 to try again:\n" +
-                                                "Enter 2 to return to edu.Purdue.CS180.Gr2.Main Menu:");
+                                                "Enter 2 to return to Main Menu:");
                                         String wrongPass = s.nextLine();
                                         if (wrongPass.equals("1")) {
                                             System.out.println("Please Try Again.");
@@ -209,11 +209,11 @@ public class Main {
 
                     //data.Account Login Success --> Primary Functions!!!
                     while (loggedIn) {
-                        if (userType.equals("data.Customer")) {
+                        if (userType.equals("Customer")) {
                             Customer currentUser = new Customer(email, password); //
-                            System.out.println("Welcome to your edu.Purdue.CS180.Gr2.Main Dashboard: \"" + currentUser.getEmail() + "\"!" +
+                            System.out.println("Welcome to your Main Dashboard: \"" + currentUser.getEmail() + "\"!" +
                                     "\nTo View Stores: 1" +
-                                    "\nTo Search for a specific data.Seller: 2" +
+                                    "\nTo Search for a specific Seller: 2" +
                                     "\nTo View Statistics: 3" +
                                     "\nTo View Settings: 4" +
                                     "\nTo Log out: 5");
@@ -229,7 +229,7 @@ public class Main {
                                     String next;
                                     while ((next = acr.readLine()) != null) {
                                         String[] sellerInfo = next.split(",");
-                                        if (sellerInfo[2].equals("data.Seller")) {
+                                        if (sellerInfo[2].equals("Seller")) {
                                             noStores = false;
                                             if (!sellerInfo[3].equals("-")) {
                                                 String[] everyStore = sellerInfo[3].split(";");
@@ -252,7 +252,7 @@ public class Main {
                                             "\nReturning to the Dashboard...\n");
                                 } else {
                                     System.out.println("Please Enter the name of the Store you want " +
-                                            "to edu.Purdue.CS180.Gr2.Message or Return to Dashboard!" +
+                                            "to Message or Return to Dashboard!" +
                                             "\nEnter 1 to return to the Dashboard:");
                                     String store = s.nextLine();
                                     boolean storeNotFound = true;
@@ -290,11 +290,11 @@ public class Main {
                                             messageLog.getMessages(currentUser.getEmail(), recipient.getEmail());
 
                                             System.out.println("\nHere are your options:" +
-                                                    "\nEnter 1 to create and send a new edu.Purdue.CS180.Gr2.Message:" +
-                                                    "\nEnter 2 to edit a edu.Purdue.CS180.Gr2.Message:" +
-                                                    "\nEnter 3 to delete a edu.Purdue.CS180.Gr2.Message:" +
-                                                    "\nEnter 4 to export the edu.Purdue.CS180.Gr2.Message Log to a .csv file:" +
-                                                    "\nEnter 5 to import a .txt file to your edu.Purdue.CS180.Gr2.Message Log:" +
+                                                    "\nEnter 1 to create and send a new Message:" +
+                                                    "\nEnter 2 to edit a Message:" +
+                                                    "\nEnter 3 to delete a Message:" +
+                                                    "\nEnter 4 to export the Message Log to a .csv file:" +
+                                                    "\nEnter 5 to import a .txt file to your Message Log:" +
                                                     "\nEnter 6 to Return to the Dashboard:");
                                             String messageLogOption = s.nextLine();
 
@@ -302,7 +302,7 @@ public class Main {
                                                 System.out.println("Please enter the message you would like to send. Commas will be converted into semicolons:");
                                                 String message = s.nextLine();
                                                 messageLog.sendMessage(message, currentUser, recipient, store);
-                                                System.out.println("edu.Purdue.CS180.Gr2.Message Sent!" +
+                                                System.out.println("Message Sent!" +
                                                         "\nReturning to the Dashboard...\n");
                                             } else if (messageLogOption.equals("2")) {
                                                 System.out.println("Please enter the message you would like to edit:");
@@ -315,9 +315,9 @@ public class Main {
                                                 String message = s.nextLine();
 
                                                 if (messageLog.deleteMessage(message, currentUser.getEmail(), recipient.getEmail())) {
-                                                    System.out.println("edu.Purdue.CS180.Gr2.Message Deleted!");
+                                                    System.out.println("Message Deleted!");
                                                 } else {
-                                                    System.out.println("edu.Purdue.CS180.Gr2.Message Not Found!");
+                                                    System.out.println("Message Not Found!");
                                                 }
 
                                             } else if (messageLogOption.equals("4")) {
@@ -343,7 +343,7 @@ public class Main {
                                     }
                                     if (storeNotFound) {
                                         System.out.println("ERROR: The store name you entered is incorrect or does not exist!" +
-                                                "\nReturning to edu.Purdue.CS180.Gr2.Main Dashboard...");
+                                                "\nReturning to Main Dashboard...");
                                     }
                                 }
 
@@ -351,7 +351,7 @@ public class Main {
                             } else if (dashBoardSelection.equals("2")) {
                                 String sellerPassword = "";
                                 boolean noSellers = true;
-                                System.out.println("Enter the Email of the data.Seller you would like to message:");
+                                System.out.println("Enter the Email of the Seller you would like to message:");
                                 String sellerEmail = s.nextLine();
 
                                 try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
@@ -383,18 +383,18 @@ public class Main {
                                     messageLog.getMessages(currentUser.getEmail(), recipient.getEmail());
 
                                     System.out.println("\nHere are your options:" +
-                                            "\nEnter 1 to create and send a new edu.Purdue.CS180.Gr2.Message:" +
-                                            "\nEnter 2 to edit a edu.Purdue.CS180.Gr2.Message:" +
-                                            "\nEnter 3 to delete a edu.Purdue.CS180.Gr2.Message:" +
-                                            "\nEnter 4 to export the edu.Purdue.CS180.Gr2.Message Log to a .csv file:" +
-                                            "\nEnter 5 to import a .txt file to your edu.Purdue.CS180.Gr2.Message Log:" +
+                                            "\nEnter 1 to create and send a new Message:" +
+                                            "\nEnter 2 to edit a Message:" +
+                                            "\nEnter 3 to delete a Message:" +
+                                            "\nEnter 4 to export the Message Log to a .csv file:" +
+                                            "\nEnter 5 to import a .txt file to your Message Log:" +
                                             "\nEnter 6 to Return to the Dashboard:");
                                     String messageLogOption = s.nextLine();
                                     if (messageLogOption.equals("1")) {
                                         System.out.println("Please enter the message you would like to send. Commas will be converted into semicolons:");
                                         String message = s.nextLine();
                                         messageLog.sendMessage(message, currentUser, recipient);
-                                        System.out.println("edu.Purdue.CS180.Gr2.Message Sent!" +
+                                        System.out.println("Message Sent!" +
                                                 "\nReturning to the Dashboard...\n");
                                     } else if (messageLogOption.equals("2")) {
                                         System.out.println("Please enter the message you would like to edit:");
@@ -471,7 +471,7 @@ public class Main {
                                                 while ((l = ecr.readLine()) != null) {
                                                     String[] accountEmail = l.split(",");
                                                     if (accountEmail[0].equals(newEmail)) {
-                                                        System.out.println("Error: Email already in use! Try logging into the existing data.Account!" +
+                                                        System.out.println("Error: Email already in use! Try logging into the existing Account!" +
                                                                 "\nReturning to the Dashboard...\n");
                                                         invalidEmail = true;
                                                         break;
@@ -594,8 +594,8 @@ public class Main {
                                     } catch (Exception e) {
                                         e.printStackTrace();
                                     }
-                                    System.out.println("data.Account Successfully Deleted!" +
-                                            "\nPlease Log In again with a new data.Account!");
+                                    System.out.println("Account Successfully Deleted!" +
+                                            "\nPlease Log In again with a new Account!");
                                     loggedIn = false;
 
                                 } else if (settingsSelection.equals("4")) {
@@ -615,12 +615,12 @@ public class Main {
                             }
 
 
-                        } else if (userType.equals("data.Seller")) {
+                        } else if (userType.equals("Seller")) {
                             Seller currentUser = new Seller(email, password);
-                            System.out.println("Welcome to your edu.Purdue.CS180.Gr2.Main Dashboard: \"" + currentUser.getEmail() + "\"!" +
+                            System.out.println("Welcome to your Main Dashboard: \"" + currentUser.getEmail() + "\"!" +
                                     "\nTo Create a new Store: 1" +
-                                    "\nTo View a List of Customers to edu.Purdue.CS180.Gr2.Message: 2" +
-                                    "\nTo Search for a specific data.Customer: 3" +
+                                    "\nTo View a List of Customers to Message: 2" +
+                                    "\nTo Search for a specific Customer: 3" +
                                     "\nTo View Statistics: 4" +
                                     "\nTo View Settings: 5" +
                                     "\nTo Log Out: 6");
@@ -644,7 +644,7 @@ public class Main {
                                     String next;
                                     while ((next = acr.readLine()) != null) {
                                         String[] sellerInfo = next.split(",");
-                                        if (sellerInfo[2].equals("data.Customer")) {
+                                        if (sellerInfo[2].equals("Customer")) {
                                             System.out.println(sellerInfo[0]);
                                             allCurrentCustomers.add(sellerInfo[0]);
                                             noCustomers = false;
@@ -657,8 +657,8 @@ public class Main {
                                     System.out.println("There are no Customers in the MarketPlace!(YET)" +
                                             "\nReturning to the Dashboard...\n");
                                 } else {
-                                    System.out.println("\nPlease Enter the name of the data.Customer you want " +
-                                            "to edu.Purdue.CS180.Gr2.Message or Return to Dashboard!" +
+                                    System.out.println("\nPlease Enter the name of the Customer you want " +
+                                            "to Message or Return to Dashboard!" +
                                             "\nEnter 1 to return to the Dashboard:");
                                     String customer = s.nextLine();
                                     boolean customerNotFound = true;
@@ -692,11 +692,11 @@ public class Main {
                                             messageLog.getMessages(currentUser.getEmail(), recipient.getEmail());
 
                                             System.out.println("\nHere are your options:" +
-                                                    "\nEnter 1 to create and send a new edu.Purdue.CS180.Gr2.Message:" +
-                                                    "\nEnter 2 to edit a edu.Purdue.CS180.Gr2.Message:" +
-                                                    "\nEnter 3 to delete a edu.Purdue.CS180.Gr2.Message:" +
-                                                    "\nEnter 4 to export the edu.Purdue.CS180.Gr2.Message Log to a .csv file:" +
-                                                    "\nEnter 5 to import a .txt file to your edu.Purdue.CS180.Gr2.Message Log:" +
+                                                    "\nEnter 1 to create and send a new Message:" +
+                                                    "\nEnter 2 to edit a Message:" +
+                                                    "\nEnter 3 to delete a Message:" +
+                                                    "\nEnter 4 to export the Message Log to a .csv file:" +
+                                                    "\nEnter 5 to import a .txt file to your Message Log:" +
                                                     "\nEnter 6 to Return to the Dashboard:");
                                             String messageLogOption = s.nextLine();
 
@@ -704,7 +704,7 @@ public class Main {
                                                 System.out.println("Please enter the message you would like to send. Commas will be converted into semicolons:");
                                                 String message = s.nextLine();
                                                 messageLog.sendMessage(message, currentUser, recipient);
-                                                System.out.println("edu.Purdue.CS180.Gr2.Message Sent!" +
+                                                System.out.println("Message Sent!" +
                                                         "\nReturning to the Dashboard...\n");
                                             } else if (messageLogOption.equals("2")) {
                                                 System.out.println("Please enter the message you would like to edit:");
@@ -740,14 +740,14 @@ public class Main {
                                         }
                                     }
                                     if (customerNotFound) {
-                                        System.out.println("ERROR: The data.Customer you entered is incorrect or does not exist!" +
-                                                "\nReturning to edu.Purdue.CS180.Gr2.Main Dashboard...");
+                                        System.out.println("ERROR: The Customer you entered is incorrect or does not exist!" +
+                                                "\nReturning to Main Dashboard...");
                                     }
                                 }
                             } else if (dashBoardSelection.equals("3")) {
                                 String customerPassword = "";
                                 boolean noCustomers = true;
-                                System.out.println("Enter the Email of the data.Customer you would like to message:");
+                                System.out.println("Enter the Email of the Customer you would like to message:");
                                 String customerEmail = s.nextLine();
 
                                 try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
@@ -779,18 +779,18 @@ public class Main {
                                     messageLog.getMessages(currentUser.getEmail(), recipient.getEmail());
 
                                     System.out.println("\nHere are your options:" +
-                                            "\nEnter 1 to create and send a new edu.Purdue.CS180.Gr2.Message:" +
-                                            "\nEnter 2 to edit a edu.Purdue.CS180.Gr2.Message:" +
-                                            "\nEnter 3 to delete a edu.Purdue.CS180.Gr2.Message:" +
-                                            "\nEnter 4 to export the edu.Purdue.CS180.Gr2.Message Log to a .csv file:" +
-                                            "\nEnter 5 to import a .txt file to your edu.Purdue.CS180.Gr2.Message Log:" +
+                                            "\nEnter 1 to create and send a new Message:" +
+                                            "\nEnter 2 to edit a Message:" +
+                                            "\nEnter 3 to delete a Message:" +
+                                            "\nEnter 4 to export the Message Log to a .csv file:" +
+                                            "\nEnter 5 to import a .txt file to your Message Log:" +
                                             "\nEnter 6 to Return to the Dashboard:");
                                     String messageLogOption = s.nextLine();
                                     if (messageLogOption.equals("1")) {
                                         System.out.println("Please enter the message you would like to send. Commas will be converted into semicolons:");
                                         String message = s.nextLine();
                                         messageLog.sendMessage(message, currentUser, recipient);
-                                        System.out.println("edu.Purdue.CS180.Gr2.Message Sent!" +
+                                        System.out.println("Message Sent!" +
                                                 "\nReturning to the Dashboard...\n");
                                     } else if (messageLogOption.equals("2")) {
                                         System.out.println("Please enter the message you would like to edit:");
@@ -867,7 +867,7 @@ public class Main {
                                                 while ((l = ecr.readLine()) != null) {
                                                     String[] accountEmail = l.split(",");
                                                     if (accountEmail[0].equals(newEmail)) {
-                                                        System.out.println("Error: Email already in use! Try logging into the existing data.Account!" +
+                                                        System.out.println("Error: Email already in use! Try logging into the existing Account!" +
                                                                 "\nReturning to the Dashboard...\n");
                                                         invalidEmail = true;
                                                         break;
@@ -990,8 +990,8 @@ public class Main {
                                     } catch (Exception e) {
                                         e.printStackTrace();
                                     }
-                                    System.out.println("data.Account Successfully Deleted!" +
-                                            "\nPlease Log In again with a new data.Account!");
+                                    System.out.println("Account Successfully Deleted!" +
+                                            "\nPlease Log In again with a new Account!");
                                     loggedIn = false;
 
                                 } else if (settingsSelection.equals("4")) {
