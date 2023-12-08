@@ -197,7 +197,7 @@ public class MessageLog {
             } catch (IOException e) {
                 sent = false;
                 e.printStackTrace();
-                return "Failed to send message to seller!";
+                return "Error: Failed to send message to seller!";
             }
         }
 
@@ -205,9 +205,9 @@ public class MessageLog {
         messages.add(new Message(senderEmail, receiverEmail, senderView,
                 receiverView, timestamp, false));
         if(sent){
-            return "Message sent successfully";
+            return "Success: Message sent successfully";
         } else{
-            return "Failed to send message to seller!";
+            return "Error: Failed to send message to seller!";
         }
     }
 
@@ -417,13 +417,13 @@ public class MessageLog {
             sent = false;
             //TODO: idk if we want to print stack trace in the final version
             e.printStackTrace();
-            return "failed to send message";
+            return "Error: failed to send message";
 
         }
         if (sent) {
-            return "Message sent successfully!";
+            return "Success: Message sent successfully!";
         }
-        return "Failed to send message!";
+        return "Error: Failed to send message!";
     }
 
     /**
