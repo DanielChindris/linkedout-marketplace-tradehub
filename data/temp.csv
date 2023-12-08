@@ -1,0 +1,9 @@
+Sender,Receiver,SenderView,ReceiverView,Time,Edited
+brad@purdue.edu,jake@purdue.edu,Is item #8 still available?,Is item #8 still available?,1699682999,true
+jake@purdue.edu,bob@purdue.edu,Hey there!,Hey there!,1699681870,falsecustomer1
+seller2,customer1,Hello there; customer 1!,Hello there; customer 1!,1699908908,false
+customer1,seller2,,Hello! What products are you selling?,1699909292,false
+customer1,jake@purdue.edu,Hello,Hello,1699911381,false
+customer2,jake@purdue.edu,Hello there,Hello there,1699911492,false
+test1,test2,Hello,Hello,1699911870,false
+test2,test1,Sorry about that,Sorry about that,1699911950,true
