@@ -410,6 +410,8 @@ public class GUILibrary {
 
     //CUSTOMER VIEW
     public void showCustomerMainDashBoardPage(String customerName) {
+        String ricipient = "";
+
         JFrame customerMainDashBoard = new JFrame("LinkedOut - " + customerName + " DashBoard");
         customerMainDashBoard.setSize(1800, 925);
         customerMainDashBoard.setLocation(0, 0);
@@ -441,15 +443,54 @@ public class GUILibrary {
         JScrollPane scrollPane = new JScrollPane(textArea);
 
         //List
-        /*
+
         ArrayList<String> listOfStores = new ArrayList<String>();
-        listOfStores.add()
+        for (int i = 0; i < 5; i++) {
+            listOfStores.add("Big Store");
+        }
 
         DefaultListModel model = new DefaultListModel();
-        model.addElement("addElements");
-        JList listd = new JList(demoList);
+        for (int i = 0; i < listOfStores.size(); i++) {
+            model.addElement(listOfStores.get(i));
+        }
+        JList viewStoresList = new JList(model);
+        viewStoresList.setFont(new Font("Serif", Font.BOLD, 20));
 
+        MouseListener mouseListener = new MouseAdapter() {
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 1) {
+
+
+                    String selectedItem = (String) viewStoresList.getSelectedValue();
+                    // add selectedItem to your second list.
+                    DefaultListModel model = (DefaultListModel) viewStoresList.getModel();
+                    if(model == null)
+                    {
+                        model = new DefaultListModel();
+                        viewStoresList.setModel(model);
+                    }
+                    model.addElement(selectedItem);
+
+                    JOptionPane.showMessageDialog(null, "You have selected the Store: " + selectedItem,
+                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+
+                }
+            }
+        };
+        viewStoresList.addMouseListener(mouseListener);
+
+
+
+        //USE REVALIDATE
+
+        /*
+        private void setPanel(JPanel p) {
+        add(p, BorderLayout.CENTER);
+        revalidate();
+    }
          */
+
+
 
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
@@ -657,6 +698,9 @@ public class GUILibrary {
 
         sendPanel.add(sendButton);
 
+        viewPanel2.add(viewStoresList);
+
+
         //Add all panels to the dashboard
         customerMainDashBoard.add(welcomeMessagePanel);
         customerMainDashBoard.add(conversationPanel);
@@ -693,6 +737,7 @@ public class GUILibrary {
         customerMainDashBoard.setVisible(true);
 
     }
+
     public static void showStoresListPage() {
 
     }
