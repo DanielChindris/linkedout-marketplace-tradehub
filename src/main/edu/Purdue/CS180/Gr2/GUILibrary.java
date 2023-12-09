@@ -9,6 +9,7 @@ import java.awt.event.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 
 public class GUILibrary {
     //Fields
@@ -23,8 +24,8 @@ public class GUILibrary {
 
     public static void main(String[] args) {
         GUILibrary test = new GUILibrary();
-        //test.showCustomerMainDashBoardPage("123456789Daniel");
-        test.textAreaTest();
+        test.showCustomerMainDashBoardPage("123456789Daniel");
+        //test.textAreaTest();
 
 
     }
@@ -434,10 +435,21 @@ public class GUILibrary {
         JTextField textField = new JTextField(67);
 
         //Text Area
-        JTextArea textArea = new JTextArea(900, 800);
+        JTextArea textArea = new JTextArea(5, 5);
 
         //Scroll Bar
         JScrollPane scrollPane = new JScrollPane(textArea);
+
+        //List
+        /*
+        ArrayList<String> listOfStores = new ArrayList<String>();
+        listOfStores.add()
+
+        DefaultListModel model = new DefaultListModel();
+        model.addElement("addElements");
+        JList listd = new JList(demoList);
+
+         */
 
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
@@ -557,7 +569,7 @@ public class GUILibrary {
 
         JPanel viewPanel2 = new JPanel();
         viewPanel2.setBounds(303, 90, 297, 810);
-        viewPanel2.setLayout(new FlowLayout());
+        viewPanel2.setLayout(new GridLayout());
         //viewPanel2.setBackground(new Color(62, 111, 163));
         viewPanel2.setBackground(new Color(132, 192, 245));
 
@@ -569,7 +581,7 @@ public class GUILibrary {
 
         JPanel messageLogPanel = new JPanel();
         messageLogPanel.setBounds(600, 50, 900, 800);
-        //messageLogPanel.setLayout(new FlowLayout());
+        messageLogPanel.setLayout(new GridLayout());
         //welcomeMessage.setBackground(new Color(141, 166, 204));
         messageLogPanel.setBackground(new Color(255,255,255));
 
@@ -731,6 +743,20 @@ public class GUILibrary {
     }
 
     public void textAreaTest() {
+        JLabel label = new JLabel();
+        JFrame frame = new JFrame("Scroll Bars");
+
+        frame.repaint();
+
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(300, 200);
+
+        JScrollBar horizontal = new JScrollBar(JScrollBar.HORIZONTAL, 0, 100, 0, 500);
+        horizontal.addAdjustmentListener(new MyAdjustmentListener(label, frame));
+        frame.getContentPane().add(horizontal, BorderLayout.SOUTH);
+        frame.getContentPane().add(label, BorderLayout.CENTER);
+        frame.setVisible(true);
+        /*
         JFrame frame = new JFrame("Scroll Bars");
         frame.setLocation(0, 0);
         JTextArea textArea = new JTextArea(5, 5);
@@ -756,7 +782,22 @@ public class GUILibrary {
         frame.getContentPane().add(scrollPane);
         frame.setVisible(true);
 
+         */
+    }
+    class MyAdjustmentListener implements AdjustmentListener {
+        private final JLabel label;
+        private final JFrame frame;
 
+        public MyAdjustmentListener(JLabel label, JFrame frame) {
+            this.label = label;
+            this.frame = frame;
+        }
+
+        @Override
+        public void adjustmentValueChanged(AdjustmentEvent e) {
+            label.setText("Slider's position is " + e.getValue());
+            frame.repaint();
+        }
     }
 
 
