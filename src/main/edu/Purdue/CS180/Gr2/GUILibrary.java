@@ -512,4 +512,12 @@ public class GUILibrary {
     }
 
      */
+
+    public RequestData getSendData() {
+        return sendData;
+    }
+
+    public void setSendData(RequestData sendData) {
+        this.sendData = sendData;
+    }
 }
