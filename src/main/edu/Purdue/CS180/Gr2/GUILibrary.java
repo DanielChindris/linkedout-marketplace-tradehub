@@ -23,7 +23,8 @@ public class GUILibrary {
 
     public static void main(String[] args) {
         GUILibrary test = new GUILibrary();
-        test.showMainMenu();
+        //test.showCustomerMainDashBoardPage("123456789Daniel");
+        test.textAreaTest();
 
 
     }
@@ -101,7 +102,6 @@ public class GUILibrary {
         descriptionUpPanel2.setBounds(50, 250, 700, 50);
         descriptionUpPanel2.setLayout(new FlowLayout());
         descriptionUpPanel2.setBackground(new Color(141, 166, 204));
-
 
         JPanel functionsPanel = new JPanel();
         functionsPanel.setBounds(150, 300, 500, 50);
@@ -408,7 +408,277 @@ public class GUILibrary {
     }
 
     //CUSTOMER VIEW
-    public static void showCustomerMainDashBoardPage() {
+    public void showCustomerMainDashBoardPage(String customerName) {
+        JFrame customerMainDashBoard = new JFrame("LinkedOut - " + customerName + " DashBoard");
+        customerMainDashBoard.setSize(1800, 925);
+        customerMainDashBoard.setLocation(0, 0);
+        customerMainDashBoard.setLayout(null);
+        customerMainDashBoard.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        //customerMainDashBoard.getContentPane().setBackground(new Color(141, 166, 204));
+
+        //Labels
+        JLabel welcomeLabel = new JLabel("Welcome: " + customerName + "!");
+        welcomeLabel.setFont(new Font("Serif", Font.ITALIC, 20));
+        JLabel conversationLabel = new JLabel("Conversation with: " + "bob");
+        conversationLabel.setFont(new Font("DialogInput", Font.PLAIN, 20));
+        JLabel mainFunctionsLabel = new JLabel("  Main Functions & Settings:");
+        mainFunctionsLabel.setFont(new Font("Monospaced", Font.BOLD, 16));
+        JLabel viewLabel = new JLabel("View:");
+        viewLabel.setFont(new Font("Serif", Font.BOLD, 20));
+        JLabel typeMessageLabel = new JLabel("type here:");
+        typeMessageLabel.setFont(new Font("Dialog", Font.ITALIC, 14));
+        JLabel messageFunctionsLabel = new JLabel("  Message Functions:");
+        messageFunctionsLabel.setFont(new Font("Monospaced", Font.BOLD, 16));
+
+        //Text Field
+        JTextField textField = new JTextField(67);
+
+        //Text Area
+        JTextArea textArea = new JTextArea(900, 800);
+
+        //Scroll Bar
+        JScrollPane scrollPane = new JScrollPane(textArea);
+
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+
+        //Buttons
+        JButton infoButton = new JButton("F&S INFO");
+        infoButton.setPreferredSize(new Dimension(200, 70));
+        infoButton.setFont(new Font("Serif", Font.ITALIC, 25));
+
+        JButton viewStoresButton = new JButton("View Stores");
+        viewStoresButton.setPreferredSize(new Dimension(200, 70));
+        viewStoresButton.setFont(new Font("Serif", Font.ITALIC, 25));
+
+        JButton searchSellersButton = new JButton("Search Seller");
+        searchSellersButton.setPreferredSize(new Dimension(200, 70));
+        searchSellersButton.setFont(new Font("Serif", Font.ITALIC, 25));
+
+        JButton viewStatsButton = new JButton("View Stats");
+        viewStatsButton.setPreferredSize(new Dimension(200, 70));
+        viewStatsButton.setFont(new Font("Serif", Font.ITALIC, 25));
+
+        JButton viewSettingsButton = new JButton("View Settings");
+        viewSettingsButton.setPreferredSize(new Dimension(200, 70));
+        viewSettingsButton.setFont(new Font("Serif", Font.ITALIC, 25));
+
+        JButton logOutButton = new JButton("Log Out");
+        logOutButton.setPreferredSize(new Dimension(200, 70));
+        logOutButton.setFont(new Font("Serif", Font.ITALIC, 25));
+
+        JButton refreshButton = new JButton("Refresh");
+        refreshButton.setPreferredSize(new Dimension(200, 30));
+        refreshButton.setFont(new Font("Serif", Font.ITALIC, 20));
+
+        JButton sendButton = new JButton("Send");
+        sendButton.setPreferredSize(new Dimension(200, 30));
+        sendButton.setFont(new Font("Serif", Font.ITALIC, 20));
+        JButton editButton = new JButton("Edit");
+        editButton.setPreferredSize(new Dimension(200, 70));
+        editButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        JButton deleteButton = new JButton("Delete");
+        deleteButton.setPreferredSize(new Dimension(200, 70));
+        deleteButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        JButton exportButton = new JButton("Export");
+        exportButton.setPreferredSize(new Dimension(200, 70));
+        exportButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        JButton importButton = new JButton("Import");
+        importButton.setPreferredSize(new Dimension(200, 70));
+        importButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        JButton info2Button = new JButton("Msg Info");
+        info2Button.setPreferredSize(new Dimension(200, 70));
+        info2Button.setFont(new Font("Serif", Font.ITALIC, 25));
+
+
+        //Panels
+        JPanel welcomeMessagePanel = new JPanel();
+        welcomeMessagePanel.setBounds(0, 0, 600, 50);
+        welcomeMessagePanel.setLayout(new FlowLayout());
+        welcomeMessagePanel.setBackground(new Color(82, 170, 217));
+
+        JPanel conversationPanel = new JPanel();
+        conversationPanel.setBounds(600, 0, 900, 50);
+        conversationPanel.setLayout(new FlowLayout());
+        //welcomeMessage.setBackground(new Color(141, 166, 204));
+        conversationPanel.setBackground(new Color(69, 150, 237));
+
+        JPanel refreshPanel = new JPanel();
+        refreshPanel.setBounds(1500, 0, 230, 50);
+        refreshPanel.setLayout(new FlowLayout());
+        //welcomeMessage.setBackground(new Color(141, 166, 204));
+        refreshPanel.setBackground(new Color(62, 111, 163));
+
+
+        JPanel functionPanel1 = new JPanel();
+        functionPanel1.setBounds(0, 50, 297, 40);
+        functionPanel1.setLayout(new GridLayout());
+        functionPanel1.setBackground(new Color(62, 111, 163));
+
+        JPanel functionPanel2 = new JPanel();
+        functionPanel2.setBounds(0, 90, 297, 135);
+        functionPanel2.setLayout(new FlowLayout());
+        functionPanel2.setBackground(new Color(69, 150, 237));
+
+        JPanel functionPanel3 = new JPanel();
+        functionPanel3.setBounds(0, 225, 297, 135);
+        functionPanel3.setLayout(new FlowLayout());
+        functionPanel3.setBackground(new Color(69, 150, 237));
+
+        JPanel functionPanel4 = new JPanel();
+        functionPanel4.setBounds(0, 360, 297, 135);
+        functionPanel4.setLayout(new FlowLayout());
+        functionPanel4.setBackground(new Color(69, 150, 237));
+
+        JPanel functionPanel5 = new JPanel();
+        functionPanel5.setBounds(0, 495, 297, 135);
+        functionPanel5.setLayout(new FlowLayout());
+        functionPanel5.setBackground(new Color(69, 150, 237));
+
+        JPanel functionPanel6 = new JPanel();
+        functionPanel6.setBounds(0, 630, 297, 135);
+        functionPanel6.setLayout(new FlowLayout());
+        functionPanel6.setBackground(new Color(69, 150, 237));
+
+        JPanel functionPanel7 = new JPanel();
+        functionPanel7.setBounds(0, 765, 297, 135);
+        functionPanel7.setLayout(new FlowLayout());
+        functionPanel7.setBackground(new Color(69, 150, 237));
+
+        JPanel separatorPanel = new JPanel();
+        separatorPanel.setBounds(297, 50, 6, 850);
+        separatorPanel.setBackground(Color.BLACK);
+
+        JPanel viewPanel1 = new JPanel();
+        viewPanel1.setBounds(303, 50, 297, 40);
+        viewPanel1.setLayout(new FlowLayout());
+        //welcomeMessage.setBackground(new Color(141, 166, 204));
+        viewPanel1.setBackground(new Color(62, 111, 163));
+
+        JPanel viewPanel2 = new JPanel();
+        viewPanel2.setBounds(303, 90, 297, 810);
+        viewPanel2.setLayout(new FlowLayout());
+        //viewPanel2.setBackground(new Color(62, 111, 163));
+        viewPanel2.setBackground(new Color(132, 192, 245));
+
+        JPanel textEntryPanel = new JPanel();
+        textEntryPanel.setBounds(600, 850, 900, 50);
+        textEntryPanel.setLayout(new FlowLayout());
+        //welcomeMessage.setBackground(new Color(141, 166, 204));
+        textEntryPanel.setBackground(new Color(222, 222, 222));
+
+        JPanel messageLogPanel = new JPanel();
+        messageLogPanel.setBounds(600, 50, 900, 800);
+        //messageLogPanel.setLayout(new FlowLayout());
+        //welcomeMessage.setBackground(new Color(141, 166, 204));
+        messageLogPanel.setBackground(new Color(255,255,255));
+
+        JPanel messageFunctionsPanel1 = new JPanel();
+        messageFunctionsPanel1.setBounds(1500, 50, 230, 133);
+        messageFunctionsPanel1.setLayout(new GridLayout());
+        //welcomeMessage.setBackground(new Color(141, 166, 204));
+        messageFunctionsPanel1.setBackground(new Color(132, 192, 245));
+
+        JPanel messageFunctionsPanel2 = new JPanel();
+        messageFunctionsPanel2.setBounds(1500, 183, 230, 133);
+        messageFunctionsPanel2.setLayout(new FlowLayout());
+        //welcomeMessage.setBackground(new Color(141, 166, 204));
+        messageFunctionsPanel2.setBackground(new Color(132, 192, 245));
+
+        JPanel messageFunctionsPanel3 = new JPanel();
+        messageFunctionsPanel3.setBounds(1500, 316, 230, 136);
+        messageFunctionsPanel3.setLayout(new FlowLayout());
+        //welcomeMessage.setBackground(new Color(141, 166, 204));
+        messageFunctionsPanel3.setBackground(new Color(132, 192, 245));
+
+        JPanel messageFunctionsPanel4 = new JPanel();
+        messageFunctionsPanel4.setBounds(1500, 452, 230, 133);
+        messageFunctionsPanel4.setLayout(new FlowLayout());
+        //welcomeMessage.setBackground(new Color(141, 166, 204));
+        messageFunctionsPanel4.setBackground(new Color(132, 192, 245));
+
+        JPanel messageFunctionsPanel5 = new JPanel();
+        messageFunctionsPanel5.setBounds(1500, 585, 230, 133);
+        messageFunctionsPanel5.setLayout(new FlowLayout());
+        //welcomeMessage.setBackground(new Color(141, 166, 204));
+        messageFunctionsPanel5.setBackground(new Color(132, 192, 245));
+
+        JPanel messageFunctionsPanel6 = new JPanel();
+        messageFunctionsPanel6.setBounds(1500, 718, 230, 133);
+        messageFunctionsPanel6.setLayout(new FlowLayout());
+        //welcomeMessage.setBackground(new Color(141, 166, 204));
+        messageFunctionsPanel6.setBackground(new Color(132, 192, 245));
+
+        JPanel sendPanel = new JPanel();
+        sendPanel.setBounds(1500, 850, 230, 50);
+        sendPanel.setLayout(new FlowLayout());
+        //welcomeMessage.setBackground(new Color(141, 166, 204));
+        sendPanel.setBackground(new Color(62, 111, 163));
+
+
+        //Add all functions to Panels
+        welcomeMessagePanel.add(welcomeLabel);
+        conversationPanel.add(conversationLabel);
+        functionPanel1.add(mainFunctionsLabel);
+        viewPanel1.add(viewLabel);
+        textEntryPanel.add(typeMessageLabel);
+        textEntryPanel.add(textField);
+        messageFunctionsPanel1.add(messageFunctionsLabel);
+
+        //messageLogPanel.add(textArea);
+        messageLogPanel.add(scrollPane);
+
+        refreshPanel.add(refreshButton);
+
+        functionPanel2.add(infoButton);
+        functionPanel3.add(viewStoresButton);
+        functionPanel4.add(searchSellersButton);
+        functionPanel5.add(viewStatsButton);
+        functionPanel6.add(viewSettingsButton);
+        functionPanel7.add(logOutButton);
+
+        messageFunctionsPanel2.add(editButton);
+        messageFunctionsPanel3.add(deleteButton);
+        messageFunctionsPanel4.add(importButton);
+        messageFunctionsPanel5.add(exportButton);
+        messageFunctionsPanel6.add(info2Button);
+
+        sendPanel.add(sendButton);
+
+        //Add all panels to the dashboard
+        customerMainDashBoard.add(welcomeMessagePanel);
+        customerMainDashBoard.add(conversationPanel);
+        customerMainDashBoard.add(refreshPanel);
+
+
+        customerMainDashBoard.add(functionPanel1);
+        customerMainDashBoard.add(functionPanel2);
+        customerMainDashBoard.add(functionPanel3);
+        customerMainDashBoard.add(functionPanel4);
+        customerMainDashBoard.add(functionPanel5);
+        customerMainDashBoard.add(functionPanel6);
+        customerMainDashBoard.add(functionPanel7);
+
+
+
+        //customerMainDashBoard.add(functionPanel);
+
+        customerMainDashBoard.add(viewPanel1);
+        customerMainDashBoard.add(viewPanel2);
+
+        customerMainDashBoard.add(separatorPanel);
+        customerMainDashBoard.add(textEntryPanel);
+        customerMainDashBoard.add(messageLogPanel);
+
+        customerMainDashBoard.add(messageFunctionsPanel1);
+        customerMainDashBoard.add(messageFunctionsPanel2);
+        customerMainDashBoard.add(messageFunctionsPanel3);
+        customerMainDashBoard.add(messageFunctionsPanel4);
+        customerMainDashBoard.add(messageFunctionsPanel5);
+        customerMainDashBoard.add(messageFunctionsPanel6);
+        customerMainDashBoard.add(sendPanel);
+
+        customerMainDashBoard.setVisible(true);
 
     }
     public static void showStoresListPage() {
@@ -457,6 +727,35 @@ public class GUILibrary {
     }
 
     public static void showSellerLogOutPage() {
+
+    }
+
+    public void textAreaTest() {
+        JFrame frame = new JFrame("Scroll Bars");
+        frame.setLocation(0, 0);
+        JTextArea textArea = new JTextArea(5, 5);
+
+        JScrollPane scrollPane = new JScrollPane(textArea);
+
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(600, 400);
+
+        JPanel newPanel = new JPanel();
+        newPanel.setBounds(0, 0, 600, 200);
+        newPanel.setLayout(new FlowLayout());
+        newPanel.setBackground(new Color(82, 170, 217));
+
+        newPanel.add(textArea);
+        newPanel.add(scrollPane);
+
+        frame.add(newPanel);
+
+        frame.getContentPane().add(scrollPane);
+        frame.setVisible(true);
+
 
     }
 
