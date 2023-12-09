@@ -1,71 +1,156 @@
 package edu.Purdue.CS180.Gr2;
 
+import edu.Purdue.CS180.Gr2.data.RequestData;
+
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
 
 public class GUILibrary {
+    //Fields
+
+    private RequestData sendData;
+
+    //Constructor
+
+    public GUILibrary() {
+        this.sendData = null;
+    }
+
     public static void main(String[] args) {
-        showMainMenu();
+        GUILibrary test = new GUILibrary();
+        test.showMainMenu();
 
 
     }
 
-    public static void showWelcomeMessage() { //Very first GUI that introduces the user to the program
-        JOptionPane.showMessageDialog(null, "Welcome to LinkedOut, " +
-                        "the ONLY messaging software that connects " +
-                        "REAL customers with REAL sellers!",
+    public void showWelcomeMessage() { //Very first GUI that introduces the user to the program
+        JOptionPane.showMessageDialog(null, "When entering username information, " +
+                        "No spaces or commas allowed! \"SIGN UP\" " +
+                        "will create a new account with your email and information and \"LOG IN\" will use email" +
+                        " and information to log you in!",
                 "LinkedOut - WELCOME", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    public static void showMainMenu() { //introduces the user to the main menu where they can decide between 3 options
+    public void showThankYouMessage() {
+        JOptionPane.showMessageDialog(null, "Thank you for using: Linked-Out!!! :)" +
+                        " Click \"OK\" to exit the program!",
+                "LinkedOut - QUIT", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    public void showMainMenu() { //introduces the user to the main menu where they can decide between 3 options
         JFrame logInMenu = new JFrame("LinkedOut - MAIN MENU");
-        logInMenu.setSize(500, 270);
+        logInMenu.setSize(800, 600);
         logInMenu.setLocation(565, 300);
         logInMenu.setLayout(null);
         logInMenu.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        logInMenu.getContentPane().setBackground(new Color(141, 166, 204));
 
         //All Buttons, textFields, Labels
-        JLabel intro = new JLabel("Welcome to the MAIN MENU! Please select one of the following options:");
+        JLabel title = new JLabel("LINKED-OUT");
+        title.setFont(new Font("Monospaced", Font.BOLD, 70));
 
-        JButton signUpButton = new JButton("Sign up");
+        JLabel description = new JLabel("Welcome to the MAIN MENU! Please enter your information: (3-14 characters max)");
+        description.setFont(new Font("DialogInput", Font.ITALIC, 16));
 
-        JButton logInButton = new JButton("Log In");
+        JLabel description2 = new JLabel("Next, select one of the options:");
+        description2.setFont(new Font("DialogInput", Font.ITALIC, 20));
 
-        JButton quitButton = new JButton("Quit");
+        JLabel emailLabel = new JLabel("Email:");
+
+        JTextField emailText = new JTextField(14);
+
+        JLabel passwordLabel = new JLabel("Password:");
+
+        JTextField passwordText = new JTextField(14);
+
+        JButton signUpButton = new JButton("SIGN UP");
+
+        JButton logInButton = new JButton("LOG IN");
+
+        JButton quitButton = new JButton("QUIT");
+
+        JButton whoAreWeButton = new JButton("LOG IN INFO");
 
         //Panels
-        JPanel introPanel = new JPanel();
-        introPanel.setBounds(0, 0, 500, 50);
-        introPanel.setLayout(new FlowLayout());
-        //introPanel.setBackground(Color.RED);
+        JPanel titlePanel = new JPanel();
+        titlePanel.setBounds(50, 50, 700, 100);
+        titlePanel.setLayout(new FlowLayout());
+        titlePanel.setBackground(new Color(141, 166, 204));
+        //titlePanel.setBackground(Color.cyan);
 
-        JPanel signUpPanel = new JPanel();
-        signUpPanel.setBounds(0, 50, 500, 50);
-        signUpPanel.setLayout(new FlowLayout());
+        JPanel descriptionUpPanel = new JPanel();
+        descriptionUpPanel.setBounds(50, 150, 700, 50);
+        descriptionUpPanel.setLayout(new FlowLayout());
+        descriptionUpPanel.setBackground(new Color(141, 166, 204));
+        //descriptionUpPanel.setBackground(Color.blue);
+
+        //Text Fields
+
+        JPanel userInformationPanel = new JPanel();
+        userInformationPanel.setBounds(50, 200, 700, 50);
+        userInformationPanel.setLayout(new FlowLayout());
+        userInformationPanel.setBackground(new Color(141, 166, 204));
         //usernamePanel.setBackground(Color.ORANGE);
 
-        JPanel logInPanel = new JPanel();
-        logInPanel.setBounds(0, 100, 500, 50);
-        logInPanel.setLayout(new FlowLayout());
-        //passwordPanel.setBackground(Color.yellow);
+        JPanel descriptionUpPanel2 = new JPanel();
+        descriptionUpPanel2.setBounds(50, 250, 700, 50);
+        descriptionUpPanel2.setLayout(new FlowLayout());
+        descriptionUpPanel2.setBackground(new Color(141, 166, 204));
 
 
-        JPanel quitPanel = new JPanel();
-        quitPanel.setBounds(0, 150, 500, 50);
-        quitPanel.setLayout(new FlowLayout());
-        //logInPanel.setBackground(Color.green);
+        JPanel functionsPanel = new JPanel();
+        functionsPanel.setBounds(150, 300, 500, 50);
+        functionsPanel.setLayout(new GridLayout());
+        functionsPanel.setBackground(new Color(141, 166, 204));
 
-        introPanel.add(intro);
-        signUpPanel.add(signUpButton);
-        logInPanel.add(logInButton);
-        quitPanel.add(quitButton);
+        JPanel otherPanel = new JPanel();
+        otherPanel.setBounds(150, 350, 500, 50);
+        otherPanel.setLayout(new GridLayout());
+        otherPanel.setBackground(new Color(141, 166, 204));
 
 
-        logInMenu.add(introPanel);
-        logInMenu.add(signUpPanel);
-        logInMenu.add(logInPanel);
-        logInMenu.add(quitPanel);
+
+        /*
+        JPanel artPanel = new JPanel();
+        artPanel.setBounds(50, 400, 700, 100);
+        artPanel.setBackground(new Color(141, 166, 204));
+
+        try {
+            BufferedImage myPicture = ImageIO.read(new File("images/BEST_LINKED_OUT_IMAGE_EVER.png"));
+            JLabel programArt = new JLabel(new ImageIcon(myPicture));
+            artPanel.add(programArt);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+         */
+
+
+        titlePanel.add(title);
+        descriptionUpPanel.add(description);
+        userInformationPanel.add(emailLabel);
+        userInformationPanel.add(emailText);
+        userInformationPanel.add(passwordLabel);
+        userInformationPanel.add(passwordText);
+        descriptionUpPanel2.add(description2);
+        functionsPanel.add(logInButton);
+        functionsPanel.add(signUpButton);
+        otherPanel.add(quitButton);
+        otherPanel.add(whoAreWeButton);
+
+
+        logInMenu.add(titlePanel);
+        logInMenu.add(descriptionUpPanel);
+        logInMenu.add(userInformationPanel);
+        logInMenu.add(descriptionUpPanel2);
+        logInMenu.add(functionsPanel);
+        //logInMenu.add(artPanel);
+        logInMenu.add(otherPanel);
         logInMenu.setVisible(true);
 
         signUpButton.addActionListener(new ActionListener() {
@@ -73,7 +158,7 @@ public class GUILibrary {
             public void actionPerformed(ActionEvent e) {
                 if (e.getSource() == signUpButton) {
                     System.out.println("Sign Up");
-                    logInMenu.dispose();
+                    //logInMenu.dispose();
                 }
             }
         });
@@ -82,7 +167,7 @@ public class GUILibrary {
             public void actionPerformed(ActionEvent e) {
                 if (e.getSource() == logInButton) {
                     System.out.println("Log In");
-                    logInMenu.dispose();
+                    //logInMenu.dispose();
 
                     //return a request
                 }
@@ -93,8 +178,19 @@ public class GUILibrary {
             public void actionPerformed(ActionEvent e) {
                 if (e.getSource() == quitButton) {
                     System.out.println("Quit");
+                    showThankYouMessage();
                     logInMenu.dispose();
 
+                    //return a request
+                }
+            }
+        });
+
+        whoAreWeButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (e.getSource() == whoAreWeButton) {
+                    System.out.println("info");
+                    showWelcomeMessage();
                     //return a request
                 }
             }
@@ -311,6 +407,71 @@ public class GUILibrary {
                 "LinkedOut - SUCCESS", JOptionPane.INFORMATION_MESSAGE);
     }
 
+    //CUSTOMER VIEW
+    public static void showCustomerMainDashBoardPage() {
+
+    }
+    public static void showStoresListPage() {
+
+    }
+
+    public static void showSellerSearchPage() {
+
+    }
+
+    public static void showCustomerStatisticsPage() {
+
+    }
+
+    public static void showCustomerSettingsPage() {
+
+    }
+
+    public static void showCustomerLogOutPage() {
+
+    }
+
+    //SELLER VIEW
+    public static void showSellerMainDashBoardPage() {
+
+    }
+
+    public static void showCreateNewStorePage() {
+
+    }
+
+    public static void showListOfCustomersPage() {
+
+    }
+
+    public static void showCustomerSearchPage() {
+
+    }
+
+    public static void showSellerStatisticsPage() {
+
+    }
+
+    public static void showSellerSettingsPage() {
+
+    }
+
+    public static void showSellerLogOutPage() {
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+    /*
     public static void panelTest() {
 
 
@@ -349,4 +510,6 @@ public class GUILibrary {
         frame.add(bluePanel);
         frame.add(greenPanel);
     }
+
+     */
 }
