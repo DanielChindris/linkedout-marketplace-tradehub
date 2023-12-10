@@ -1,4 +1,4 @@
-package edu.Purdue.CS180.Gr2.commands;
+package edu.Purdue.CS180.Gr2;
 
 import edu.Purdue.CS180.Gr2.AccountsManager;
 import edu.Purdue.CS180.Gr2.MessageLog;
