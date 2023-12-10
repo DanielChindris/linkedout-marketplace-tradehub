@@ -38,7 +38,13 @@ public class ServerThread extends Thread {
                     case "ValidateEmail": // clientRequest(email) returns String Confirmation
 //                        worker = new VerifyEmailCommand(clientRequest, oos);
                         if (clientRequest.getEmail() != null)
-                            validateEmail(oos, clientRequest);
+                            if (clientRequest.getEmail().length() < 3) {
+                                writeObject(oos, "Error: Email is Too Short");
+                            } else if (clientRequest.getEmail().length() > 14) {
+                                writeObject(oos, "Error: Email is Too Long");
+                            } else {
+                                validateEmail(oos, clientRequest);
+                            }
                         else
                             writeObject(oos, "Error: Email data missing");
                         break;
