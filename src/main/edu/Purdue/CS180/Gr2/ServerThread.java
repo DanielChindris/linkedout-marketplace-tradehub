@@ -206,8 +206,12 @@ public class ServerThread extends Thread {
     private void getMessageLog(ObjectOutputStream oos, RequestData requestData) {
         if (requestData.getStore() != null) {
             Seller recipient = AccountsManager.getInstance().getSellerFromStore(requestData);
-            writeObject(oos, MessageLog.getInstance().getMessages(recipient.getEmail(),
-                    requestData.getCurrentUser().getEmail()));
+            if (recipient == null) {
+                writeObject(oos, "Error: No Seller Found Matching Store given");
+            } else {
+                writeObject(oos, MessageLog.getInstance().getMessages(recipient.getEmail(),
+                        requestData.getCurrentUser().getEmail()));
+            }
         } else {
             writeObject(oos, MessageLog.getInstance().getMessages(requestData.getRecipient().getEmail(),
                     requestData.getCurrentUser().getEmail()));
