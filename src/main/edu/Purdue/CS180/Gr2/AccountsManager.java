@@ -221,7 +221,7 @@ public class AccountsManager {
         return "Error: Account deletion Unsuccessful";
     }
 
-    public synchronized String[] getStores() {
+    public synchronized ArrayList<String> getStores() {
         ArrayList<String> allCurrentStores = new ArrayList<>();
 //        String storeSellerEmail = "";
 //        String storeSellerPassword = "";
@@ -246,11 +246,11 @@ public class AccountsManager {
 //                    }
                 }
             }
-            return allCurrentStores.toArray(new String[0]);
+            return allCurrentStores;
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return new String[0];
+        return new ArrayList<>();
     }
 
     public synchronized Seller getSellerFromStore(RequestData requestData) {
