@@ -26,6 +26,7 @@ public class GUILibrary {
         GUILibrary test = new GUILibrary();
         test.showCustomerMainDashBoardPage("123456789Daniel");
         //test.textAreaTest();
+        //test.showMainMenu();
 
 
     }
@@ -114,8 +115,6 @@ public class GUILibrary {
         otherPanel.setLayout(new GridLayout());
         otherPanel.setBackground(new Color(141, 166, 204));
 
-
-
         /*
         JPanel artPanel = new JPanel();
         artPanel.setBounds(50, 400, 700, 100);
@@ -130,7 +129,6 @@ public class GUILibrary {
         }
 
          */
-
 
         titlePanel.add(title);
         descriptionUpPanel.add(description);
@@ -168,7 +166,9 @@ public class GUILibrary {
             public void actionPerformed(ActionEvent e) {
                 if (e.getSource() == logInButton) {
                     System.out.println("Log In");
-                    //logInMenu.dispose();
+
+                    showCustomerMainDashBoardPage("Daniel");
+                    logInMenu.dispose();
 
                     //return a request
                 }
@@ -413,7 +413,11 @@ public class GUILibrary {
         String ricipient = "";
 
         JFrame customerMainDashBoard = new JFrame("LinkedOut - " + customerName + " DashBoard");
-        customerMainDashBoard.setSize(1800, 925);
+        //customerMainDashBoard.setSize(1800, 925);
+        customerMainDashBoard.setExtendedState(JFrame.MAXIMIZED_BOTH);
+
+        System.out.println(customerMainDashBoard.getWidth());
+
         customerMainDashBoard.setLocation(0, 0);
         customerMainDashBoard.setLayout(null);
         customerMainDashBoard.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -500,25 +504,107 @@ public class GUILibrary {
         infoButton.setPreferredSize(new Dimension(200, 70));
         infoButton.setFont(new Font("Serif", Font.ITALIC, 25));
 
+        infoButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (e.getSource() == infoButton) {
+                    JOptionPane.showMessageDialog(null, "After selecting one of the options, the result of your selection " +
+                                    "will appear in the \"View\" panel. Please make a selection within the \"View\" panel.",
+                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+
+                    //return a request
+                }
+            }
+        });
+
+
+
         JButton viewStoresButton = new JButton("View Stores");
         viewStoresButton.setPreferredSize(new Dimension(200, 70));
         viewStoresButton.setFont(new Font("Serif", Font.ITALIC, 25));
+
+        viewStoresButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (e.getSource() == viewStoresButton) {
+
+                    JOptionPane.showMessageDialog(null, "All of the stores are now viewable " +
+                                     "in the \"View\" panel. Please select a store within the \"View\" panel.",
+                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+
+                    //return a request
+                }
+            }
+        });
+
 
         JButton searchSellersButton = new JButton("Search Seller");
         searchSellersButton.setPreferredSize(new Dimension(200, 70));
         searchSellersButton.setFont(new Font("Serif", Font.ITALIC, 25));
 
+        searchSellersButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (e.getSource() == searchSellersButton) {
+
+                    JOptionPane.showInputDialog(null, "What is the Name of the Seller you are trying to contact?",
+                            "LinkedOut - Search Customer", JOptionPane.QUESTION_MESSAGE);
+
+                    //return a request
+                }
+            }
+        });
+
+
+
         JButton viewStatsButton = new JButton("View Stats");
         viewStatsButton.setPreferredSize(new Dimension(200, 70));
         viewStatsButton.setFont(new Font("Serif", Font.ITALIC, 25));
+
+        viewStatsButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (e.getSource() == viewStatsButton) {
+
+                    JOptionPane.showMessageDialog(null, "All of the stats are now viewable " +
+                                    "in the \"View\" panel.",
+                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+
+                    //return a request
+                }
+            }
+        });
 
         JButton viewSettingsButton = new JButton("View Settings");
         viewSettingsButton.setPreferredSize(new Dimension(200, 70));
         viewSettingsButton.setFont(new Font("Serif", Font.ITALIC, 25));
 
+        viewSettingsButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (e.getSource() == viewSettingsButton) {
+
+                    JOptionPane.showMessageDialog(null, "All of the settings are now viewable " +
+                                    "in the \"View\" panel. Please select an option within the \"View\" panel.",
+                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+
+                    //return a request
+                }
+            }
+        });
+
         JButton logOutButton = new JButton("Log Out");
         logOutButton.setPreferredSize(new Dimension(200, 70));
         logOutButton.setFont(new Font("Serif", Font.ITALIC, 25));
+
+        logOutButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (e.getSource() == logOutButton) {
+
+                    JOptionPane.showMessageDialog(null, "Logging out, returning to main menu...",
+                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+                    customerMainDashBoard.dispose();
+                    showMainMenu();
+
+                    //return a request
+                }
+            }
+        });
 
         JButton refreshButton = new JButton("Refresh");
         refreshButton.setPreferredSize(new Dimension(200, 30));
