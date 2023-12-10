@@ -10,10 +10,14 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class ServerThread extends Thread {
 
     protected Socket socket;
+    private static final String EMAIL_PATTERN =
+            "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$";
 
     public ServerThread(Socket socket) {
         this.socket = socket;
@@ -37,14 +41,20 @@ public class ServerThread extends Thread {
                 switch (clientRequest.getCommandType()) {
                     case "ValidateEmail": // clientRequest(email) returns String Confirmation
 //                        worker = new VerifyEmailCommand(clientRequest, oos);
-                        if (clientRequest.getEmail() != null)
+                        if (clientRequest.getEmail() != null) {
+                            Pattern pattern = Pattern.compile(EMAIL_PATTERN);
+                            Matcher matcher = pattern.matcher(clientRequest.getEmail());
+
                             if (clientRequest.getEmail().length() < 3) {
                                 writeObject(oos, "Error: Email is Too Short");
                             } else if (clientRequest.getEmail().length() > 14) {
                                 writeObject(oos, "Error: Email is Too Long");
+                            } else if (!matcher.matches()) {
+                                writeObject(oos, "Error: Email is Invalid");
                             } else {
                                 validateEmail(oos, clientRequest);
                             }
+                        }
                         else
                             writeObject(oos, "Error: Email data missing");
                         break;
