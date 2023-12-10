@@ -1,5 +1,6 @@
 package edu.Purdue.CS180.Gr2;
 
+import edu.Purdue.CS180.Gr2.data.Customer;
 import edu.Purdue.CS180.Gr2.data.RequestData;
 
 import javax.imageio.ImageIO;
@@ -381,10 +382,17 @@ public class GUILibrary {
 
         //Text Area
         JTextArea textArea = new JTextArea(5, 5);
+        JTextArea statsPage = new JTextArea();
 
         //Scroll Bar
         JScrollPane scrollPane = new JScrollPane(textArea);
+        JScrollPane scrollPane1 = new JScrollPane(statsPage);
 
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+
+        scrollPane1.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
+        scrollPane1.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         //List
 
         //Panels
@@ -513,6 +521,19 @@ public class GUILibrary {
 
 
         //Lists
+        //DefaultListModel statsModel = new DefaultListModel();
+
+        DefaultListModel introModel = new DefaultListModel();
+        introModel.addElement("1. This is the");
+        introModel.addElement("2. View Panel!");
+        introModel.addElement("3. Select an Option");
+        introModel.addElement("4. from the right");
+        introModel.addElement("5. to Change Me!");
+
+        JList introList = new JList(introModel);
+        introList.setFont(new Font("Serif", Font.BOLD, 20));
+
+
         ArrayList<String> listOfStores = new ArrayList<String>();
         for (int i = 0; i < 5; i++) {
             listOfStores.add("Big Store");
@@ -610,8 +631,6 @@ public class GUILibrary {
                         } catch (ClassNotFoundException ex) {
                             throw new RuntimeException(ex);
                         }
-                    } else {
-
                     }
                 }
             }
@@ -691,8 +710,6 @@ public class GUILibrary {
                         } catch (ClassNotFoundException ex) {
                             throw new RuntimeException(ex);
                         }
-                    } else {
-
                     }
                 }
             }
@@ -709,11 +726,6 @@ public class GUILibrary {
         revalidate();
     }
          */
-
-
-
-        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
-        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
 
         //Buttons
         JButton infoButton = new JButton("F&S INFO");
@@ -745,8 +757,10 @@ public class GUILibrary {
                     JOptionPane.showMessageDialog(null, "All of the stores are now viewable " +
                                      "in the \"View\" panel. Please select a store within the \"View\" panel.",
                             "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
-                    ArrayList<String> listOfStores = new ArrayList<String>();
+                    //ArrayList<String> listOfStores = new ArrayList<String>();
                     viewPanel2.remove(viewSettingsList);
+                    viewPanel2.remove(introList);
+                    viewPanel2.remove(statsPage);
                     viewPanel2.add(viewStoresList);
 
                     customerMainDashBoard.revalidate();
@@ -786,6 +800,30 @@ public class GUILibrary {
                     JOptionPane.showMessageDialog(null, "All of the stats are now viewable " +
                                     "in the \"View\" panel.",
                             "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+                    viewPanel2.remove(introList);
+                    viewPanel2.remove(viewStoresList);
+                    viewPanel2.remove(viewSettingsList);
+
+                    RequestData requestData = new RequestData();
+                    requestData.setCommandType("GetStats");
+                    requestData.setType("Customer");
+                    requestData.setCustomer(new Customer(customerName, globalPassword));
+                    try {
+                        send.writeObject(requestData);
+                        send.flush();
+                        String receivedStats = (String) receive.readObject();
+                        System.out.println(receivedStats);
+                        statsPage.append(receivedStats);
+                    } catch (IOException ex) {
+                        throw new RuntimeException(ex);
+                    } catch (ClassNotFoundException ex) {
+                        throw new RuntimeException(ex);
+                    }
+
+                    viewPanel2.add(statsPage);
+
+                    customerMainDashBoard.revalidate();
+                    customerMainDashBoard.repaint();
 
                     //return a request
                 }
@@ -806,6 +844,8 @@ public class GUILibrary {
                             "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
 
                     viewPanel2.remove(viewStoresList);
+                    viewPanel2.remove(introList);
+                    viewPanel2.remove(statsPage);
                     viewPanel2.add(viewSettingsList);
 
                     customerMainDashBoard.revalidate();
@@ -887,7 +927,7 @@ public class GUILibrary {
 
         sendPanel.add(sendButton);
 
-        viewPanel2.add(viewStoresList);
+        viewPanel2.add(introList);
 
 
         //Add all panels to the dashboard
@@ -924,55 +964,10 @@ public class GUILibrary {
         customerMainDashBoard.add(sendPanel);
 
         customerMainDashBoard.setVisible(true);
-
-    }
-
-    public static void showStoresListPage() {
-
-    }
-
-    public static void showSellerSearchPage() {
-
-    }
-
-    public static void showCustomerStatisticsPage() {
-
-    }
-
-    public static void showCustomerSettingsPage() {
-
-    }
-
-    public static void showCustomerLogOutPage() {
-
     }
 
     //SELLER VIEW
     public static void showSellerMainDashBoardPage() {
-
-    }
-
-    public static void showCreateNewStorePage() {
-
-    }
-
-    public static void showListOfCustomersPage() {
-
-    }
-
-    public static void showCustomerSearchPage() {
-
-    }
-
-    public static void showSellerStatisticsPage() {
-
-    }
-
-    public static void showSellerSettingsPage() {
-
-    }
-
-    public static void showSellerLogOutPage() {
 
     }
 
@@ -1033,59 +1028,4 @@ public class GUILibrary {
             frame.repaint();
         }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-    /*
-    public static void panelTest() {
-
-
-        // JPanel = a GUI component that functions as a container to hold other components
-        ImageIcon icon = new ImageIcon("thumbsup.png");
-
-        JLabel label = new JLabel();
-        label.setText("Hi");
-        label.setIcon(icon);
-        label.setVerticalAlignment(JLabel.TOP);
-        label.setHorizontalAlignment(JLabel.LEFT);
-        //label.setBounds(100, 100, 75, 75);
-
-        JPanel redPanel = new JPanel();
-        redPanel.setBackground(Color.red);
-        redPanel.setBounds(0, 0, 250, 250);
-        redPanel.setLayout(new BorderLayout());
-
-        JPanel bluePanel = new JPanel();
-        bluePanel.setBackground(Color.blue);
-        bluePanel.setBounds(250, 0, 250, 250);
-        bluePanel.setLayout(new BorderLayout());
-
-        JPanel greenPanel = new JPanel();
-        greenPanel.setBackground(Color.green);
-        greenPanel.setBounds(0, 250, 500, 250);
-        greenPanel.setLayout(new BorderLayout());
-
-        JFrame frame = new JFrame();
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setLayout(null);
-        frame.setSize(750, 750);
-        frame.setVisible(true);
-        greenPanel.add(label);
-        frame.add(redPanel);
-        frame.add(bluePanel);
-        frame.add(greenPanel);
-    }
-
-     */
-
-
 }
