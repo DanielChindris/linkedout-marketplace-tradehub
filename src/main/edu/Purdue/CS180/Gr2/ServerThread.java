@@ -1,8 +1,9 @@
-package edu.Purdue.CS180.Gr2.commands;
+package edu.Purdue.CS180.Gr2;
 
 import edu.Purdue.CS180.Gr2.AccountsManager;
 import edu.Purdue.CS180.Gr2.MessageLog;
 import edu.Purdue.CS180.Gr2.data.RequestData;
+import edu.Purdue.CS180.Gr2.data.Seller;
 
 import java.io.File;
 import java.io.IOException;
@@ -37,7 +38,13 @@ public class ServerThread extends Thread {
                     case "ValidateEmail": // clientRequest(email) returns String Confirmation
 //                        worker = new VerifyEmailCommand(clientRequest, oos);
                         if (clientRequest.getEmail() != null)
-                            validateEmail(oos, clientRequest);
+                            if (clientRequest.getEmail().length() < 3) {
+                                writeObject(oos, "Error: Email is Too Short");
+                            } else if (clientRequest.getEmail().length() > 14) {
+                                writeObject(oos, "Error: Email is Too Long");
+                            } else {
+                                validateEmail(oos, clientRequest);
+                            }
                         else
                             writeObject(oos, "Error: Email data missing");
                         break;
@@ -181,6 +188,18 @@ public class ServerThread extends Thread {
                             sortDashboard(oos, clientRequest);
                         }
                         break;
+                    case "getStores": //no need for a clientRequest here will return String Array of Stores
+                        //If there are no stores, will return String Array of length 0
+                        getStores(oos);
+                    case "getMessageLog": // clientRequest(Store/Recipient, CurrentUser) will return String[] of
+                        // Messages According to the getMessages method of MessageLog
+                        if (clientRequest.getCurrentUser() == null) {
+                            writeObject(oos, "Error: CurrentUser data missing");
+                        } else if (clientRequest.getRecipient() == null && clientRequest.getStore() == null) {
+                            writeObject(oos, "Error: Store/Recipient Data missing");
+                        } else {
+                            getMessageLog(oos, clientRequest);
+                        }
                 }
 
             } catch (Exception e) {
@@ -188,6 +207,25 @@ public class ServerThread extends Thread {
                 return;
             }
         }
+    }
+
+    private void getMessageLog(ObjectOutputStream oos, RequestData requestData) {
+        if (requestData.getStore() != null) {
+            Seller recipient = AccountsManager.getInstance().getSellerFromStore(requestData);
+            if (recipient == null) {
+                writeObject(oos, "Error: No Seller Found Matching Store given");
+            } else {
+                writeObject(oos, MessageLog.getInstance().getMessages(recipient.getEmail(),
+                        requestData.getCurrentUser().getEmail()));
+            }
+        } else {
+            writeObject(oos, MessageLog.getInstance().getMessages(requestData.getRecipient().getEmail(),
+                    requestData.getCurrentUser().getEmail()));
+        }
+    }
+
+    private void getStores(ObjectOutputStream oos) {
+        writeObject(oos, AccountsManager.getInstance().getStores());
     }
 
     private void sortDashboard(ObjectOutputStream oos, RequestData requestData) {
@@ -314,4 +352,6 @@ public class ServerThread extends Thread {
             e.printStackTrace();
         }
     }
+
+
 }

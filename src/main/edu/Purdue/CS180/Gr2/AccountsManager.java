@@ -221,5 +221,56 @@ public class AccountsManager {
         return "Error: Account deletion Unsuccessful";
     }
 
+    public synchronized String[] getStores() {
+        ArrayList<String> allCurrentStores = new ArrayList<>();
+//        String storeSellerEmail = "";
+//        String storeSellerPassword = "";
+//        boolean noStores = true;
+        try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+            String next;
+            while ((next = acr.readLine()) != null) {
+                String[] sellerInfo = next.split(",");
+                if (sellerInfo[2].equals("Seller")) {
+//                    noStores = false;
+                    if (!sellerInfo[3].equals("-")) {
+                        String[] everyStore = sellerInfo[3].split(";");
+                        for (int i = 0; i < everyStore.length; i++) {
+                            if (!everyStore[i].equals(" ")) {
+//                                System.out.println(everyStore[i].substring(1));
+                                allCurrentStores.add(everyStore[i].substring(1));
+                            }
+                        }
+                    }
+//                    else {
+//                        System.out.println("No Stores for \"" + sellerInfo[0] + "\" yet!");
+//                    }
+                }
+            }
+            return allCurrentStores.toArray(new String[0]);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return new String[0];
+    }
+
+    public synchronized Seller getSellerFromStore(RequestData requestData) {
+        try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+            String storeSellerEmail;
+            String storeSellerPassword;
+            String next;
+            while ((next = acr.readLine()) != null) {
+                String[] sellerInfo = next.split(",");
+                if (sellerInfo[3].contains(requestData.getStore())) {
+                    storeSellerEmail = sellerInfo[0];
+                    storeSellerPassword = sellerInfo[1];
+                    return new Seller(storeSellerEmail, storeSellerPassword);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
 
 }
