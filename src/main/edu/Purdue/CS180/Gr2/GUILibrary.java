@@ -7,26 +7,39 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
+import java.io.*;
+import java.net.Socket;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 
 public class GUILibrary {
     //Fields
 
-    private RequestData sendData;
+    private Socket s;
+
+    private ObjectOutputStream send;
+
+    private ObjectInputStream receive;
 
     //Constructor
 
     public GUILibrary() {
-        this.sendData = null;
+        try {
+            this.s = new Socket("localhost", 2023);
+            this.send = new ObjectOutputStream(s.getOutputStream());
+            this.receive = new ObjectInputStream(s.getInputStream());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+
     }
 
     public static void main(String[] args) {
         GUILibrary test = new GUILibrary();
-        test.showCustomerMainDashBoardPage("123456789Daniel");
+        //test.showCustomerMainDashBoardPage("123456789Daniel");
         //test.textAreaTest();
-        //test.showMainMenu();
+        test.showMainMenu();
 
 
     }
@@ -58,7 +71,7 @@ public class GUILibrary {
         title.setFont(new Font("Monospaced", Font.BOLD, 70));
 
         JLabel description = new JLabel("Welcome to the MAIN MENU! Please enter your information: (3-14 characters max)");
-        description.setFont(new Font("DialogInput", Font.ITALIC, 16));
+        description.setFont(new Font("DialogInput", Font.ITALIC, 14));
 
         JLabel description2 = new JLabel("Next, select one of the options:");
         description2.setFont(new Font("DialogInput", Font.ITALIC, 20));
@@ -78,6 +91,10 @@ public class GUILibrary {
         JButton quitButton = new JButton("QUIT");
 
         JButton whoAreWeButton = new JButton("LOG IN INFO");
+
+        JCheckBox customerCheckBox = new JCheckBox("Customer:");
+
+        JCheckBox sellerCheckBox = new JCheckBox("Seller");
 
         //Panels
         JPanel titlePanel = new JPanel();
@@ -136,6 +153,8 @@ public class GUILibrary {
         userInformationPanel.add(emailText);
         userInformationPanel.add(passwordLabel);
         userInformationPanel.add(passwordText);
+        userInformationPanel.add(customerCheckBox);
+        userInformationPanel.add(sellerCheckBox);
         descriptionUpPanel2.add(description2);
         functionsPanel.add(logInButton);
         functionsPanel.add(signUpButton);
@@ -156,7 +175,48 @@ public class GUILibrary {
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (e.getSource() == signUpButton) {
-                    System.out.println("Sign Up");
+                    String email = emailText.getText();
+                    String password = passwordText.getText();
+                    String type;
+                    if (customerCheckBox.isSelected()) {
+                        type = "Customer";
+                    } else {
+                        type = "Seller";
+                    }
+
+                    RequestData requestData = new RequestData();
+                    requestData.setCommandType("ValidateEmail");
+                    requestData.setEmail(email);
+                    requestData.setPassword(password);
+                    requestData.setType(type);
+
+                    try {
+                        //ObjectOutputStream send = new ObjectOutputStream(s.getOutputStream());
+                        //ObjectInputStream receive = new ObjectInputStream(s.getInputStream());
+                        System.out.println("writing data");
+                        send.writeObject(requestData);
+                        send.flush();
+
+                        System.out.println("sent!");
+
+                        String received = (String) receive.readObject();
+
+                        System.out.println(received);
+                        System.out.println("recieved");
+
+
+                    } catch (IOException ex) {
+                        throw new RuntimeException(ex);
+                    } catch (ClassNotFoundException ex) {
+                        throw new RuntimeException(ex);
+                    }
+
+
+                    //requestData.setCommandType(CreateNewAccount);
+
+                    JOptionPane.showMessageDialog(null, "Account Sign Up Successful! Please enter your sign in " +
+                                    "information again to access the marketplace!",
+                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
                     //logInMenu.dispose();
                 }
             }
@@ -984,11 +1044,5 @@ public class GUILibrary {
 
      */
 
-    public RequestData getSendData() {
-        return sendData;
-    }
 
-    public void setSendData(RequestData sendData) {
-        this.sendData = sendData;
-    }
 }
