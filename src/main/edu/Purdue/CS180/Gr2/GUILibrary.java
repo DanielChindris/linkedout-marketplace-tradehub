@@ -389,12 +389,20 @@ public class GUILibrary {
             listOfStores.add("Big Store");
         }
 
-        DefaultListModel model = new DefaultListModel();
+        DefaultListModel storesModel = new DefaultListModel();
         for (int i = 0; i < listOfStores.size(); i++) {
-            model.addElement(listOfStores.get(i));
+            storesModel.addElement(listOfStores.get(i));
         }
-        JList viewStoresList = new JList(model);
+
+        DefaultListModel settingsModel = new DefaultListModel();
+        settingsModel.addElement("1. Change Email");
+        settingsModel.addElement("2. Change Password");
+        settingsModel.addElement("3. Delete Account");
+
+        JList viewStoresList = new JList(settingsModel);
         viewStoresList.setFont(new Font("Serif", Font.BOLD, 20));
+
+
 
         MouseListener mouseListener = new MouseAdapter() {
             public void mouseClicked(MouseEvent e) {
@@ -404,15 +412,31 @@ public class GUILibrary {
                     String selectedItem = (String) viewStoresList.getSelectedValue();
                     // add selectedItem to your second list.
                     DefaultListModel model = (DefaultListModel) viewStoresList.getModel();
-                    if(model == null)
-                    {
-                        model = new DefaultListModel();
-                        viewStoresList.setModel(model);
-                    }
-                    model.addElement(selectedItem);
 
                     JOptionPane.showMessageDialog(null, "You have selected the Store: " + selectedItem,
                             "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+
+                    if (selectedItem.toString().equals("1. Change Email")) {
+                        String newEmail = JOptionPane.showInputDialog(null, "What is your new Email?",
+                                "LinkedOut - Change Email", JOptionPane.QUESTION_MESSAGE);
+                        System.out.println(newEmail);
+                        RequestData requestData1 = new RequestData();
+                        requestData1.setCommandType("ChangeEmail");
+                        requestData1.setNewEmail(newEmail);
+                        requestData1.setEmail(customerName);
+
+                        try {
+                            send.writeObject(requestData1);
+                            send.flush();
+                            String receivedEmailChangeConfimrtaion = (String) receive.readObject();
+                            System.out.println(receivedEmailChangeConfimrtaion);
+                        } catch (IOException ex) {
+                            throw new RuntimeException(ex);
+                        } catch (ClassNotFoundException ex) {
+                            throw new RuntimeException(ex);
+                        }
+
+                    }
 
                 }
             }
@@ -480,9 +504,9 @@ public class GUILibrary {
             public void actionPerformed(ActionEvent e) {
                 if (e.getSource() == searchSellersButton) {
 
-                    JOptionPane.showInputDialog(null, "What is the Name of the Seller you are trying to contact?",
+                    String seller = JOptionPane.showInputDialog(null, "What is the Name of the Seller you are trying to contact?",
                             "LinkedOut - Search Customer", JOptionPane.QUESTION_MESSAGE);
-
+                    System.out.println(seller);
                     //return a request
                 }
             }
