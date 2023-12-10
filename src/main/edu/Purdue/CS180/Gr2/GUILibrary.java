@@ -180,44 +180,64 @@ public class GUILibrary {
                     String type;
                     if (customerCheckBox.isSelected()) {
                         type = "Customer";
-                    } else {
+                    } else if (sellerCheckBox.isSelected()){
                         type = "Seller";
+                    } else {
+                        type = null;
                     }
 
-                    RequestData requestData = new RequestData();
-                    requestData.setCommandType("ValidateEmail");
-                    requestData.setEmail(email);
-                    requestData.setPassword(password);
-                    requestData.setType(type);
+                    RequestData requestData1 = new RequestData();
+                    requestData1.setCommandType("ValidateEmail");
+                    requestData1.setEmail(email);
+                    requestData1.setPassword(password);
+                    requestData1.setType(type);
+
+                    RequestData requestData2 = new RequestData();
+                    requestData2.setCommandType("ValidatePassword");
+                    requestData2.setEmail(email);
+                    requestData2.setPassword(password);
+                    requestData2.setType(type);
+
+                    RequestData requestData3 = new RequestData();
+                    requestData3.setCommandType("CreateNewAccount");
+                    requestData3.setEmail(email);
+                    requestData3.setPassword(password);
+                    requestData3.setType(type);
+
 
                     try {
-                        //ObjectOutputStream send = new ObjectOutputStream(s.getOutputStream());
-                        //ObjectInputStream receive = new ObjectInputStream(s.getInputStream());
-                        System.out.println("writing data");
-                        send.writeObject(requestData);
+                        send.writeObject(requestData1);
                         send.flush();
-
-                        System.out.println("sent!");
-
-                        String received = (String) receive.readObject();
-
-                        System.out.println(received);
-                        System.out.println("recieved");
-
-
+                        String receivedEmailConfimrtaion = (String) receive.readObject();
+                        if (receivedEmailConfimrtaion.contains("Success")) {
+                            send.writeObject(requestData2);
+                            send.flush();
+                            String receivedPasswordConfirmtaion = (String) receive.readObject();
+                            if (receivedPasswordConfirmtaion.contains("Success")) {
+                                send.writeObject(requestData3);
+                                send.flush();
+                                String receivedSignUpConfimrtaion = (String) receive.readObject();
+                                if (receivedSignUpConfimrtaion.contains("Error")) {
+                                    JOptionPane.showMessageDialog(null, receivedSignUpConfimrtaion,
+                                            "LinkedOut - ERROR", JOptionPane.INFORMATION_MESSAGE);
+                                } else {
+                                    JOptionPane.showMessageDialog(null, "Account Sign Up Successful! Please enter your sign in " +
+                                                    "information again to access the marketplace!",
+                                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+                                }
+                            } else {
+                                JOptionPane.showMessageDialog(null, receivedPasswordConfirmtaion,
+                                        "LinkedOut - ERROR", JOptionPane.INFORMATION_MESSAGE);
+                            }
+                        } else {
+                            JOptionPane.showMessageDialog(null, receivedEmailConfimrtaion,
+                                    "LinkedOut - ERROR", JOptionPane.INFORMATION_MESSAGE);
+                        }
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
                     } catch (ClassNotFoundException ex) {
                         throw new RuntimeException(ex);
                     }
-
-
-                    //requestData.setCommandType(CreateNewAccount);
-
-                    JOptionPane.showMessageDialog(null, "Account Sign Up Successful! Please enter your sign in " +
-                                    "information again to access the marketplace!",
-                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
-                    //logInMenu.dispose();
                 }
             }
         });
@@ -225,12 +245,42 @@ public class GUILibrary {
         logInButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 if (e.getSource() == logInButton) {
-                    System.out.println("Log In");
+                    String email = emailText.getText();
+                    String password = passwordText.getText();
+                    String type;
+                    if (customerCheckBox.isSelected()) {
+                        type = "Customer";
+                    } else if (sellerCheckBox.isSelected()){
+                        type = "Seller";
+                    } else {
+                        type = null;
+                    }
 
-                    showCustomerMainDashBoardPage("Daniel");
-                    logInMenu.dispose();
+                    RequestData requestData3 = new RequestData();
+                    requestData3.setCommandType("LogIn");
+                    requestData3.setEmail(email);
+                    requestData3.setPassword(password);
+                    requestData3.setType(type);
 
-                    //return a request
+
+                    try {
+                        send.writeObject(requestData3);
+                        send.flush();
+                        String receivedSignUpConfimrtaion = (String) receive.readObject();
+                        if (receivedSignUpConfimrtaion.contains("Error")) {
+                            JOptionPane.showMessageDialog(null, receivedSignUpConfimrtaion,
+                                    "LinkedOut - ERROR", JOptionPane.INFORMATION_MESSAGE);
+                        } else {
+                            showCustomerMainDashBoardPage(email);
+                            JOptionPane.showMessageDialog(null, "Log In SuccessFul! Welcome to your Dashboard",
+                                    "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+                            logInMenu.dispose();
+                        }
+                    } catch (IOException ex) {
+                        throw new RuntimeException(ex);
+                    } catch (ClassNotFoundException ex) {
+                        throw new RuntimeException(ex);
+                    }
                 }
             }
         });
@@ -256,180 +306,6 @@ public class GUILibrary {
                 }
             }
         });
-    }
-
-    public static void showSignUpMenu() {//If 1st option of main menu selected, the user will be prompted to enter signup information
-        JFrame logInMenu = new JFrame("LinkedOut - SIGN UP");
-        logInMenu.setSize(500, 270);
-        logInMenu.setLocation(565, 300);
-        logInMenu.setLayout(null);
-        logInMenu.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-        //All Buttons, textFields, Labels
-        JLabel intro = new JLabel("Please enter your email and create a password! No spaces or commas allowed!");
-        JLabel userLabel = new JLabel("Email:");
-
-        JTextField userText = new JTextField(14);
-
-        JLabel passwordLabel = new JLabel("Password:");
-
-        JTextField passwordText = new JTextField(14);
-
-        JButton signInButton = new JButton("Sign Up");
-
-        JButton returnToMainMenuButton = new JButton("Return to Main Menu");
-
-        //Panels
-        JPanel introPanel = new JPanel();
-        introPanel.setBounds(0, 0, 500, 50);
-        introPanel.setLayout(new FlowLayout());
-        //introPanel.setBackground(Color.RED);
-
-        JPanel usernamePanel = new JPanel();
-        usernamePanel.setBounds(0, 50, 500, 50);
-        usernamePanel.setLayout(new FlowLayout());
-        //usernamePanel.setBackground(Color.ORANGE);
-
-        JPanel passwordPanel = new JPanel();
-        passwordPanel.setBounds(0, 100, 500, 50);
-        passwordPanel.setLayout(new FlowLayout());
-        //passwordPanel.setBackground(Color.yellow);
-
-
-        JPanel logInPanel = new JPanel();
-        logInPanel.setBounds(0, 150, 500, 50);
-        logInPanel.setLayout(new FlowLayout());
-        //logInPanel.setBackground(Color.green);
-
-        JPanel returnPanel = new JPanel();
-        returnPanel.setBounds(0, 200, 500, 50);
-        returnPanel.setLayout(new FlowLayout());
-
-        introPanel.add(intro);
-        usernamePanel.add(userLabel);
-        usernamePanel.add(userText);
-        passwordPanel.add(passwordLabel);
-        passwordPanel.add(passwordText);
-        logInPanel.add(signInButton);
-        returnPanel.add(returnToMainMenuButton);
-
-
-        logInMenu.add(introPanel);
-        logInMenu.add(usernamePanel);
-        logInMenu.add(passwordPanel);
-        logInMenu.add(logInPanel);
-        logInMenu.add(returnPanel);
-        logInMenu.setVisible(true);
-
-        returnToMainMenuButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                if (e.getSource() == returnToMainMenuButton) {
-                    System.out.println("Return");
-                    logInMenu.dispose();
-                }
-            }
-        });
-
-        signInButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                if (e.getSource() == signInButton) {
-                    System.out.println(userText.getText());
-                    logInMenu.dispose();
-
-                    //return a request
-                }
-            }
-        });
-    }
-
-    public static boolean showLogInMenu() { //If 2nd option of main menu selected, the user will get prompted to enter login information
-        boolean result = false;
-        JFrame logInMenu = new JFrame("LinkedOut - LOG IN");
-        logInMenu.setSize(500, 270);
-        logInMenu.setLocation(565, 300);
-        logInMenu.setLayout(null);
-        logInMenu.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-
-        //All Buttons, textFields, Labels
-        JLabel intro = new JLabel("Please enter an existing email and password, then hit Log In!");
-        JLabel userLabel = new JLabel("email:");
-
-        JTextField userText = new JTextField(14);
-
-        JLabel passwordLabel = new JLabel("password:");
-
-        JTextField passwordText = new JTextField(14);
-
-        JButton logInButton = new JButton("Log In");
-
-        JButton returnToMainMenuButton = new JButton("Return to Main Menu");
-
-        //Panels
-        JPanel introPanel = new JPanel();
-        introPanel.setBounds(0, 0, 500, 50);
-        introPanel.setLayout(new FlowLayout());
-        //introPanel.setBackground(Color.RED);
-
-        JPanel usernamePanel = new JPanel();
-        usernamePanel.setBounds(0, 50, 500, 50);
-        usernamePanel.setLayout(new FlowLayout());
-        //usernamePanel.setBackground(Color.ORANGE);
-
-        JPanel passwordPanel = new JPanel();
-        passwordPanel.setBounds(0, 100, 500, 50);
-        passwordPanel.setLayout(new FlowLayout());
-        //passwordPanel.setBackground(Color.yellow);
-
-
-        JPanel logInPanel = new JPanel();
-        logInPanel.setBounds(0, 150, 500, 50);
-        logInPanel.setLayout(new FlowLayout());
-        //logInPanel.setBackground(Color.green);
-
-        JPanel returnPanel = new JPanel();
-        returnPanel.setBounds(0, 200, 500, 50);
-        returnPanel.setLayout(new FlowLayout());
-
-        introPanel.add(intro);
-        usernamePanel.add(userLabel);
-        usernamePanel.add(userText);
-        passwordPanel.add(passwordLabel);
-        passwordPanel.add(passwordText);
-        logInPanel.add(logInButton);
-        returnPanel.add(returnToMainMenuButton);
-
-
-        logInMenu.add(introPanel);
-        logInMenu.add(usernamePanel);
-        logInMenu.add(passwordPanel);
-        logInMenu.add(logInPanel);
-        logInMenu.add(returnPanel);
-        logInMenu.setVisible(true);
-
-        returnToMainMenuButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                if (e.getSource() == returnToMainMenuButton) {
-                    System.out.println("Return");
-                    logInMenu.dispose();
-                }
-            }
-        });
-
-        logInButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                if (e.getSource() == logInButton) {
-                    System.out.println("Log In");
-                    logInMenu.dispose();
-
-                    //return a request
-                }
-            }
-        });
-
-
-        return result;
     }
 
     public static void showEmailContainsBadCharacterError() {
