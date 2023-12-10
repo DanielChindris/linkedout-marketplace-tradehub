@@ -12,6 +12,8 @@ import java.net.Socket;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 
+import static java.awt.AWTEventMulticaster.add;
+
 public class GUILibrary {
     //Fields
 
@@ -20,6 +22,12 @@ public class GUILibrary {
     private ObjectOutputStream send;
 
     private ObjectInputStream receive;
+
+    private String globalEmail;
+
+    private String globalPassword;
+
+    private String globalType;
 
     //Constructor
 
@@ -31,7 +39,9 @@ public class GUILibrary {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-
+        globalEmail = "";
+        globalPassword = "";
+        globalType = "";
 
     }
 
@@ -132,21 +142,6 @@ public class GUILibrary {
         otherPanel.setLayout(new GridLayout());
         otherPanel.setBackground(new Color(141, 166, 204));
 
-        /*
-        JPanel artPanel = new JPanel();
-        artPanel.setBounds(50, 400, 700, 100);
-        artPanel.setBackground(new Color(141, 166, 204));
-
-        try {
-            BufferedImage myPicture = ImageIO.read(new File("images/BEST_LINKED_OUT_IMAGE_EVER.png"));
-            JLabel programArt = new JLabel(new ImageIcon(myPicture));
-            artPanel.add(programArt);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
-         */
-
         titlePanel.add(title);
         descriptionUpPanel.add(description);
         userInformationPanel.add(emailLabel);
@@ -203,6 +198,10 @@ public class GUILibrary {
                     requestData3.setEmail(email);
                     requestData3.setPassword(password);
                     requestData3.setType(type);
+
+                    globalEmail = email;
+                    globalPassword = password;
+                    globalType = type;
 
 
                     try {
@@ -261,6 +260,10 @@ public class GUILibrary {
                     requestData3.setEmail(email);
                     requestData3.setPassword(password);
                     requestData3.setType(type);
+
+                    globalEmail = email;
+                    globalPassword = password;
+                    globalType = type;
 
 
                     try {
@@ -383,212 +386,6 @@ public class GUILibrary {
         JScrollPane scrollPane = new JScrollPane(textArea);
 
         //List
-
-        ArrayList<String> listOfStores = new ArrayList<String>();
-        for (int i = 0; i < 5; i++) {
-            listOfStores.add("Big Store");
-        }
-
-        DefaultListModel storesModel = new DefaultListModel();
-        for (int i = 0; i < listOfStores.size(); i++) {
-            storesModel.addElement(listOfStores.get(i));
-        }
-
-        DefaultListModel settingsModel = new DefaultListModel();
-        settingsModel.addElement("1. Change Email");
-        settingsModel.addElement("2. Change Password");
-        settingsModel.addElement("3. Delete Account");
-
-        JList viewStoresList = new JList(settingsModel);
-        viewStoresList.setFont(new Font("Serif", Font.BOLD, 20));
-
-
-
-        MouseListener mouseListener = new MouseAdapter() {
-            public void mouseClicked(MouseEvent e) {
-                if (e.getClickCount() == 1) {
-
-
-                    String selectedItem = (String) viewStoresList.getSelectedValue();
-                    // add selectedItem to your second list.
-                    DefaultListModel model = (DefaultListModel) viewStoresList.getModel();
-
-                    JOptionPane.showMessageDialog(null, "You have selected the Store: " + selectedItem,
-                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
-
-                    if (selectedItem.toString().equals("1. Change Email")) {
-                        String newEmail = JOptionPane.showInputDialog(null, "What is your new Email?",
-                                "LinkedOut - Change Email", JOptionPane.QUESTION_MESSAGE);
-                        System.out.println(newEmail);
-                        RequestData requestData1 = new RequestData();
-                        requestData1.setCommandType("ChangeEmail");
-                        requestData1.setNewEmail(newEmail);
-                        requestData1.setEmail(customerName);
-
-                        try {
-                            send.writeObject(requestData1);
-                            send.flush();
-                            String receivedEmailChangeConfimrtaion = (String) receive.readObject();
-                            System.out.println(receivedEmailChangeConfimrtaion);
-                        } catch (IOException ex) {
-                            throw new RuntimeException(ex);
-                        } catch (ClassNotFoundException ex) {
-                            throw new RuntimeException(ex);
-                        }
-
-                    }
-
-                }
-            }
-        };
-        viewStoresList.addMouseListener(mouseListener);
-
-
-
-        //USE REVALIDATE
-
-        /*
-        private void setPanel(JPanel p) {
-        add(p, BorderLayout.CENTER);
-        revalidate();
-    }
-         */
-
-
-
-        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
-        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
-
-        //Buttons
-        JButton infoButton = new JButton("F&S INFO");
-        infoButton.setPreferredSize(new Dimension(200, 70));
-        infoButton.setFont(new Font("Serif", Font.ITALIC, 25));
-
-        infoButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                if (e.getSource() == infoButton) {
-                    JOptionPane.showMessageDialog(null, "After selecting one of the options, the result of your selection " +
-                                    "will appear in the \"View\" panel. Please make a selection within the \"View\" panel.",
-                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
-
-                    //return a request
-                }
-            }
-        });
-
-
-
-        JButton viewStoresButton = new JButton("View Stores");
-        viewStoresButton.setPreferredSize(new Dimension(200, 70));
-        viewStoresButton.setFont(new Font("Serif", Font.ITALIC, 25));
-
-        viewStoresButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                if (e.getSource() == viewStoresButton) {
-
-                    JOptionPane.showMessageDialog(null, "All of the stores are now viewable " +
-                                     "in the \"View\" panel. Please select a store within the \"View\" panel.",
-                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
-
-                    //return a request
-                }
-            }
-        });
-
-
-        JButton searchSellersButton = new JButton("Search Seller");
-        searchSellersButton.setPreferredSize(new Dimension(200, 70));
-        searchSellersButton.setFont(new Font("Serif", Font.ITALIC, 25));
-
-        searchSellersButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                if (e.getSource() == searchSellersButton) {
-
-                    String seller = JOptionPane.showInputDialog(null, "What is the Name of the Seller you are trying to contact?",
-                            "LinkedOut - Search Customer", JOptionPane.QUESTION_MESSAGE);
-                    System.out.println(seller);
-                    //return a request
-                }
-            }
-        });
-
-
-
-        JButton viewStatsButton = new JButton("View Stats");
-        viewStatsButton.setPreferredSize(new Dimension(200, 70));
-        viewStatsButton.setFont(new Font("Serif", Font.ITALIC, 25));
-
-        viewStatsButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                if (e.getSource() == viewStatsButton) {
-
-                    JOptionPane.showMessageDialog(null, "All of the stats are now viewable " +
-                                    "in the \"View\" panel.",
-                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
-
-                    //return a request
-                }
-            }
-        });
-
-        JButton viewSettingsButton = new JButton("View Settings");
-        viewSettingsButton.setPreferredSize(new Dimension(200, 70));
-        viewSettingsButton.setFont(new Font("Serif", Font.ITALIC, 25));
-
-        viewSettingsButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                if (e.getSource() == viewSettingsButton) {
-
-                    JOptionPane.showMessageDialog(null, "All of the settings are now viewable " +
-                                    "in the \"View\" panel. Please select an option within the \"View\" panel.",
-                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
-
-                    //return a request
-                }
-            }
-        });
-
-        JButton logOutButton = new JButton("Log Out");
-        logOutButton.setPreferredSize(new Dimension(200, 70));
-        logOutButton.setFont(new Font("Serif", Font.ITALIC, 25));
-
-        logOutButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                if (e.getSource() == logOutButton) {
-
-                    JOptionPane.showMessageDialog(null, "Logging out, returning to main menu...",
-                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
-                    customerMainDashBoard.dispose();
-                    showMainMenu();
-
-                    //return a request
-                }
-            }
-        });
-
-        JButton refreshButton = new JButton("Refresh");
-        refreshButton.setPreferredSize(new Dimension(200, 30));
-        refreshButton.setFont(new Font("Serif", Font.ITALIC, 20));
-
-        JButton sendButton = new JButton("Send");
-        sendButton.setPreferredSize(new Dimension(200, 30));
-        sendButton.setFont(new Font("Serif", Font.ITALIC, 20));
-        JButton editButton = new JButton("Edit");
-        editButton.setPreferredSize(new Dimension(200, 70));
-        editButton.setFont(new Font("Serif", Font.ITALIC, 25));
-        JButton deleteButton = new JButton("Delete");
-        deleteButton.setPreferredSize(new Dimension(200, 70));
-        deleteButton.setFont(new Font("Serif", Font.ITALIC, 25));
-        JButton exportButton = new JButton("Export");
-        exportButton.setPreferredSize(new Dimension(200, 70));
-        exportButton.setFont(new Font("Serif", Font.ITALIC, 25));
-        JButton importButton = new JButton("Import");
-        importButton.setPreferredSize(new Dimension(200, 70));
-        importButton.setFont(new Font("Serif", Font.ITALIC, 25));
-        JButton info2Button = new JButton("Msg Info");
-        info2Button.setPreferredSize(new Dimension(200, 70));
-        info2Button.setFont(new Font("Serif", Font.ITALIC, 25));
-
 
         //Panels
         JPanel welcomeMessagePanel = new JPanel();
@@ -714,6 +511,352 @@ public class GUILibrary {
         //welcomeMessage.setBackground(new Color(141, 166, 204));
         sendPanel.setBackground(new Color(62, 111, 163));
 
+
+        //Lists
+        ArrayList<String> listOfStores = new ArrayList<String>();
+        for (int i = 0; i < 5; i++) {
+            listOfStores.add("Big Store");
+        }
+
+        DefaultListModel storesModel = new DefaultListModel();
+        for (int i = 0; i < listOfStores.size(); i++) {
+            storesModel.addElement(listOfStores.get(i));
+        }
+
+        JList viewStoresList = new JList(storesModel);
+        viewStoresList.setFont(new Font("Serif", Font.BOLD, 20));
+
+        DefaultListModel settingsModel = new DefaultListModel();
+        settingsModel.addElement("1. Change Email");
+        settingsModel.addElement("2. Change Password");
+        settingsModel.addElement("3. Delete Account");
+
+        JList viewSettingsList = new JList(settingsModel);
+        viewSettingsList.setFont(new Font("Serif", Font.BOLD, 20));
+
+        MouseListener mouseListener = new MouseAdapter() {
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 1) {
+
+
+                    String selectedItem = (String) viewStoresList.getSelectedValue();
+                    // add selectedItem to your second list.
+                    DefaultListModel model = (DefaultListModel) viewStoresList.getModel();
+
+                    JOptionPane.showMessageDialog(null, "You have selected the Store: " + selectedItem,
+                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+
+                    if (selectedItem.toString().equals("1. Change Email")) {
+                        String newEmail = JOptionPane.showInputDialog(null, "What is your new Email?",
+                                "LinkedOut - Change Email", JOptionPane.QUESTION_MESSAGE);
+                        System.out.println(newEmail);
+                        RequestData requestData1 = new RequestData();
+                        requestData1.setCommandType("ChangeEmail");
+                        requestData1.setNewEmail(newEmail);
+                        requestData1.setEmail(customerName);
+
+                        try {
+                            send.writeObject(requestData1);
+                            send.flush();
+                            String receivedEmailChangeConfimrtaion = (String) receive.readObject();
+                            System.out.println(receivedEmailChangeConfimrtaion);
+                        } catch (IOException ex) {
+                            throw new RuntimeException(ex);
+                        } catch (ClassNotFoundException ex) {
+                            throw new RuntimeException(ex);
+                        }
+                    } else if (selectedItem.toString().equals("2. Change Password")) {
+                        String newPassword = JOptionPane.showInputDialog(null, "What is your new Password?",
+                                "LinkedOut - Change Password", JOptionPane.QUESTION_MESSAGE);
+                        System.out.println(newPassword);
+                        RequestData requestData1 = new RequestData();
+                        requestData1.setCommandType("ChangePassword");
+                        requestData1.setNewEmail(newPassword);
+                        requestData1.setEmail(customerName);
+
+                        try {
+                            send.writeObject(requestData1);
+                            send.flush();
+                            String receivedEmailChangeConfimrtaion = (String) receive.readObject();
+                            System.out.println(receivedEmailChangeConfimrtaion);
+                        } catch (IOException ex) {
+                            throw new RuntimeException(ex);
+                        } catch (ClassNotFoundException ex) {
+                            throw new RuntimeException(ex);
+                        }
+                    } else if (selectedItem.toString().equals("3. Delete Account")) {
+                        RequestData requestData1 = new RequestData();
+                        requestData1.setCommandType("DeleteAccount");
+                        requestData1.setEmail(customerName);
+                        requestData1.setPassword(globalPassword);
+                        requestData1.setType(globalType);
+
+                        System.out.println(customerName);
+                        System.out.println(globalPassword);
+                        System.out.println(globalType);
+
+                        try {
+                            send.writeObject(requestData1);
+                            send.flush();
+                            String receivedEmailChangeConfimrtaion = (String) receive.readObject();
+                            System.out.println(receivedEmailChangeConfimrtaion);
+
+                            JOptionPane.showMessageDialog(null, "Deleting Account. returning to Main Menu...",
+                                    "LinkedOut - Delete Account", JOptionPane.INFORMATION_MESSAGE);
+                            customerMainDashBoard.dispose();
+                            showMainMenu();
+                        } catch (IOException ex) {
+                            throw new RuntimeException(ex);
+                        } catch (ClassNotFoundException ex) {
+                            throw new RuntimeException(ex);
+                        }
+                    } else {
+
+                    }
+                }
+            }
+        };
+        viewStoresList.addMouseListener(mouseListener);
+
+        MouseListener mouseListenerForSettings = new MouseAdapter() {
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 1) {
+
+
+                    String selectedItem = (String) viewSettingsList.getSelectedValue();
+                    // add selectedItem to your second list.
+                    DefaultListModel model = (DefaultListModel) viewSettingsList.getModel();
+
+                    JOptionPane.showMessageDialog(null, "You have selected the Setting: " + selectedItem,
+                            "LinkedOut - Setting Selected", JOptionPane.INFORMATION_MESSAGE);
+
+                    if (selectedItem.toString().equals("1. Change Email")) {
+                        String newEmail = JOptionPane.showInputDialog(null, "What is your new Email?",
+                                "LinkedOut - Change Email", JOptionPane.QUESTION_MESSAGE);
+                        System.out.println(newEmail);
+                        RequestData requestData1 = new RequestData();
+                        requestData1.setCommandType("ChangeEmail");
+                        requestData1.setNewEmail(newEmail);
+                        requestData1.setEmail(customerName);
+
+                        try {
+                            send.writeObject(requestData1);
+                            send.flush();
+                            String receivedEmailChangeConfimrtaion = (String) receive.readObject();
+                            System.out.println(receivedEmailChangeConfimrtaion);
+                        } catch (IOException ex) {
+                            throw new RuntimeException(ex);
+                        } catch (ClassNotFoundException ex) {
+                            throw new RuntimeException(ex);
+                        }
+                    } else if (selectedItem.toString().equals("2. Change Password")) {
+                        String newPassword = JOptionPane.showInputDialog(null, "What is your new Password?",
+                                "LinkedOut - Change Password", JOptionPane.QUESTION_MESSAGE);
+                        System.out.println(newPassword);
+                        RequestData requestData1 = new RequestData();
+                        requestData1.setCommandType("ChangePassword");
+                        requestData1.setNewEmail(newPassword);
+                        requestData1.setEmail(customerName);
+
+                        try {
+                            send.writeObject(requestData1);
+                            send.flush();
+                            String receivedEmailChangeConfimrtaion = (String) receive.readObject();
+                            System.out.println(receivedEmailChangeConfimrtaion);
+                        } catch (IOException ex) {
+                            throw new RuntimeException(ex);
+                        } catch (ClassNotFoundException ex) {
+                            throw new RuntimeException(ex);
+                        }
+                    } else if (selectedItem.toString().equals("3. Delete Account")) {
+                        JOptionPane.showMessageDialog(null, "Deleting Account. returning to Main Menu...",
+                                "LinkedOut - Delete Account", JOptionPane.INFORMATION_MESSAGE);
+                        RequestData requestData1 = new RequestData();
+                        requestData1.setCommandType("DeleteAccount");
+                        requestData1.setEmail(customerName);
+                        requestData1.setPassword(globalPassword);
+                        requestData1.setType(globalType);
+
+                        System.out.println(customerName);
+                        System.out.println(globalPassword);
+                        System.out.println(globalType);
+
+                        try {
+                            send.writeObject(requestData1);
+                            send.flush();
+                            String receivedEmailChangeConfimrtaion = (String) receive.readObject();
+                            System.out.println(receivedEmailChangeConfimrtaion);
+                        } catch (IOException ex) {
+                            throw new RuntimeException(ex);
+                        } catch (ClassNotFoundException ex) {
+                            throw new RuntimeException(ex);
+                        }
+                    } else {
+
+                    }
+                }
+            }
+        };
+        viewSettingsList.addMouseListener(mouseListenerForSettings);
+
+
+
+        //USE REVALIDATE
+
+        /*
+        private void setPanel(JPanel p) {
+        add(p, BorderLayout.CENTER);
+        revalidate();
+    }
+         */
+
+
+
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+
+        //Buttons
+        JButton infoButton = new JButton("F&S INFO");
+        infoButton.setPreferredSize(new Dimension(200, 70));
+        infoButton.setFont(new Font("Serif", Font.ITALIC, 25));
+
+        infoButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (e.getSource() == infoButton) {
+                    JOptionPane.showMessageDialog(null, "After selecting one of the options, the result of your selection " +
+                                    "will appear in the \"View\" panel. Please make a selection within the \"View\" panel.",
+                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+
+                    //return a request
+                }
+            }
+        });
+
+
+
+        JButton viewStoresButton = new JButton("View Stores");
+        viewStoresButton.setPreferredSize(new Dimension(200, 70));
+        viewStoresButton.setFont(new Font("Serif", Font.ITALIC, 25));
+
+        viewStoresButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (e.getSource() == viewStoresButton) {
+
+                    JOptionPane.showMessageDialog(null, "All of the stores are now viewable " +
+                                     "in the \"View\" panel. Please select a store within the \"View\" panel.",
+                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+                    ArrayList<String> listOfStores = new ArrayList<String>();
+                    viewPanel2.remove(viewSettingsList);
+                    viewPanel2.add(viewStoresList);
+
+                    customerMainDashBoard.revalidate();
+                    customerMainDashBoard.repaint();
+                    //return a request
+                }
+            }
+        });
+
+
+        JButton searchSellersButton = new JButton("Search Seller");
+        searchSellersButton.setPreferredSize(new Dimension(200, 70));
+        searchSellersButton.setFont(new Font("Serif", Font.ITALIC, 25));
+
+        searchSellersButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (e.getSource() == searchSellersButton) {
+
+                    String seller = JOptionPane.showInputDialog(null, "What is the Name of the Seller you are trying to contact?",
+                            "LinkedOut - Search Customer", JOptionPane.QUESTION_MESSAGE);
+                    System.out.println(seller);
+                    //return a request
+                }
+            }
+        });
+
+
+
+        JButton viewStatsButton = new JButton("View Stats");
+        viewStatsButton.setPreferredSize(new Dimension(200, 70));
+        viewStatsButton.setFont(new Font("Serif", Font.ITALIC, 25));
+
+        viewStatsButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (e.getSource() == viewStatsButton) {
+
+                    JOptionPane.showMessageDialog(null, "All of the stats are now viewable " +
+                                    "in the \"View\" panel.",
+                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+
+                    //return a request
+                }
+            }
+        });
+
+        JButton viewSettingsButton = new JButton("View Settings");
+        viewSettingsButton.setPreferredSize(new Dimension(200, 70));
+        viewSettingsButton.setFont(new Font("Serif", Font.ITALIC, 25));
+
+        viewSettingsButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+
+                if (e.getSource() == viewSettingsButton) {
+
+                    JOptionPane.showMessageDialog(null, "All of the settings are now viewable " +
+                                    "in the \"View\" panel. Please select an option within the \"View\" panel.",
+                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+
+                    viewPanel2.remove(viewStoresList);
+                    viewPanel2.add(viewSettingsList);
+
+                    customerMainDashBoard.revalidate();
+                    customerMainDashBoard.repaint();
+
+                    //return a request
+                }
+            }
+        });
+
+
+        JButton logOutButton = new JButton("Log Out");
+        logOutButton.setPreferredSize(new Dimension(200, 70));
+        logOutButton.setFont(new Font("Serif", Font.ITALIC, 25));
+
+        logOutButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                if (e.getSource() == logOutButton) {
+
+                    JOptionPane.showMessageDialog(null, "Logging out, returning to main menu...",
+                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+                    customerMainDashBoard.dispose();
+                    showMainMenu();
+
+                    //return a request
+                }
+            }
+        });
+
+        JButton refreshButton = new JButton("Refresh");
+        refreshButton.setPreferredSize(new Dimension(200, 30));
+        refreshButton.setFont(new Font("Serif", Font.ITALIC, 20));
+
+        JButton sendButton = new JButton("Send");
+        sendButton.setPreferredSize(new Dimension(200, 30));
+        sendButton.setFont(new Font("Serif", Font.ITALIC, 20));
+        JButton editButton = new JButton("Edit");
+        editButton.setPreferredSize(new Dimension(200, 70));
+        editButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        JButton deleteButton = new JButton("Delete");
+        deleteButton.setPreferredSize(new Dimension(200, 70));
+        deleteButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        JButton exportButton = new JButton("Export");
+        exportButton.setPreferredSize(new Dimension(200, 70));
+        exportButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        JButton importButton = new JButton("Import");
+        importButton.setPreferredSize(new Dimension(200, 70));
+        importButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        JButton info2Button = new JButton("Msg Info");
+        info2Button.setPreferredSize(new Dimension(200, 70));
+        info2Button.setFont(new Font("Serif", Font.ITALIC, 25));
 
         //Add all functions to Panels
         welcomeMessagePanel.add(welcomeLabel);
