@@ -13,6 +13,7 @@ import java.io.*;
 import java.net.Socket;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
+import java.util.Arrays;
 
 import static java.awt.AWTEventMulticaster.add;
 
@@ -1015,18 +1016,39 @@ public class GUILibrary {
                     requestData.setCustomer(new Customer(customerName, globalPassword));
                     requestData.setSeller(new Seller(recipientEmail, recipientPassword));
                     requestData.setFilename(file.getAbsolutePath());
+
                     try {
                         send.writeObject(requestData);
                         send.flush();
-                        String receivedStats = (String) receive.readObject();
-                        System.out.println(receivedStats);
-                        statsPage.append(receivedStats);
+
+                        String result = (String) receive.readObject();
+                        System.out.println(result);
+
+                        if (result.contains("Error")) {
+                            JOptionPane.showMessageDialog(null, result,
+                                    "LinkedOut - Import", JOptionPane.INFORMATION_MESSAGE);
+                        } else {
+                            JOptionPane.showMessageDialog(null, "Import Successful!",
+                                    "LinkedOut - Import", JOptionPane.INFORMATION_MESSAGE);
+                        }
+
+                        RequestData requestData1 = new RequestData();
+                        requestData1.setCommandType("GetMessages");
+                        requestData1.setCustomer(new Customer(customerName, globalPassword));
+                        requestData1.setSeller(new Seller(recipientEmail, recipientPassword));
+
+                        send.writeObject(requestData1);
+                        send.flush();
+
+                        String[] receivedMessages = (String[]) receive.readObject();
+
+                        textArea.setText("");
+                        for (String receivedMessage : receivedMessages) {
+                            textArea.append(receivedMessage + "\n\n");
+                        }
                     } catch (IOException | ClassNotFoundException ex) {
                         throw new RuntimeException(ex);
                     }
-                    JOptionPane.showMessageDialog(null, "Message Deleted!",
-                            "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
-
 
                     customerMainDashBoard.revalidate();
                     customerMainDashBoard.repaint();
