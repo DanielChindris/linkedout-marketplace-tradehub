@@ -253,7 +253,7 @@ public class AccountsManager {
         return new ArrayList<>();
     }
 
-    public synchronized Seller getSellerFromStore(RequestData requestData) {
+    public synchronized String getSellerFromStore(RequestData requestData) {
         try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
             String storeSellerEmail;
             String storeSellerPassword;
@@ -262,8 +262,8 @@ public class AccountsManager {
                 String[] sellerInfo = next.split(",");
                 if (sellerInfo[3].contains(requestData.getStore())) {
                     storeSellerEmail = sellerInfo[0];
-                    storeSellerPassword = sellerInfo[1];
-                    return new Seller(storeSellerEmail, storeSellerPassword);
+//                    storeSellerPassword = sellerInfo[1];
+                    return storeSellerEmail;
                 }
             }
         } catch (Exception e) {

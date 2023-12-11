@@ -89,8 +89,6 @@ public class ServerThread extends Thread {
                             writeObject(oos, "Error: Password data missing");
                         } else if (clientRequest.getType() == null) {
                             writeObject(oos, "Error: Type data missing");
-                        } else if (clientRequest.getType() == null) {
-                            writeObject(oos, "Error: Type data missing");
                         } else {
                             logIn(oos, clientRequest);
                         }
@@ -211,10 +209,10 @@ public class ServerThread extends Thread {
                         getStores(oos);
                     case "getMessageLog": // clientRequest(Store/Recipient, CurrentUser) will return String[] of
                         // Messages According to the getMessages method of MessageLog
-                        if (clientRequest.getCurrentUser() == null) {
-                            writeObject(oos, "Error: CurrentUser data missing");
-                        } else if (clientRequest.getRecipient() == null && clientRequest.getStore() == null) {
-                            writeObject(oos, "Error: Store/Recipient Data missing");
+                        if (clientRequest.getEmail1() == null) {
+                            writeObject(oos, "Error: Email data missing");
+                        } else if (clientRequest.getEmail2() == null && clientRequest.getStore() == null) {
+                            writeObject(oos, "Error: Store/Email Data missing");
                         } else {
                             getMessageLog(oos, clientRequest);
                         }
@@ -241,16 +239,16 @@ public class ServerThread extends Thread {
 
     private void getMessageLog(ObjectOutputStream oos, RequestData requestData) {
         if (requestData.getStore() != null) {
-            Seller recipient = AccountsManager.getInstance().getSellerFromStore(requestData);
+            String recipient = AccountsManager.getInstance().getSellerFromStore(requestData);
             if (recipient == null) {
                 writeObject(oos, "Error: No Seller Found Matching Store given");
             } else {
-                writeObject(oos, MessageLog.getInstance().getMessages(recipient.getEmail(),
-                        requestData.getCurrentUser().getEmail()));
+                writeObject(oos, MessageLog.getInstance().getMessages(recipient,
+                        requestData.getEmail2()));
             }
         } else {
-            writeObject(oos, MessageLog.getInstance().getMessages(requestData.getRecipient().getEmail(),
-                    requestData.getCurrentUser().getEmail()));
+            writeObject(oos, MessageLog.getInstance().getMessages(requestData.getEmail1(),
+                    requestData.getEmail2()));
         }
     }
 
