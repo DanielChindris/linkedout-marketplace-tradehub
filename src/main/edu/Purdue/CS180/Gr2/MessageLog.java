@@ -47,6 +47,9 @@ public class MessageLog {
         File dir = new File("temp");
         if (!dir.exists()) {
             dir.mkdir();
+        }dir = new File("data/messages");
+        if (!dir.exists()) {
+            dir.mkdir();
         }
     }
 
