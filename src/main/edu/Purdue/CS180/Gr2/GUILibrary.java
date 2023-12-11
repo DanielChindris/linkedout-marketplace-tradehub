@@ -111,8 +111,12 @@ public class GUILibrary {
         JButton whoAreWeButton = new JButton("LOG IN INFO");
 
         JCheckBox customerCheckBox = new JCheckBox("Customer:");
-
         JCheckBox sellerCheckBox = new JCheckBox("Seller");
+
+        ButtonGroup typeButtonGroup = new ButtonGroup();
+
+        typeButtonGroup.add(customerCheckBox);
+        typeButtonGroup.add(sellerCheckBox);
 
         //Panels
         JPanel titlePanel = new JPanel();
