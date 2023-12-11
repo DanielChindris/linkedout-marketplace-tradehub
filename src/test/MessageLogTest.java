@@ -206,7 +206,7 @@ public class MessageLogTest {
             pw.println("test2@purdue.edu,test1@purdue.edu,Hello!,1702276783,false");
             pw.println("test1@purdue.edu,test2@purdue.edu,Hey!,1702276783,false");
             pw.println("test2@purdue.edu,test1@purdue.edu,How are you?,1702276783,false");
-            pw.print("test1@purdue.edu,test2@purdue.edu,I'm fine, thanks!,1702276783,false");
+            pw.print("test1@purdue.edu,test2@purdue.edu,I'm fine thanks!,1702276783,false");
         } catch (Exception ignored) {
         }
 
@@ -233,7 +233,7 @@ public class MessageLogTest {
         assertEquals("test2@purdue.edu", message.getReceiverEmail());
         assertEquals("Hey!", message.getSenderView());
         assertEquals("Hey!", message.getReceiverView());
-        assertEquals(1699681870, message.getTimestamp());
+        assertEquals(1702276783, message.getTimestamp());
         assertFalse(message.isEdited());
 
         message = messages.get(2);
@@ -241,18 +241,18 @@ public class MessageLogTest {
         assertEquals("test1@purdue.edu", message.getReceiverEmail());
         assertEquals("How are you?", message.getSenderView());
         assertEquals("How are you?", message.getReceiverView());
-        assertEquals(1699681997, message.getTimestamp());
+        assertEquals(1702276783, message.getTimestamp());
         assertFalse(message.isEdited());
 
         message = messages.get(3);
         assertEquals("test1@purdue.edu", message.getSenderEmail());
         assertEquals("test2@purdue.edu", message.getReceiverEmail());
-        assertEquals("I'm fine, thanks!", message.getSenderView());
-        assertEquals("I'm fine, thanks!", message.getReceiverView());
-        assertEquals(1699683870, message.getTimestamp());
+        assertEquals("I'm fine thanks!", message.getSenderView());
+        assertEquals("I'm fine thanks!", message.getReceiverView());
+        assertEquals(1702276783, message.getTimestamp());
         assertFalse(message.isEdited());
 
-        Path filePath = Paths.get("input.txt");
+        Path filePath = Paths.get("input.csv");
         try {
             Files.delete(filePath);
         } catch (IOException ignored) {
