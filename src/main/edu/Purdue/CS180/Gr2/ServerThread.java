@@ -89,6 +89,8 @@ public class ServerThread extends Thread {
                             writeObject(oos, "Error: Password data missing");
                         } else if (clientRequest.getType() == null) {
                             writeObject(oos, "Error: Type data missing");
+                        } else if (clientRequest.getType() == null) {
+                            writeObject(oos, "Error: Type data missing");
                         } else {
                             logIn(oos, clientRequest);
                         }
