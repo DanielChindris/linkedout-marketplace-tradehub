@@ -845,24 +845,84 @@ public class GUILibrary implements Runnable{
             public void actionPerformed(ActionEvent e) {
                 if (e.getSource() == searchSellersButton) {
 
+                    String[] testMessageLog = {"hello","hi", "What you up to?", "Nothing"};
+
                     String seller = JOptionPane.showInputDialog(null, "What is the Name of the Seller you are trying to contact?",
                             "LinkedOut - Search Customer", JOptionPane.QUESTION_MESSAGE);
                     System.out.println(seller);
 
-                    DefaultListModel searchModel = new DefaultListModel();
-                    searchModel.addElement(seller);
-                    JList foundSeller = new JList(searchModel);
+                    RequestData requestData1 = new RequestData();
+                    requestData1.setCommandType("ValidateEmail");
+                    requestData1.setEmail(seller);
 
-                    jLists[2] = foundSeller;
+                    try {
+                        send.writeObject(requestData1);
+                        send.flush();
+                        String receivedValidation = (String) receive.readObject();
+                        System.out.println(receivedValidation);
 
-                    viewPanel2.remove(jLists[0]);
-                    viewPanel2.remove(jLists[1]);
-                    viewPanel2.remove(statsPage);
-                    viewPanel2.remove(jLists[4]);
-                    viewPanel2.add(jLists[2]);
+                        if (receivedValidation.contains("Error: Email already in use!")) {
+                            DefaultListModel searchModel = new DefaultListModel();
+                            searchModel.addElement(seller);
+                            JList foundSeller = new JList(searchModel);
 
-                    customerMainDashBoard.revalidate();
-                    customerMainDashBoard.repaint();
+                            jLists[2] = foundSeller;
+                            recipientEmail = seller;
+
+                            if (jLists[0].getParent() == viewPanel2) {
+                                viewPanel2.remove(jLists[0]);
+                            } else if (jLists[1].getParent() == viewPanel2) {
+                                viewPanel2.remove(jLists[1]);
+                            } else if (jLists[4].getParent() == viewPanel2) {
+                                viewPanel2.remove(jLists[4]);
+                            } else if (statsPage.getParent() == viewPanel2) {
+                                viewPanel2.remove(statsPage);
+                            }
+                            viewPanel2.add(jLists[2]);
+
+                            RequestData requestData = new RequestData();
+                            requestData.setCommandType("getMessageLog");
+                            requestData.setEmail1(customerName);
+                            requestData.setEmail2(recipientEmail);
+                            try {
+                                send.writeObject(requestData);
+                                send.flush();
+                                String[] receivedMessageLog = (String[]) receive.readObject();
+                                System.out.println(receivedMessageLog);
+
+                                for (int i = 0; i < receivedMessageLog.length; i++) {
+                                    textArea.append(receivedMessageLog[i]);
+                                    textArea.append("\n\n");
+                                }
+
+
+                                /*
+                                for (int i = 0; i < testMessageLog.length; i++) {
+                                    textArea.append(testMessageLog[i]);
+                                    textArea.append("\n\n");
+                                }
+
+                                 */
+
+
+                            } catch (IOException ex) {
+                                throw new RuntimeException(ex);
+                            } catch (ClassNotFoundException ex) {
+                                throw new RuntimeException(ex);
+                            }
+
+                            customerMainDashBoard.revalidate();
+                            customerMainDashBoard.repaint();
+                        } else {
+                            JOptionPane.showMessageDialog(null, "Error, email doesn't already exist!",
+                                    "LinkedOut - Error", JOptionPane.INFORMATION_MESSAGE);
+                        }
+
+                    } catch (IOException ex) {
+                        throw new RuntimeException(ex);
+                    } catch (ClassNotFoundException ex) {
+                        throw new RuntimeException(ex);
+                    }
                     //return a request
                 }
             }
