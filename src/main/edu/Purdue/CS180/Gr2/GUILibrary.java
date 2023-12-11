@@ -1025,31 +1025,45 @@ public class GUILibrary implements Runnable{
         editButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 if (e.getSource() == editButton) {
-                    String oldMessage = JOptionPane.showInputDialog(null, "Enter the Message you want to Edit:",
-                            "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
-                    String newMessage = JOptionPane.showInputDialog(null, "Enter the new Message you want to send:",
-                            "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
-                    RequestData requestData = new RequestData();
-                    requestData.setCommandType("EditMessage");
-                    requestData.setNewMessage(newMessage);
-                    requestData.setOldMessage(oldMessage);
-                    requestData.setCustomer(new Customer(customerName, globalPassword));
-                    requestData.setSeller(new Seller(recipientEmail, recipientPassword));
-                    try {
-                        send.writeObject(requestData);
-                        send.flush();
-                        String receivedStats = (String) receive.readObject();
-                        System.out.println(receivedStats);
-                        statsPage.append(receivedStats);
-                    } catch (IOException ex) {
-                        throw new RuntimeException(ex);
-                    } catch (ClassNotFoundException ex) {
-                        throw new RuntimeException(ex);
-                    }
-                    JOptionPane.showMessageDialog(null, "Message Edited!",
-                            "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
-
-
+//                    if (!recipientEmail.isEmpty()) {
+                        String oldMessage = JOptionPane.showInputDialog(null, "Enter the Message you want to Edit:",
+                                "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
+                        String newMessage = JOptionPane.showInputDialog(null, "Enter the new Message you want to send:",
+                                "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
+                        RequestData requestData = new RequestData();
+                        requestData.setCommandType("EditMessage");
+                        requestData.setNewMessage(newMessage);
+                        requestData.setOldMessage(oldMessage);
+//                        requestData.setCurrentUser(new Customer(customerName, globalPassword));
+                        requestData.setEmail1(customerName);
+                        requestData.setEmail2("test2@purdue.edu");
+//                        requestData.setRecipient(new Seller(recipientEmail, recipientPassword));
+                        boolean edited = false;
+                        try {
+                            send.writeObject(requestData);
+                            send.flush();
+                            String response = (String) receive.readObject();
+                            System.out.println(response);
+                            if (response.contains("Success"))
+                                edited = true;
+//                        statsPage.append(receivedStats);
+                        } catch (IOException ex) {
+                            throw new RuntimeException(ex);
+                        } catch (ClassNotFoundException ex) {
+                            throw new RuntimeException(ex);
+                        }
+                        if (edited)
+                            JOptionPane.showMessageDialog(null, "Message Edited!",
+                                    "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
+                        else {
+                            JOptionPane.showMessageDialog(null, "Failed to Edit Message: please check that you entered " +
+                                            "your old message correctly!",
+                                    "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
+                        }
+//                    } else {
+//                        JOptionPane.showMessageDialog(null, "Please open a MessageLog first!",
+//                                "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
+//                    }
                     customerMainDashBoard.revalidate();
                     customerMainDashBoard.repaint();
                     //return a request
@@ -1065,27 +1079,42 @@ public class GUILibrary implements Runnable{
         deleteButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 if (e.getSource() == deleteButton) {
-                    String deletion = JOptionPane.showInputDialog(null, "Enter the Message you want to Delete:",
-                            "LinkedOut - Delete", JOptionPane.INFORMATION_MESSAGE);
-                    RequestData requestData = new RequestData();
-                    requestData.setCommandType("DeleteMessage");
-                    requestData.setMessage(deletion);
-                    requestData.setCustomer(new Customer(customerName, globalPassword));
-                    requestData.setSeller(new Seller(recipientEmail, recipientPassword));
-                    try {
-                        send.writeObject(requestData);
-                        send.flush();
-                        String receivedStats = (String) receive.readObject();
-                        System.out.println(receivedStats);
-                        statsPage.append(receivedStats);
-                    } catch (IOException ex) {
-                        throw new RuntimeException(ex);
-                    } catch (ClassNotFoundException ex) {
-                        throw new RuntimeException(ex);
-                    }
-                    JOptionPane.showMessageDialog(null, "Message Deleted!",
-                            "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
-
+//                    if (!recipientEmail.isEmpty()) {
+                        String deletion = JOptionPane.showInputDialog(null, "Enter the Message you want to Delete:",
+                                "LinkedOut - Delete", JOptionPane.INFORMATION_MESSAGE);
+                        RequestData requestData = new RequestData();
+                        requestData.setCommandType("DeleteMessage");
+                        requestData.setMessage(deletion);
+//                        requestData.setCurrentUser(new Customer(customerName, globalPassword));
+//                        requestData.setRecipient(new Seller(recipientEmail, recipientPassword));
+                    requestData.setEmail1(customerName);
+                    requestData.setEmail2("test2@purdue.edu");
+                        boolean deleted = false;
+                        try {
+                            send.writeObject(requestData);
+                            send.flush();
+                            String response = (String) receive.readObject();
+                            System.out.println(response);
+                            if (response.contains("Success"))
+                                deleted = true;
+//                            statsPage.append(receivedStats);
+                        } catch (IOException ex) {
+                            throw new RuntimeException(ex);
+                        } catch (ClassNotFoundException ex) {
+                            throw new RuntimeException(ex);
+                        }
+                        if (deleted) {
+                            JOptionPane.showMessageDialog(null, "Message Deleted!",
+                                    "LinkedOut - Delete", JOptionPane.INFORMATION_MESSAGE);
+                        } else {
+                            JOptionPane.showMessageDialog(null, "Message failed to be Deleted: Please check that you " +
+                                            "entered the message you want to delete correctly",
+                                    "LinkedOut - Delete", JOptionPane.INFORMATION_MESSAGE);
+                        }
+//                    } else {
+//                        JOptionPane.showMessageDialog(null, "Please open a MessageLog first!",
+//                                "LinkedOut - Delete", JOptionPane.INFORMATION_MESSAGE);
+//                    }
 
                     customerMainDashBoard.revalidate();
                     customerMainDashBoard.repaint();

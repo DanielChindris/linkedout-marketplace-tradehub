@@ -536,7 +536,7 @@ public class MessageLog {
                 JsonArrayBuilder messagesBuilder =
                         Json.createArrayBuilder(existingMessages);
                 messagesBuilder.remove(index);
-                messagesBuilder.add(messageBuilder.build());
+                messagesBuilder.add(index, messageBuilder.build());
                 JsonArray messages = messagesBuilder.build();
 
                 JsonObject updatedMessagesObject =
@@ -570,6 +570,7 @@ public class MessageLog {
     public boolean editMessage(String oldMessage, String newMessage,
                                String user1email, String user2email) {
         String fileName = locateFile(user1email, user2email);
+        getInstance().updateMessages();
 
         if (!checkIfMessageExists(user1email, user2email, oldMessage)) {
             return false;

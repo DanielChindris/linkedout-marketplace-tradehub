@@ -145,9 +145,9 @@ public class ServerThread extends Thread {
                         if (clientRequest.getMessage() == null) {
                             writeObject(oos, "Error: Message data missing");
                         } else if (clientRequest.getEmail1() == null) {
-                            writeObject(oos, "Error: Email data missing");
+                            writeObject(oos, "Error: Email1 data missing");
                         } else if (clientRequest.getEmail2() == null) {
-                            writeObject(oos, "Error: Email data missing");
+                            writeObject(oos, "Error: Email2 data missing");
                         } else {
                             deleteMessage(oos, clientRequest);
                         }
@@ -159,9 +159,9 @@ public class ServerThread extends Thread {
                         } else if (clientRequest.getNewMessage() == null) {
                             writeObject(oos, "Error: NewMessage data missing");
                         } else if (clientRequest.getEmail1() == null) {
-                            writeObject(oos, "Error: Email data missing");
+                            writeObject(oos, "Error: Email1 data missing");
                         } else if (clientRequest.getEmail2() == null) {
-                            writeObject(oos, "Error: Email data missing");
+                            writeObject(oos, "Error: Email2 data missing");
                         } else {
                             editMessage(oos, clientRequest);
                         }
@@ -207,6 +207,7 @@ public class ServerThread extends Thread {
                     case "getStores": //no need for a clientRequest here will return String Array of Stores
                         //If there are no stores, will return String Array of length 0
                         getStores(oos);
+                        break;
                     case "getMessageLog": // clientRequest(Store/Recipient, CurrentUser) will return String[] of
                         // Messages According to the getMessages method of MessageLog
                         if (clientRequest.getEmail1() == null) {
@@ -216,6 +217,7 @@ public class ServerThread extends Thread {
                         } else {
                             getMessageLog(oos, clientRequest);
                         }
+                        break;
                     case "createStore":
                         if (clientRequest.getSeller() == null) {
                             writeObject(oos, "Error: Seller data missing");
@@ -224,6 +226,7 @@ public class ServerThread extends Thread {
                         } else {
                             createStore(oos, clientRequest);
                         }
+                        break;
                 }
 
             } catch (Exception e) {
