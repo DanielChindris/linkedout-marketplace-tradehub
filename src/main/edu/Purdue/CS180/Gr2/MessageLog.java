@@ -852,7 +852,7 @@ public class MessageLog {
         synchronized (lock) {
             try (PrintWriter pw =
                          new PrintWriter(new FileOutputStream(fileName))) {
-                pw.println(user1email + "," + user2email + ",Message," +
+                pw.println( "SenderEmail" + ",ReceiverEmail" + ",Message," +
                         "Time," + "Edited");
 
                 for (Message message : messages) {
