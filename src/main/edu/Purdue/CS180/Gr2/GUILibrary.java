@@ -219,17 +219,17 @@ public class GUILibrary {
                     try {
                         send.writeObject(requestData1);
                         send.flush();
-                        String receivedEmailConfimrtaion = (String) receive.readObject();
-                        if (receivedEmailConfimrtaion.contains("Success")) {
+                        String receivedEmailConfirmation = (String) receive.readObject();
+                        if (receivedEmailConfirmation.contains("Success")) {
                             send.writeObject(requestData2);
                             send.flush();
-                            String receivedPasswordConfirmtaion = (String) receive.readObject();
-                            if (receivedPasswordConfirmtaion.contains("Success")) {
+                            String receivedPasswordConfirmation = (String) receive.readObject();
+                            if (receivedPasswordConfirmation.contains("Success")) {
                                 send.writeObject(requestData3);
                                 send.flush();
-                                String receivedSignUpConfimrtaion = (String) receive.readObject();
-                                if (receivedSignUpConfimrtaion.contains("Error")) {
-                                    JOptionPane.showMessageDialog(null, receivedSignUpConfimrtaion,
+                                String receivedSignUpConfirmation = (String) receive.readObject();
+                                if (receivedSignUpConfirmation.contains("Error")) {
+                                    JOptionPane.showMessageDialog(null, receivedSignUpConfirmation,
                                             "LinkedOut - ERROR", JOptionPane.INFORMATION_MESSAGE);
                                 } else {
                                     JOptionPane.showMessageDialog(null, "Account Sign Up Successful! Please enter your sign in " +
@@ -237,11 +237,11 @@ public class GUILibrary {
                                             "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
                                 }
                             } else {
-                                JOptionPane.showMessageDialog(null, receivedPasswordConfirmtaion,
+                                JOptionPane.showMessageDialog(null, receivedPasswordConfirmation,
                                         "LinkedOut - ERROR", JOptionPane.INFORMATION_MESSAGE);
                             }
                         } else {
-                            JOptionPane.showMessageDialog(null, receivedEmailConfimrtaion,
+                            JOptionPane.showMessageDialog(null, receivedEmailConfirmation,
                                     "LinkedOut - ERROR", JOptionPane.INFORMATION_MESSAGE);
                         }
                     } catch (IOException ex) {
@@ -281,9 +281,9 @@ public class GUILibrary {
                     try {
                         send.writeObject(requestData3);
                         send.flush();
-                        String receivedSignUpConfimrtaion = (String) receive.readObject();
-                        if (receivedSignUpConfimrtaion.contains("Error")) {
-                            JOptionPane.showMessageDialog(null, receivedSignUpConfimrtaion,
+                        String receivedSignUpConfirmation = (String) receive.readObject();
+                        if (receivedSignUpConfirmation.contains("Error")) {
+                            JOptionPane.showMessageDialog(null, receivedSignUpConfirmation,
                                     "LinkedOut - ERROR", JOptionPane.INFORMATION_MESSAGE);
                         } else {
                             showCustomerMainDashBoardPage(email);
@@ -591,8 +591,8 @@ public class GUILibrary {
                         try {
                             send.writeObject(requestData1);
                             send.flush();
-                            String receivedEmailChangeConfimrtaion = (String) receive.readObject();
-                            System.out.println(receivedEmailChangeConfimrtaion);
+                            String receivedEmailChangeConfirmation = (String) receive.readObject();
+                            System.out.println(receivedEmailChangeConfirmation);
                         } catch (IOException ex) {
                             throw new RuntimeException(ex);
                         } catch (ClassNotFoundException ex) {
@@ -610,8 +610,8 @@ public class GUILibrary {
                         try {
                             send.writeObject(requestData1);
                             send.flush();
-                            String receivedEmailChangeConfimrtaion = (String) receive.readObject();
-                            System.out.println(receivedEmailChangeConfimrtaion);
+                            String receivedEmailChangeConfirmation = (String) receive.readObject();
+                            System.out.println(receivedEmailChangeConfirmation);
                         } catch (IOException ex) {
                             throw new RuntimeException(ex);
                         } catch (ClassNotFoundException ex) {
@@ -633,8 +633,8 @@ public class GUILibrary {
                         try {
                             send.writeObject(requestData1);
                             send.flush();
-                            String receivedEmailChangeConfimrtaion = (String) receive.readObject();
-                            System.out.println(receivedEmailChangeConfimrtaion);
+                            String receivedEmailChangeConfirmation = (String) receive.readObject();
+                            System.out.println(receivedEmailChangeConfirmation);
                         } catch (IOException ex) {
                             throw new RuntimeException(ex);
                         } catch (ClassNotFoundException ex) {
@@ -1029,7 +1029,7 @@ public class GUILibrary {
                     JFileChooser fileChooser = new JFileChooser();
 
                     fileChooser.setDialogTitle("Choose a File");
-                    int value = fileChooser.showOpenDialog(null);  // 0 if file is oopened 1 if dialogue is cancelled
+                    int value = fileChooser.showOpenDialog(null);  // 0 if file is opened 1 if dialogue is cancelled
                     System.out.println(value);
 
                     File file = fileChooser.getSelectedFile();
