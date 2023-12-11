@@ -742,7 +742,7 @@ public class GUILibrary implements Runnable{
                     JOptionPane.showMessageDialog(null, "All of the stores are now viewable " +
                                      "in the \"View\" panel. Please select a store within the \"View\" panel.",
                             "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
-                    //ArrayList<String> listOfStores = new ArrayList<String>();
+
 
                     RequestData requestData1 = new RequestData();
                     requestData1.setCommandType("getStores");
@@ -752,40 +752,46 @@ public class GUILibrary implements Runnable{
                         send.flush();
                         //ArrayList<String> receivedStoresList = (ArrayList<String>) receive.readObject();
                         ArrayList<String> receivedStoresList = (ArrayList<String>) receive.readObject();
-                        System.out.println(receivedStoresList);
+                        System.out.println(receive.readObject());
+                        //System.out.println(receivedStoresList);
+
+                        for (int i = 0; i < receivedStoresList.size(); i++) {
+                            listOfStores.add(receivedStoresList.get(i));
+                        }
+
+                        DefaultListModel storesModel = new DefaultListModel();
+                        for (int i = 0; i < receivedStoresList.size(); i++) {
+                            storesModel.addElement(listOfStores.get(i));
+                        }
+
+
+
+                        JList newViewStoresList = new JList(storesModel);
+                        newViewStoresList.setFont(new Font("Serif", Font.BOLD,15));
+                        newViewStoresList.setBackground(new Color(132, 192, 245));
+
+
+
+                        jLists[1] = newViewStoresList;
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
                     } catch (ClassNotFoundException ex) {
                         throw new RuntimeException(ex);
                     }
 
-                    /*
-                    DefaultListModel storesModel = new DefaultListModel();
-                    for (int i = 0; i < listOfStores.size(); i++) {
-                        storesModel.addElement(listOfStores.get(i));
+                    if (jLists[0].getParent() == viewPanel2) {
+                        viewPanel2.remove(jLists[0]);
+                    } else if (jLists[4].getParent() == viewPanel2) {
+                        viewPanel2.remove(jLists[4]);
+                    } else if (jLists[2].getParent() == viewPanel2) {
+                        viewPanel2.remove(jLists[2]);
+                    } else if (statsPage.getParent() == viewPanel2) {
+                        viewPanel2.remove(statsPage);
                     }
+                    viewPanel2.add(jLists[1]);
 
-                    JList viewStoresList = new JList(storesModel);
-                    viewStoresList.setFont(new Font("Serif", Font.BOLD,15));
-                    viewStoresList.setBackground(new Color(132, 192, 245));
 
-                     */
-
-                    ArrayList<String> listOfStores = new ArrayList<String>();
-                    for (int i = 0; i < 5; i++) {
-                        listOfStores.add("Big Store");
-                    }
-
-                    DefaultListModel storesModel = new DefaultListModel();
-                    for (int i = 0; i < listOfStores.size(); i++) {
-                        storesModel.addElement(listOfStores.get(i));
-                    }
-
-                    JList newViewStoresList = new JList(storesModel);
-                    newViewStoresList.setFont(new Font("Serif", Font.BOLD,15));
-                    newViewStoresList.setBackground(new Color(132, 192, 245));
-
-                    viewPanel2.remove(jLists[0]);
+                    //viewPanel2.remove(jLists[0]);
                     //viewPanel2.remove(jLists[2]);
                     //viewPanel2.remove(statsPage);
                     //viewPanel2.remove(jLists[4]);
