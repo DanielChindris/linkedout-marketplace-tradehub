@@ -225,8 +225,8 @@ public class MessageLog {
             //my stuff
             File tempStat = new File("data" + "\\tempStats.csv");
             PrintWriter statWriter = new PrintWriter(new FileWriter(tempStat,true));
-            File oldStat = new File("data\\" + receiver.getEmail() + "stats" +
-                                            ".csv");
+            File oldStat = new File("data\\" + receiver.getEmail() + "stats.csv");
+
             BufferedReader br = new BufferedReader(new FileReader(oldStat));
             boolean noStore = true;
             // go through seller's stores
@@ -274,11 +274,18 @@ public class MessageLog {
             }
             statWriter.close();
             br.close();
+            System.out.println("does oldstat file exist: "+oldStat.exists());
+            System.out.println("oldFile: "+oldStat.toString());
+            System.out.println("Newfile: "+ tempStat.toString());
+
             boolean thing = oldStat.delete();
             boolean thing23 = tempStat.renameTo(oldStat);
 
-            System.out.println(thing);
-            System.out.println(thing23);
+            System.out.println("Does oldstat exist after being deleted: "+thing);
+            System.out.println("Was tempstat renamed after oldstat was deleted"+thing23);
+            System.out.println(oldStat.exists());
+            System.out.println("Newfile: "+ tempStat.toString());
+            System.out.println("oldFile: "+oldStat.toString());
             // goes through the message to adjust the occurrences of each word in the store messagelog
 
             String[] words = msg.split(" "); // gets each word in the message
@@ -340,6 +347,8 @@ public class MessageLog {
             thing23 = tempWord.renameTo(oldWord);
             System.out.println(thing);
             System.out.println(thing23);
+            System.out.println("Newfile: "+ tempWord.toString());
+            System.out.println("oldFile: "+oldWord.toString());
             // creates customer csv
             File tempCustomer = new File("data" + "\\tempCustomer.csv");
             PrintWriter customerWriter =
@@ -434,14 +443,16 @@ public class MessageLog {
             File oldWord = new File("data\\" + store + "words.csv");
             File oldStore = new File("data\\" + "store" + ".csv");
             System.out.println("there were no store files");
-            fe.printStackTrace();
+            //fe.printStackTrace();
             try {
                 oldCustomer.createNewFile();
                 oldStat.createNewFile();
                 oldWord.createNewFile();
                 oldStore.createNewFile();
-            } catch (IOException e) {
-                e.printStackTrace();
+                sendMessage(msg,sender,receiver,store);
+            } catch (Exception e) {
+                System.out.println("something bad happened");
+                //e.printStackTrace();
             }
         }
         catch (Exception e) {
