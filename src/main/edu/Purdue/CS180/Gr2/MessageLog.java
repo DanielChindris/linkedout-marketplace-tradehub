@@ -598,7 +598,7 @@ public class MessageLog {
                 JsonArrayBuilder messagesBuilder =
                         Json.createArrayBuilder(existingMessages);
                 messagesBuilder.remove(index);
-                messagesBuilder.add(messageBuilder.build());
+                messagesBuilder.add(index, messageBuilder.build());
                 JsonArray messages = messagesBuilder.build();
 
                 JsonObject updatedMessagesObject =
