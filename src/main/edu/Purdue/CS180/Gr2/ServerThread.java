@@ -49,7 +49,7 @@ public class ServerThread extends Thread {
 
                             if (clientRequest.getEmail().length() < 3) {
                                 writeObject(oos, "Error: Email is Too Short");
-                            } else if (clientRequest.getEmail().length() > 14) {
+                            } else if (clientRequest.getEmail().length() > 20) {
                                 writeObject(oos, "Error: Email is Too Long");
                             /*} else if (!matcher.matches()) {
                                 writeObject(oos, "Error: Email is Valid");
@@ -332,9 +332,6 @@ public class ServerThread extends Thread {
                     requestData.getSeller(), requestData.getStore()));
         }
         else{
-            //TODO: might not need if statements if overloading comes into play:
-            // param= string message, Seller, Customer vs
-            // string message, Customer, Seller
             if(requestData.getType().equalsIgnoreCase("customer")) {
                 writeObject(oos, MessageLog.getInstance().sendMessage(requestData.getMessage(),
                         requestData.getCustomer(), requestData.getSeller()));
