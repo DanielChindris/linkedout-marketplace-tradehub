@@ -307,7 +307,7 @@ public class MessageLogTest {
         try {
             String content = Files.readString(path);
 
-            assertEquals(("test1@purdue.edu,test2@purdue.edu,Message,Time," + "Edited\r\n" +
+            assertEquals(("SenderEmail,ReceiverEmail,Message,Time," + "Edited\r\n" +
                     "test2@purdue.edu,test1@purdue.edu,Hello!," + timestamp + ",false\r\n" +
                     "test1@purdue.edu,test2@purdue.edu,Hey!," + timestamp + ",false\r\n" +
                     "test2@purdue.edu,test1@purdue.edu,How are you?," + timestamp + ",false\r\n" +
