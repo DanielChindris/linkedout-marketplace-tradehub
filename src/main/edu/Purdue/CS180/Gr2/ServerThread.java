@@ -13,6 +13,8 @@ import java.net.Socket;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+
+//CURRENT VERSION
 public class ServerThread extends Thread {
 
     protected Socket socket;
@@ -49,8 +51,10 @@ public class ServerThread extends Thread {
                                 writeObject(oos, "Error: Email is Too Short");
                             } else if (clientRequest.getEmail().length() > 14) {
                                 writeObject(oos, "Error: Email is Too Long");
-                            } else if (!matcher.matches()) {
-                                writeObject(oos, "Error: Email is Invalid");
+                            /*} else if (!matcher.matches()) {
+                                writeObject(oos, "Error: Email is Valid");
+
+                             */
                             } else {
                                 validateEmail(oos, clientRequest);
                             }
