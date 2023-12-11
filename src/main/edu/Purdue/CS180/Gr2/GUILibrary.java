@@ -1014,6 +1014,7 @@ public class GUILibrary {
                     requestData.setCommandType("ImportMessages");
                     requestData.setCustomer(new Customer(customerName, globalPassword));
                     requestData.setSeller(new Seller(recipientEmail, recipientPassword));
+                    requestData.setFilename(file.getAbsolutePath());
                     try {
                         send.writeObject(requestData);
                         send.flush();
