@@ -227,6 +227,9 @@ public class ServerThread extends Thread {
                             createStore(oos, clientRequest);
                         }
                         break;
+                    case "getCustomers":
+                        getCustomers(oos);
+                        break;
                 }
 
             } catch (Exception e) {
@@ -234,6 +237,10 @@ public class ServerThread extends Thread {
                 return;
             }
         }
+    }
+
+    private void getCustomers(ObjectOutputStream oos) {
+        writeObject(oos, AccountsManager.getInstance().getCustomers());
     }
 
     private void createStore(ObjectOutputStream oos, RequestData requestData) {

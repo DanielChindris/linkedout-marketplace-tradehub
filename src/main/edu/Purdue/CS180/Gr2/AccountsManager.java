@@ -278,5 +278,28 @@ public class AccountsManager {
                 + "'s stores";
     }
 
+    public synchronized ArrayList<String> getCustomers() {
+        ArrayList<String> allCurrentCustomers = new ArrayList<>();
+        String customerEmail = "";
+        String customerPassword = "";
+        boolean noCustomers = true;
+
+//        System.out.println("Here are all of the Customers in the Marketplace:");
+        try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+            String next;
+            while ((next = acr.readLine()) != null) {
+                String[] sellerInfo = next.split(",");
+                if (sellerInfo[2].equals("Customer")) {
+//                    System.out.println(sellerInfo[0]);
+                    allCurrentCustomers.add(sellerInfo[0]);
+                }
+            }
+            return allCurrentCustomers;
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return new ArrayList<>();
+    }
+
 
 }
