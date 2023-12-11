@@ -111,8 +111,12 @@ public class GUILibrary {
         JButton whoAreWeButton = new JButton("LOG IN INFO");
 
         JCheckBox customerCheckBox = new JCheckBox("Customer:");
-
         JCheckBox sellerCheckBox = new JCheckBox("Seller");
+
+        ButtonGroup typeButtonGroup = new ButtonGroup();
+
+        typeButtonGroup.add(customerCheckBox);
+        typeButtonGroup.add(sellerCheckBox);
 
         //Panels
         JPanel titlePanel = new JPanel();
@@ -215,17 +219,17 @@ public class GUILibrary {
                     try {
                         send.writeObject(requestData1);
                         send.flush();
-                        String receivedEmailConfimrtaion = (String) receive.readObject();
-                        if (receivedEmailConfimrtaion.contains("Success")) {
+                        String receivedEmailConfirmation = (String) receive.readObject();
+                        if (receivedEmailConfirmation.contains("Success")) {
                             send.writeObject(requestData2);
                             send.flush();
-                            String receivedPasswordConfirmtaion = (String) receive.readObject();
-                            if (receivedPasswordConfirmtaion.contains("Success")) {
+                            String receivedPasswordConfirmation = (String) receive.readObject();
+                            if (receivedPasswordConfirmation.contains("Success")) {
                                 send.writeObject(requestData3);
                                 send.flush();
-                                String receivedSignUpConfimrtaion = (String) receive.readObject();
-                                if (receivedSignUpConfimrtaion.contains("Error")) {
-                                    JOptionPane.showMessageDialog(null, receivedSignUpConfimrtaion,
+                                String receivedSignUpConfirmation = (String) receive.readObject();
+                                if (receivedSignUpConfirmation.contains("Error")) {
+                                    JOptionPane.showMessageDialog(null, receivedSignUpConfirmation,
                                             "LinkedOut - ERROR", JOptionPane.INFORMATION_MESSAGE);
                                 } else {
                                     JOptionPane.showMessageDialog(null, "Account Sign Up Successful! Please enter your sign in " +
@@ -233,16 +237,14 @@ public class GUILibrary {
                                             "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
                                 }
                             } else {
-                                JOptionPane.showMessageDialog(null, receivedPasswordConfirmtaion,
+                                JOptionPane.showMessageDialog(null, receivedPasswordConfirmation,
                                         "LinkedOut - ERROR", JOptionPane.INFORMATION_MESSAGE);
                             }
                         } else {
-                            JOptionPane.showMessageDialog(null, receivedEmailConfimrtaion,
+                            JOptionPane.showMessageDialog(null, receivedEmailConfirmation,
                                     "LinkedOut - ERROR", JOptionPane.INFORMATION_MESSAGE);
                         }
-                    } catch (IOException ex) {
-                        throw new RuntimeException(ex);
-                    } catch (ClassNotFoundException ex) {
+                    } catch (IOException | ClassNotFoundException ex) {
                         throw new RuntimeException(ex);
                     }
                 }
@@ -277,9 +279,9 @@ public class GUILibrary {
                     try {
                         send.writeObject(requestData3);
                         send.flush();
-                        String receivedSignUpConfimrtaion = (String) receive.readObject();
-                        if (receivedSignUpConfimrtaion.contains("Error")) {
-                            JOptionPane.showMessageDialog(null, receivedSignUpConfimrtaion,
+                        String receivedSignUpConfirmation = (String) receive.readObject();
+                        if (receivedSignUpConfirmation.contains("Error")) {
+                            JOptionPane.showMessageDialog(null, receivedSignUpConfirmation,
                                     "LinkedOut - ERROR", JOptionPane.INFORMATION_MESSAGE);
                         } else {
                             showCustomerMainDashBoardPage(email);
@@ -287,9 +289,7 @@ public class GUILibrary {
                                     "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
                             logInMenu.dispose();
                         }
-                    } catch (IOException ex) {
-                        throw new RuntimeException(ex);
-                    } catch (ClassNotFoundException ex) {
+                    } catch (IOException | ClassNotFoundException ex) {
                         throw new RuntimeException(ex);
                     }
                 }
@@ -552,9 +552,7 @@ public class GUILibrary {
                         send.flush();
                         String receivedStoresList = (String) receive.readObject();
                         System.out.println(receivedStoresList);
-                    } catch (IOException ex) {
-                        throw new RuntimeException(ex);
-                    } catch (ClassNotFoundException ex) {
+                    } catch (IOException | ClassNotFoundException ex) {
                         throw new RuntimeException(ex);
                     }
 
@@ -587,11 +585,9 @@ public class GUILibrary {
                         try {
                             send.writeObject(requestData1);
                             send.flush();
-                            String receivedEmailChangeConfimrtaion = (String) receive.readObject();
-                            System.out.println(receivedEmailChangeConfimrtaion);
-                        } catch (IOException ex) {
-                            throw new RuntimeException(ex);
-                        } catch (ClassNotFoundException ex) {
+                            String receivedEmailChangeConfirmation = (String) receive.readObject();
+                            System.out.println(receivedEmailChangeConfirmation);
+                        } catch (IOException | ClassNotFoundException ex) {
                             throw new RuntimeException(ex);
                         }
                     } else if (selectedItem.toString().equals("2. Change Password")) {
@@ -606,11 +602,9 @@ public class GUILibrary {
                         try {
                             send.writeObject(requestData1);
                             send.flush();
-                            String receivedEmailChangeConfimrtaion = (String) receive.readObject();
-                            System.out.println(receivedEmailChangeConfimrtaion);
-                        } catch (IOException ex) {
-                            throw new RuntimeException(ex);
-                        } catch (ClassNotFoundException ex) {
+                            String receivedEmailChangeConfirmation = (String) receive.readObject();
+                            System.out.println(receivedEmailChangeConfirmation);
+                        } catch (IOException | ClassNotFoundException ex) {
                             throw new RuntimeException(ex);
                         }
                     } else if (selectedItem.toString().equals("3. Delete Account")) {
@@ -629,11 +623,9 @@ public class GUILibrary {
                         try {
                             send.writeObject(requestData1);
                             send.flush();
-                            String receivedEmailChangeConfimrtaion = (String) receive.readObject();
-                            System.out.println(receivedEmailChangeConfimrtaion);
-                        } catch (IOException ex) {
-                            throw new RuntimeException(ex);
-                        } catch (ClassNotFoundException ex) {
+                            String receivedEmailChangeConfirmation = (String) receive.readObject();
+                            System.out.println(receivedEmailChangeConfirmation);
+                        } catch (IOException | ClassNotFoundException ex) {
                             throw new RuntimeException(ex);
                         }
                     }
@@ -694,9 +686,7 @@ public class GUILibrary {
                         //ArrayList<String> receivedStoresList = (ArrayList<String>) receive.readObject();
                         ArrayList<String> receivedStoresList = (ArrayList<String>) receive.readObject();
                         System.out.println(receivedStoresList);
-                    } catch (IOException ex) {
-                        throw new RuntimeException(ex);
-                    } catch (ClassNotFoundException ex) {
+                    } catch (IOException | ClassNotFoundException ex) {
                         throw new RuntimeException(ex);
                     }
 
@@ -784,9 +774,7 @@ public class GUILibrary {
                         String receivedStats = (String) receive.readObject();
                         System.out.println(receivedStats);
                         statsPage.append(receivedStats);
-                    } catch (IOException ex) {
-                        throw new RuntimeException(ex);
-                    } catch (ClassNotFoundException ex) {
+                    } catch (IOException | ClassNotFoundException ex) {
                         throw new RuntimeException(ex);
                     }
 
@@ -925,9 +913,7 @@ public class GUILibrary {
                         String receivedStats = (String) receive.readObject();
                         System.out.println(receivedStats);
                         statsPage.append(receivedStats);
-                    } catch (IOException ex) {
-                        throw new RuntimeException(ex);
-                    } catch (ClassNotFoundException ex) {
+                    } catch (IOException | ClassNotFoundException ex) {
                         throw new RuntimeException(ex);
                     }
                     JOptionPane.showMessageDialog(null, "Message Edited!",
@@ -962,9 +948,7 @@ public class GUILibrary {
                         String receivedStats = (String) receive.readObject();
                         System.out.println(receivedStats);
                         statsPage.append(receivedStats);
-                    } catch (IOException ex) {
-                        throw new RuntimeException(ex);
-                    } catch (ClassNotFoundException ex) {
+                    } catch (IOException | ClassNotFoundException ex) {
                         throw new RuntimeException(ex);
                     }
                     JOptionPane.showMessageDialog(null, "Message Deleted!",
@@ -983,34 +967,29 @@ public class GUILibrary {
         exportButton.setPreferredSize(new Dimension(200, 70));
         exportButton.setFont(new Font("Serif", Font.ITALIC, 25));
 
-        exportButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                if (e.getSource() == exportButton) {
-                   JOptionPane.showMessageDialog(null, "Exporting the Conversation to .txt...",
-                            "LinkedOut - Delete", JOptionPane.INFORMATION_MESSAGE);
-                    RequestData requestData = new RequestData();
-                    requestData.setCommandType("ExportMessages");
-                    requestData.setEmail(customerName);
-                    requestData.setRecipient(new Seller(recipientEmail, recipientPassword));
-                    try {
-                        send.writeObject(requestData);
-                        send.flush();
-                        String receivedStats = (String) receive.readObject();
-                        System.out.println(receivedStats);
-                        statsPage.append(receivedStats);
-                    } catch (IOException ex) {
-                        throw new RuntimeException(ex);
-                    } catch (ClassNotFoundException ex) {
-                        throw new RuntimeException(ex);
-                    }
-                    JOptionPane.showMessageDialog(null, "Message Deleted!",
-                            "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
+        exportButton.addActionListener(e -> {
+            if (e.getSource() == exportButton) {
+               JOptionPane.showMessageDialog(null, "Exporting the Conversation to .txt...",
+                        "LinkedOut - Export", JOptionPane.INFORMATION_MESSAGE);
+                RequestData requestData = new RequestData();
+                requestData.setCommandType("ExportMessages");
+                requestData.setEmail(customerName);
+                requestData.setRecipient(new Seller(recipientEmail, recipientPassword));
 
+                try {
+                    send.writeObject(requestData);
+                    send.flush();
 
-                    customerMainDashBoard.revalidate();
-                    customerMainDashBoard.repaint();
-                    //return a request
+                    String result = (String) receive.readObject();
+                    System.out.println(result);
+
+                    JOptionPane.showMessageDialog(null, result,
+                            "LinkedOut - Export", JOptionPane.INFORMATION_MESSAGE);
+                } catch (IOException | ClassNotFoundException ex) {
+                    throw new RuntimeException(ex);
                 }
+                customerMainDashBoard.revalidate();
+                customerMainDashBoard.repaint();
             }
         });
 
@@ -1025,7 +1004,7 @@ public class GUILibrary {
                     JFileChooser fileChooser = new JFileChooser();
 
                     fileChooser.setDialogTitle("Choose a File");
-                    int value = fileChooser.showOpenDialog(null);  // 0 if file is oopened 1 if dialogue is cancelled
+                    int value = fileChooser.showOpenDialog(null);  // 0 if file is opened 1 if dialogue is cancelled
                     System.out.println(value);
 
                     File file = fileChooser.getSelectedFile();
@@ -1041,9 +1020,7 @@ public class GUILibrary {
                         String receivedStats = (String) receive.readObject();
                         System.out.println(receivedStats);
                         statsPage.append(receivedStats);
-                    } catch (IOException ex) {
-                        throw new RuntimeException(ex);
-                    } catch (ClassNotFoundException ex) {
+                    } catch (IOException | ClassNotFoundException ex) {
                         throw new RuntimeException(ex);
                     }
                     JOptionPane.showMessageDialog(null, "Message Deleted!",
@@ -1143,7 +1120,7 @@ public class GUILibrary {
     }
 
     //SELLER VIEW
-    public static void showSellerMainDashBoardPage() {
+    public static void showSellerMainDashBoardPage(String sellerName) {
 
     }
 
