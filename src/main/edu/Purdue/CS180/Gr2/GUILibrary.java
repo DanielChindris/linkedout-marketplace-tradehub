@@ -1,5 +1,6 @@
 package edu.Purdue.CS180.Gr2;
 
+import edu.Purdue.CS180.Gr2.data.Account;
 import edu.Purdue.CS180.Gr2.data.Customer;
 import edu.Purdue.CS180.Gr2.data.RequestData;
 import edu.Purdue.CS180.Gr2.data.Seller;
@@ -17,7 +18,7 @@ import java.util.Arrays;
 
 import static java.awt.AWTEventMulticaster.add;
 
-//CURRENT VERSION
+//CURRENT VERSION 2.0
 public class GUILibrary implements Runnable{
     //Fields
 
@@ -388,7 +389,7 @@ public class GUILibrary implements Runnable{
         //Labels
         JLabel welcomeLabel = new JLabel("Welcome: " + customerName + "!");
         welcomeLabel.setFont(new Font("Serif", Font.ITALIC,15));
-        JLabel conversationLabel = new JLabel("Conversation with: " + "bob");
+        JLabel conversationLabel = new JLabel("Conversation with: " + recipientEmail);
         conversationLabel.setFont(new Font("DialogInput", Font.PLAIN,15));
         JLabel mainFunctionsLabel = new JLabel("  Main Functions & Settings:");
         mainFunctionsLabel.setFont(new Font("Monospaced", Font.BOLD, 10));
@@ -407,6 +408,8 @@ public class GUILibrary implements Runnable{
         textArea.setFont(new Font("Times New Roman", Font.PLAIN,15));
         JTextArea statsPage = new JTextArea();
         statsPage.setBackground(new Color(132, 192, 245));
+
+        textArea.setEditable(false);
 
         //Scroll Bar
         JScrollPane scrollPane = new JScrollPane(textArea);
@@ -560,19 +563,20 @@ public class GUILibrary implements Runnable{
         introList.setFont(new Font("Serif", Font.BOLD,15));
         introList.setBackground(new Color(132, 192, 245));
 
+
         ArrayList<String> listOfStores = new ArrayList<String>();
-        for (int i = 0; i < 5; i++) {
-            listOfStores.add("Big Store");
-        }
+        listOfStores.add("All Stores Here:");
 
         DefaultListModel storesModel = new DefaultListModel();
-        for (int i = 0; i < listOfStores.size(); i++) {
+        for (int i = 0; i < storesModel.size(); i++) {
             storesModel.addElement(listOfStores.get(i));
         }
 
         JList viewStoresList = new JList(storesModel);
         viewStoresList.setFont(new Font("Serif", Font.BOLD,15));
         viewStoresList.setBackground(new Color(132, 192, 245));
+
+
 
 
         //JList viewStoresList = null;
@@ -747,6 +751,7 @@ public class GUILibrary implements Runnable{
                     RequestData requestData1 = new RequestData();
                     requestData1.setCommandType("getStores");
 
+
                     try {
                         send.writeObject(requestData1);
                         send.flush();
@@ -795,8 +800,7 @@ public class GUILibrary implements Runnable{
                     //viewPanel2.remove(jLists[2]);
                     //viewPanel2.remove(statsPage);
                     //viewPanel2.remove(jLists[4]);
-                    viewPanel2.add(jLists[1]);
-
+                    //viewPanel2.add(jLists[1]);
 
 
                     customerMainDashBoard.revalidate();
@@ -835,6 +839,7 @@ public class GUILibrary implements Runnable{
             }
         };
         viewStoresList.addMouseListener(mouseListener);
+
 
 
         JButton searchSellersButton = new JButton("Search Seller");
@@ -895,16 +900,6 @@ public class GUILibrary implements Runnable{
                                     textArea.append("\n\n");
                                 }
 
-
-                                /*
-                                for (int i = 0; i < testMessageLog.length; i++) {
-                                    textArea.append(testMessageLog[i]);
-                                    textArea.append("\n\n");
-                                }
-
-                                 */
-
-
                             } catch (IOException ex) {
                                 throw new RuntimeException(ex);
                             } catch (ClassNotFoundException ex) {
@@ -960,11 +955,25 @@ public class GUILibrary implements Runnable{
 
                     //jLists[3] = statsPage;
 
+                    if (jLists[0].getParent() == viewPanel2) {
+                        viewPanel2.remove(jLists[0]);
+                    } else if (jLists[1].getParent() == viewPanel2) {
+                        viewPanel2.remove(jLists[1]);
+                    } else if (jLists[2].getParent() == viewPanel2) {
+                        viewPanel2.remove(jLists[2]);
+                    } else if (jLists[4].getParent() == viewPanel2) {
+                        viewPanel2.remove(jLists[4]);
+                    }
+                    viewPanel2.add(statsPage);
+
+                    /*
                     viewPanel2.remove(jLists[0]);
                     viewPanel2.remove(jLists[1]);
                     viewPanel2.remove(jLists[2]);
                     viewPanel2.remove(jLists[4]);
                     viewPanel2.add(statsPage);
+
+                     */
 
                     customerMainDashBoard.revalidate();
                     customerMainDashBoard.repaint();
@@ -987,10 +996,15 @@ public class GUILibrary implements Runnable{
                                     "in the \"View\" panel. Please select an option within the \"View\" panel.",
                             "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
 
-                    viewPanel2.remove(jLists[0]);
-                    viewPanel2.remove(jLists[1]);
-                    viewPanel2.remove(jLists[2]);
-                    viewPanel2.remove(statsPage);
+                    if (jLists[0].getParent() == viewPanel2) {
+                        viewPanel2.remove(jLists[0]);
+                    } else if (jLists[1].getParent() == viewPanel2) {
+                        viewPanel2.remove(jLists[1]);
+                    } else if (jLists[2].getParent() == viewPanel2) {
+                        viewPanel2.remove(jLists[2]);
+                    } else if (statsPage.getParent() == viewPanel2) {
+                        viewPanel2.remove(statsPage);
+                    }
                     viewPanel2.add(jLists[4]);
 
                     customerMainDashBoard.revalidate();
@@ -1054,7 +1068,7 @@ public class GUILibrary implements Runnable{
                     requestData.setSeller(new Seller(recipientEmail, recipientPassword));
                     String getTextField = textField.getText();
                     textArea.append(getTextField + "\n\n");
-                    /*
+
                     try {
                         send.writeObject(requestData);
                         send.flush();
@@ -1070,7 +1084,7 @@ public class GUILibrary implements Runnable{
                             "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
 
 
-                     */
+
                     customerMainDashBoard.revalidate();
                     customerMainDashBoard.repaint();
                     //return a request
