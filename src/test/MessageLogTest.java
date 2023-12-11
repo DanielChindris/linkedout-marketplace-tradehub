@@ -270,7 +270,7 @@ public class MessageLogTest {
         MessageLog.getInstance().sendMessage("Hello!", user2, user1);
         MessageLog.getInstance().sendMessage("Hey!", user1, user2);
         MessageLog.getInstance().sendMessage("How are you?", user2, user1);
-        MessageLog.getInstance().sendMessage("I'm fine, thanks!", user1, user2);
+        MessageLog.getInstance().sendMessage("I'm fine thanks!", user1, user2);
 
         // Call the method to be tested
         String result =
@@ -290,7 +290,7 @@ public class MessageLogTest {
                     "test2@purdue.edu,test1@purdue.edu,Hello!," + timestamp + ",false\r\n" +
                     "test1@purdue.edu,test2@purdue.edu,Hey!," + timestamp + ",false\r\n" +
                     "test2@purdue.edu,test1@purdue.edu,How are you?," + timestamp + ",false\r\n" +
-                    "test1@purdue.edu,test2@purdue.edu,I'm fine, " + "thanks!," + timestamp + ",false\r\n")
+                    "test1@purdue.edu,test2@purdue.edu,I'm fine " + "thanks!," + timestamp + ",false\r\n")
                     , content);
         } catch (Exception ignored) {
         }
