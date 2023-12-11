@@ -11,7 +11,7 @@ import edu.Purdue.CS180.Gr2.MessageLog;
  * @version 11/13/23
  */
 
-public class Seller extends Account {
+public class Seller extends Account implements Serializable{
 
     private ArrayList<String> stores;
 

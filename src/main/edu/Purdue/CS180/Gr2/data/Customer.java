@@ -1,5 +1,6 @@
 package edu.Purdue.CS180.Gr2.data;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -9,7 +10,7 @@ import java.util.HashMap;
  * @author David panek
  * @version 11/13/23
  */
-public class Customer extends Account {
+public class Customer extends Account implements Serializable {
     public Customer(String email, String pswd) {
         super(email, pswd, "Customer");
     }

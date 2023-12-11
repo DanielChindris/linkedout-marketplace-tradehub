@@ -2,6 +2,7 @@ package edu.Purdue.CS180.Gr2.data;
 
 import java.io.FileWriter;
 import java.io.PrintWriter;
+import java.io.Serializable;
 
 /**
  * Account.java
@@ -10,7 +11,7 @@ import java.io.PrintWriter;
  * @version 11/13/23
  */
 
-public class Account {
+public class Account implements Serializable {
 
     private String email;
     private String password;
