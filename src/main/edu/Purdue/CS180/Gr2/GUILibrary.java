@@ -967,32 +967,29 @@ public class GUILibrary {
         exportButton.setPreferredSize(new Dimension(200, 70));
         exportButton.setFont(new Font("Serif", Font.ITALIC, 25));
 
-        exportButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                if (e.getSource() == exportButton) {
-                   JOptionPane.showMessageDialog(null, "Exporting the Conversation to .txt...",
-                            "LinkedOut - Delete", JOptionPane.INFORMATION_MESSAGE);
-                    RequestData requestData = new RequestData();
-                    requestData.setCommandType("ExportMessages");
-                    requestData.setEmail(customerName);
-                    requestData.setRecipient(new Seller(recipientEmail, recipientPassword));
-                    try {
-                        send.writeObject(requestData);
-                        send.flush();
-                        String receivedStats = (String) receive.readObject();
-                        System.out.println(receivedStats);
-                        statsPage.append(receivedStats);
-                    } catch (IOException | ClassNotFoundException ex) {
-                        throw new RuntimeException(ex);
-                    }
-                    JOptionPane.showMessageDialog(null, "Message Deleted!",
-                            "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
+        exportButton.addActionListener(e -> {
+            if (e.getSource() == exportButton) {
+               JOptionPane.showMessageDialog(null, "Exporting the Conversation to .txt...",
+                        "LinkedOut - Export", JOptionPane.INFORMATION_MESSAGE);
+                RequestData requestData = new RequestData();
+                requestData.setCommandType("ExportMessages");
+                requestData.setEmail(customerName);
+                requestData.setRecipient(new Seller(recipientEmail, recipientPassword));
 
+                try {
+                    send.writeObject(requestData);
+                    send.flush();
 
-                    customerMainDashBoard.revalidate();
-                    customerMainDashBoard.repaint();
-                    //return a request
+                    String result = (String) receive.readObject();
+                    System.out.println(result);
+
+                    JOptionPane.showMessageDialog(null, result,
+                            "LinkedOut - Export", JOptionPane.INFORMATION_MESSAGE);
+                } catch (IOException | ClassNotFoundException ex) {
+                    throw new RuntimeException(ex);
                 }
+                customerMainDashBoard.revalidate();
+                customerMainDashBoard.repaint();
             }
         });
 
