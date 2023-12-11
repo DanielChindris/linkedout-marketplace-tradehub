@@ -272,5 +272,11 @@ public class AccountsManager {
         return null;
     }
 
+    public synchronized String addStore(RequestData requestData) {
+        requestData.getSeller().addStore(requestData.getStore());
+        return "Success: Added " + requestData.getStore() + " Store to " + requestData.getSeller().getEmail()
+                + "'s stores";
+    }
+
 
 }

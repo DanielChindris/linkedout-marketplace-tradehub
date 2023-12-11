@@ -201,20 +201,17 @@ public class MessageLogTest {
     @Test
     public void testImportMessages() {
         // Make import file
-        try (PrintWriter pw = new PrintWriter(new FileWriter("input.txt"))) {
-            pw.println("bob@purdue.edu 2023-11-11 00:48:42 Hey!");
-            pw.println("jake@purdue.edu 2023-11-11 00:51:10 Hey there!");
-            pw.println("bob@purdue.edu 2023-11-11 00:53:17 Do you still have "
-                    + "item #8?");
-            pw.println("jake@purdue.edu 2023-11-11 01:24:30 Yes! Are you " +
-                    "interested?");
-            pw.println("bob@purdue.edu 2023-11-11 01:25:10 Yes, I am!");
-            pw.print("jake@purdue.edu 2023-11-11 01:25:30 Great! Let's meet " + "up in that case.");
+        try (PrintWriter pw = new PrintWriter(new FileWriter("input.csv"))) {
+            pw.println("SenderEmail,ReceiverEmail,Message,Time,Edited");
+            pw.println("test2@purdue.edu,test1@purdue.edu,Hello!,1702276783,false");
+            pw.println("test1@purdue.edu,test2@purdue.edu,Hey!,1702276783,false");
+            pw.println("test2@purdue.edu,test1@purdue.edu,How are you?,1702276783,false");
+            pw.print("test1@purdue.edu,test2@purdue.edu,I'm fine thanks!,1702276783,false");
         } catch (Exception ignored) {
         }
 
         // Call the method to be tested
-        boolean a = new MessageLog().importMessages("input.txt");
+        boolean a = new MessageLog().importMessages("input.csv");
 
         // Check if import was successful
         assertTrue(a);
@@ -224,56 +221,38 @@ public class MessageLogTest {
         ArrayList<Message> messages = MessageLog.getInstance().getMessages();
 
         Message message = messages.get(0);
-        assertEquals("bob@purdue.edu", message.getSenderEmail());
-        assertEquals("jake@purdue.edu", message.getReceiverEmail());
-        assertEquals("Hey!", message.getSenderView());
-        assertEquals("Hey!", message.getReceiverView());
-        assertEquals(1699681722, message.getTimestamp());
+        assertEquals("test2@purdue.edu", message.getSenderEmail());
+        assertEquals("test1@purdue.edu", message.getReceiverEmail());
+        assertEquals("Hello!", message.getSenderView());
+        assertEquals("Hello!", message.getReceiverView());
+        assertEquals(1702276783, message.getTimestamp());
         assertFalse(message.isEdited());
 
         message = messages.get(1);
-        assertEquals("jake@purdue.edu", message.getSenderEmail());
-        assertEquals("bob@purdue.edu", message.getReceiverEmail());
-        assertEquals("Hey there!", message.getSenderView());
-        assertEquals("Hey there!", message.getReceiverView());
-        assertEquals(1699681870, message.getTimestamp());
+        assertEquals("test1@purdue.edu", message.getSenderEmail());
+        assertEquals("test2@purdue.edu", message.getReceiverEmail());
+        assertEquals("Hey!", message.getSenderView());
+        assertEquals("Hey!", message.getReceiverView());
+        assertEquals(1702276783, message.getTimestamp());
         assertFalse(message.isEdited());
 
         message = messages.get(2);
-        assertEquals("bob@purdue.edu", message.getSenderEmail());
-        assertEquals("jake@purdue.edu", message.getReceiverEmail());
-        assertEquals("Do you still have item #8?", message.getSenderView());
-        assertEquals("Do you still have item #8?", message.getReceiverView());
-        assertEquals(1699681997, message.getTimestamp());
+        assertEquals("test2@purdue.edu", message.getSenderEmail());
+        assertEquals("test1@purdue.edu", message.getReceiverEmail());
+        assertEquals("How are you?", message.getSenderView());
+        assertEquals("How are you?", message.getReceiverView());
+        assertEquals(1702276783, message.getTimestamp());
         assertFalse(message.isEdited());
 
         message = messages.get(3);
-        assertEquals("jake@purdue.edu", message.getSenderEmail());
-        assertEquals("bob@purdue.edu", message.getReceiverEmail());
-        assertEquals("Yes! Are you interested?", message.getSenderView());
-        assertEquals("Yes! Are you interested?", message.getReceiverView());
-        assertEquals(1699683870, message.getTimestamp());
+        assertEquals("test1@purdue.edu", message.getSenderEmail());
+        assertEquals("test2@purdue.edu", message.getReceiverEmail());
+        assertEquals("I'm fine thanks!", message.getSenderView());
+        assertEquals("I'm fine thanks!", message.getReceiverView());
+        assertEquals(1702276783, message.getTimestamp());
         assertFalse(message.isEdited());
 
-        message = messages.get(4);
-        assertEquals("bob@purdue.edu", message.getSenderEmail());
-        assertEquals("jake@purdue.edu", message.getReceiverEmail());
-        assertEquals("Yes, I am!", message.getSenderView());
-        assertEquals("Yes, I am!", message.getReceiverView());
-        assertEquals(1699683910, message.getTimestamp());
-        assertFalse(message.isEdited());
-
-        message = messages.get(5);
-        assertEquals("jake@purdue.edu", message.getSenderEmail());
-        assertEquals("bob@purdue.edu", message.getReceiverEmail());
-        assertEquals("Great! Let's meet up in that case.",
-                message.getSenderView());
-        assertEquals("Great! Let's meet up in that case.",
-                message.getReceiverView());
-        assertEquals(1699683930, message.getTimestamp());
-        assertFalse(message.isEdited());
-
-        Path filePath = Paths.get("input.txt");
+        Path filePath = Paths.get("input.csv");
         try {
             Files.delete(filePath);
         } catch (IOException ignored) {
@@ -307,7 +286,7 @@ public class MessageLogTest {
         try {
             String content = Files.readString(path);
 
-            assertEquals(("test1@purdue.edu,test2@purdue.edu,Message,Time," + "Edited\r\n" +
+            assertEquals(("SenderEmail,ReceiverEmail,Message,Time," + "Edited\r\n" +
                     "test2@purdue.edu,test1@purdue.edu,Hello!," + timestamp + ",false\r\n" +
                     "test1@purdue.edu,test2@purdue.edu,Hey!," + timestamp + ",false\r\n" +
                     "test2@purdue.edu,test1@purdue.edu,How are you?," + timestamp + ",false\r\n" +

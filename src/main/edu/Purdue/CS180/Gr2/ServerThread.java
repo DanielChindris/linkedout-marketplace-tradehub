@@ -216,6 +216,14 @@ public class ServerThread extends Thread {
                         } else {
                             getMessageLog(oos, clientRequest);
                         }
+                    case "createStore":
+                        if (clientRequest.getSeller() == null) {
+                            writeObject(oos, "Error: Seller data missing");
+                        } else if (clientRequest.getStore() == null) {
+                            writeObject(oos, "Error: Store data missing");
+                        } else {
+                            createStore(oos, clientRequest);
+                        }
                 }
 
             } catch (Exception e) {
@@ -223,6 +231,10 @@ public class ServerThread extends Thread {
                 return;
             }
         }
+    }
+
+    private void createStore(ObjectOutputStream oos, RequestData requestData) {
+        writeObject(oos, AccountsManager.getInstance().addStore(requestData));
     }
 
     private void getMessageLog(ObjectOutputStream oos, RequestData requestData) {
