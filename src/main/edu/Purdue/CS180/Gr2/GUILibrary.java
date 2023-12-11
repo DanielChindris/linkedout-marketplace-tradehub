@@ -322,7 +322,7 @@ public class GUILibrary {
     //CUSTOMER VIEW
     public void showCustomerMainDashBoardPage(String customerName) {
         JFrame customerMainDashBoard = new JFrame("LinkedOut - " + customerName + " DashBoard");
-        customerMainDashBoard.setSize(1200, 600);
+        customerMainDashBoard.setSize(1800, 930);
         customerMainDashBoard.setResizable(false);
         //customerMainDashBoard.setExtendedState(JFrame.MAXIMIZED_BOTH);
 
@@ -521,6 +521,9 @@ public class GUILibrary {
         viewStoresList.setFont(new Font("Serif", Font.BOLD, 20));
         viewStoresList.setBackground(new Color(132, 192, 245));
 
+
+        //JList viewStoresList = null;
+
         DefaultListModel settingsModel = new DefaultListModel();
         settingsModel.addElement("1. Change Email");
         settingsModel.addElement("2. Change Password");
@@ -688,17 +691,45 @@ public class GUILibrary {
                     try {
                         send.writeObject(requestData1);
                         send.flush();
-                        String[] receivedStoresList = (String[]) receive.readObject();
+                        //ArrayList<String> receivedStoresList = (ArrayList<String>) receive.readObject();
+                        ArrayList<String> receivedStoresList = (ArrayList<String>) receive.readObject();
                         System.out.println(receivedStoresList);
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
                     } catch (ClassNotFoundException ex) {
                         throw new RuntimeException(ex);
                     }
+
+                    /*
+                    DefaultListModel storesModel = new DefaultListModel();
+                    for (int i = 0; i < listOfStores.size(); i++) {
+                        storesModel.addElement(listOfStores.get(i));
+                    }
+
+                    JList viewStoresList = new JList(storesModel);
+                    viewStoresList.setFont(new Font("Serif", Font.BOLD, 20));
+                    viewStoresList.setBackground(new Color(132, 192, 245));
+
+                     */
+
+                    ArrayList<String> listOfStores = new ArrayList<String>();
+                    for (int i = 0; i < 5; i++) {
+                        listOfStores.add("Big Store");
+                    }
+
+                    DefaultListModel storesModel = new DefaultListModel();
+                    for (int i = 0; i < listOfStores.size(); i++) {
+                        storesModel.addElement(listOfStores.get(i));
+                    }
+
+                    JList newViewStoresList = new JList(storesModel);
+                    newViewStoresList.setFont(new Font("Serif", Font.BOLD, 20));
+                    newViewStoresList.setBackground(new Color(132, 192, 245));
+
                     viewPanel2.remove(viewSettingsList);
                     viewPanel2.remove(introList);
                     viewPanel2.remove(statsPage);
-                    viewPanel2.add(viewStoresList);
+                    viewPanel2.add(newViewStoresList);
 
 
 
@@ -845,6 +876,9 @@ public class GUILibrary {
                     requestData.setMessage(textField.getText());
                     requestData.setCustomer(new Customer(customerName, globalPassword));
                     requestData.setSeller(new Seller(recipientEmail, recipientPassword));
+                    String getTextField = textField.getText();
+                    textArea.append(getTextField + "\n\n");
+                    /*
                     try {
                         send.writeObject(requestData);
                         send.flush();
@@ -859,9 +893,8 @@ public class GUILibrary {
                     JOptionPane.showMessageDialog(null, "Message Sent!",
                             "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
 
-                    String getTextField = textField.getText();
-                    textArea.append(getTextField + "\n\n");
 
+                     */
                     customerMainDashBoard.revalidate();
                     customerMainDashBoard.repaint();
                     //return a request
