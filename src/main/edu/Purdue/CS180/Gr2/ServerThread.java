@@ -146,10 +146,10 @@ public class ServerThread extends Thread {
 //                        worker = new SendMessageCommand(clientRequest, oos);
                         if (clientRequest.getMessage() == null) {
                             writeObject(oos, "Error: Message data missing");
-                        } else if (clientRequest.getEmail() == null) {
+                        } else if (clientRequest.getEmail1() == null) {
                             writeObject(oos, "Error: Email data missing");
-                        } else if (clientRequest.getRecipient() == null) {
-                            writeObject(oos, "Error: Recipient data missing");
+                        } else if (clientRequest.getEmail2() == null) {
+                            writeObject(oos, "Error: Email data missing");
                         } else {
                             deleteMessage(oos, clientRequest);
                         }
@@ -160,10 +160,10 @@ public class ServerThread extends Thread {
                             writeObject(oos, "Error: OldMessage data missing");
                         } else if (clientRequest.getNewMessage() == null) {
                             writeObject(oos, "Error: NewMessage data missing");
-                        } else if (clientRequest.getEmail() == null) {
+                        } else if (clientRequest.getEmail1() == null) {
                             writeObject(oos, "Error: Email data missing");
-                        } else if (clientRequest.getRecipient() == null) {
-                            writeObject(oos, "Error: Recipient data missing");
+                        } else if (clientRequest.getEmail2() == null) {
+                            writeObject(oos, "Error: Email data missing");
                         } else {
                             editMessage(oos, clientRequest);
                         }
@@ -302,7 +302,7 @@ public class ServerThread extends Thread {
 
     private void editMessage(ObjectOutputStream oos, RequestData requestData) {
         if (MessageLog.getInstance().editMessage(requestData.getOldMessage(), requestData.getNewMessage(),
-                requestData.getEmail(), requestData.getRecipient().getEmail())){
+                requestData.getEmail1(), requestData.getEmail2())){
             writeObject(oos, "Success: Message successfully edited!");
         } else{
             writeObject(oos, "Error: Failed to edit message!");
@@ -310,8 +310,8 @@ public class ServerThread extends Thread {
     }
 
     private void deleteMessage(ObjectOutputStream oos, RequestData requestData) {
-        if (MessageLog.getInstance().deleteMessage(requestData.getMessage(), requestData.getEmail(),
-                requestData.getRecipient().getEmail())) {
+        if (MessageLog.getInstance().deleteMessage(requestData.getMessage(), requestData.getEmail1(),
+                requestData.getEmail2())) {
             writeObject(oos, "Success: Message successfully deleted!");
         } else {
             writeObject(oos, "Error: Failed to delete message!");

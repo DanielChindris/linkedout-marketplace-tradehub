@@ -19,7 +19,8 @@ public class RequestData implements Serializable {
     private Account currentUser;
     private Account recipient;
     private String filename; // for import messageLog
-
+    private String email1;
+    private String email2;
     public RequestData() {
         commandType = null;
         email = null;
@@ -35,6 +36,8 @@ public class RequestData implements Serializable {
         currentUser = null;
         recipient = null;
         filename = null;
+        email1 = null;
+        email2 = null;
     }
 
     public String getCommandType() {
@@ -155,5 +158,21 @@ public class RequestData implements Serializable {
 
     public void setFilename(String filename) {
         this.filename = filename;
+    }
+
+    public String getEmail1() {
+        return email1;
+    }
+
+    public void setEmail1(String email1) {
+        this.email1 = email1;
+    }
+
+    public String getEmail2() {
+        return email2;
+    }
+
+    public void setEmail2(String email2) {
+        this.email2 = email2;
     }
 }
