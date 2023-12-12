@@ -66,6 +66,6 @@ public class Message {
     }
 
     public String toCSVFormat() {
-        return this.senderEmail + "," + this.receiverEmail + "," + this.senderView.replaceAll(",","\u200E ") + "," + this.receiverView.replaceAll(",", "\u200E ") + "," + this.timestamp + "," + this.edited;
+        return this.senderEmail + "," + this.receiverEmail + "," + this.senderView.replaceAll(",", "\u200E ") + "," + this.receiverView.replaceAll(",", "\u200E ") + "," + this.timestamp + "," + this.edited;
     }
 }
