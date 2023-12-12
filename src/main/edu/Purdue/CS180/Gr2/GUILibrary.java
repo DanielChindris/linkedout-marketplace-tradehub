@@ -771,8 +771,9 @@ public class GUILibrary implements Runnable{
                         }
 
                         //DefaultListModel storesModel = new DefaultListModel();
-                        for (int i = 0; i < receivedStoresList.size(); i++) {
+                        for (int i = 0; i < receivedStoresList.size() + 1; i++) {
                             storesModel.addElement(listOfStores.get(i));
+                            System.out.println(listOfStores.get(i));
                         }
 
                         jLists[1] = viewStoresList;
@@ -784,6 +785,10 @@ public class GUILibrary implements Runnable{
 
                     viewPanel2.removeAll();
                     viewPanel2.add(jLists[1]);
+
+                    for (int i = 0; i < storesModel.size(); i++) {
+                        System.out.println(storesModel);
+                    }
 
                     JOptionPane.showMessageDialog(null, "All of the stores are now viewable " +
                                     "in the \"View\" panel. Please select a store within the \"View\" panel.",
@@ -1830,6 +1835,81 @@ public class GUILibrary implements Runnable{
         };
         viewSettingsList.addMouseListener(mouseListenerForSettings);
 
+        MouseListener mouseListener = new MouseAdapter() {
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 1) {
+
+
+                    String selectedItem = (String) viewCustomersList.getSelectedValue();
+                    // add selectedItem to your second list.
+                    DefaultListModel model = (DefaultListModel) viewCustomersList.getModel();
+
+                    JOptionPane.showMessageDialog(null, "You have selected the Store: " + selectedItem,
+                            "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+
+                    RequestData requestData = new RequestData();
+                    requestData.setCommandType("GetSellerOfStore");
+                    requestData.setStore(selectedItem);
+                    store = selectedItem;
+                    try {
+                        send.writeObject(requestData);
+                        send.flush();
+                        String receivedSellerOfStore = (String) receive.readObject();
+                        System.out.println(receivedSellerOfStore);
+                        recipientEmail = receivedSellerOfStore;
+                    } catch (IOException ex) {
+                        throw new RuntimeException(ex);
+                    } catch (ClassNotFoundException ex) {
+                        throw new RuntimeException(ex);
+                    }
+
+                    textArea.setText("");
+
+                    sellerMainDashBoard.revalidate();
+                    sellerMainDashBoard.repaint();
+
+                    //before I can get the messageLog, I need to get the recipient (Seller) from a getSellerOfStore function
+
+                    conversationLabel.setText("Conversation with: " + recipientEmail);
+
+                    RequestData requestData2 = new RequestData();
+                    requestData2.setCommandType("getMessageLog");
+                    requestData2.setEmail1(sellerName);
+                    requestData2.setEmail2(recipientEmail);
+                    try {
+                        send.writeObject(requestData2);
+                        send.flush();
+                        String[] receivedMessageLog = (String[]) receive.readObject();
+
+                        for (int i = 0; i < receivedMessageLog.length; i++) {
+                            textArea.append(receivedMessageLog[i]);
+                            textArea.append("\n\n");
+                        }
+
+
+                                /*
+                                for (int i = 0; i < testMessageLog.length; i++) {
+                                    textArea.append(testMessageLog[i]);
+                                    textArea.append("\n\n");
+                                }
+
+                                 */
+
+
+                    } catch (IOException ex) {
+                        throw new RuntimeException(ex);
+                    } catch (ClassNotFoundException ex) {
+                        throw new RuntimeException(ex);
+                    }
+
+                    sellerMainDashBoard.revalidate();
+                    sellerMainDashBoard.repaint();
+
+                }
+            }
+        };
+        viewCustomersList.addMouseListener(mouseListener);
+
         //Buttons
         JButton addStoreButton = new JButton("Add Store");
         addStoreButton.setPreferredSize(new Dimension(133, 47));
@@ -1890,7 +1970,7 @@ public class GUILibrary implements Runnable{
                     }
 
                     //DefaultListModel storesModel = new DefaultListModel();
-                    for (int i = 0; i < receivedStoresList.size(); i++) {
+                    for (int i = 0; i < receivedStoresList.size() + 1; i++) {
                         customersModel.addElement(listOfCustomers.get(i));
                     }
 
@@ -1944,15 +2024,7 @@ public class GUILibrary implements Runnable{
                         recipientEmail = customer;
                         conversationLabel.setText("Conversation with: " + recipientEmail);
 
-                        if (jLists[0].getParent() == viewPanel2) {
-                            viewPanel2.remove(jLists[0]);
-                        } else if (jLists[1].getParent() == viewPanel2) {
-                            viewPanel2.remove(jLists[1]);
-                        } else if (jLists[4].getParent() == viewPanel2) {
-                            viewPanel2.remove(jLists[4]);
-                        } else if (statsPage.getParent() == viewPanel2) {
-                            viewPanel2.remove(statsPage);
-                        }
+                        viewPanel2.removeAll();
                         viewPanel2.add(jLists[2]);
 
                         RequestData requestData = new RequestData();
