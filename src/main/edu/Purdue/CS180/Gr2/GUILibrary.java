@@ -1847,6 +1847,8 @@ public class GUILibrary implements Runnable{
                     JOptionPane.showMessageDialog(null, "You have selected the Store: " + selectedItem,
                             "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
 
+                    recipientEmail = selectedItem;
+                    /*
                     RequestData requestData = new RequestData();
                     requestData.setCommandType("GetSellerOfStore");
                     requestData.setStore(selectedItem);
@@ -1862,6 +1864,8 @@ public class GUILibrary implements Runnable{
                     } catch (ClassNotFoundException ex) {
                         throw new RuntimeException(ex);
                     }
+
+                     */
 
                     textArea.setText("");
 
@@ -2074,9 +2078,8 @@ public class GUILibrary implements Runnable{
                                 "in the \"View\" panel.",
                         "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
 
-                viewPanel2.remove(introList);
-                viewPanel2.remove(viewCustomersList);
-                viewPanel2.remove(viewSettingsList);
+                //viewPanel2.removeAll();
+
 
                 RequestData requestData = new RequestData();
                 requestData.setCommandType("GetStats");
@@ -2095,6 +2098,7 @@ public class GUILibrary implements Runnable{
                     throw new RuntimeException(ex);
                 }
 
+                viewPanel2.removeAll();
                 viewPanel2.add(statsPage);
 
                 sellerMainDashBoard.revalidate();
