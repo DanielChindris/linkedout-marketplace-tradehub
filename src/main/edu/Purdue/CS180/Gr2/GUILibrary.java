@@ -2160,8 +2160,10 @@ public class GUILibrary implements Runnable{
                 requestData.setCommandType("EditMessage");
                 requestData.setNewMessage(newMessage);
                 requestData.setOldMessage(oldMessage);
-                requestData.setSeller(new Seller(sellerName, globalPassword));
-                requestData.setCustomer(new Customer(recipientEmail, recipientPassword));
+//                requestData.setSeller(new Seller(sellerName, globalPassword));
+//                requestData.setCustomer(new Customer(recipientEmail, recipientPassword));
+                requestData.setEmail1(sellerName);
+                requestData.setEmail2(recipientEmail);
 
                 try {
                     send.writeObject(requestData);
@@ -2172,6 +2174,27 @@ public class GUILibrary implements Runnable{
 
                     statsPage.append(receivedStats);
                 } catch (IOException | ClassNotFoundException ex) {
+                    throw new RuntimeException(ex);
+                }
+
+                textArea.setText("");
+                RequestData requestData2 = new RequestData();
+                requestData2.setCommandType("getMessageLog");
+                requestData2.setEmail1(sellerName);
+                requestData2.setEmail2(recipientEmail);
+                try {
+                    send.writeObject(requestData2);
+                    send.flush();
+                    String[] receivedMessageLog = (String[]) receive.readObject();
+                    System.out.println(receivedMessageLog);
+
+                    for (int i = 0; i < receivedMessageLog.length; i++) {
+                        textArea.append(receivedMessageLog[i]);
+                        textArea.append("\n\n");
+                    }
+                } catch (IOException ex) {
+                    throw new RuntimeException(ex);
+                } catch (ClassNotFoundException ex) {
                     throw new RuntimeException(ex);
                 }
 
@@ -2194,8 +2217,10 @@ public class GUILibrary implements Runnable{
                 RequestData requestData = new RequestData();
                 requestData.setCommandType("DeleteMessage");
                 requestData.setMessage(deletion);
-                requestData.setSeller(new Seller(sellerName, globalPassword));
-                requestData.setCustomer(new Customer(recipientEmail, recipientPassword));
+//                requestData.setSeller(new Seller(sellerName, globalPassword));
+//                requestData.setCustomer(new Customer(recipientEmail, recipientPassword));
+                requestData.setEmail1(sellerName);
+                requestData.setEmail2(recipientEmail);
 
                 try {
                     send.writeObject(requestData);
@@ -2205,6 +2230,25 @@ public class GUILibrary implements Runnable{
                     System.out.println(receivedStats);
 
                     statsPage.append(receivedStats);
+                } catch (IOException | ClassNotFoundException ex) {
+                    throw new RuntimeException(ex);
+                }
+
+                textArea.setText("");
+                RequestData requestData2 = new RequestData();
+                requestData2.setCommandType("getMessageLog");
+                requestData2.setEmail1(sellerName);
+                requestData2.setEmail2(recipientEmail);
+                try {
+                    send.writeObject(requestData2);
+                    send.flush();
+                    String[] receivedMessageLog = (String[]) receive.readObject();
+                    System.out.println(receivedMessageLog);
+
+                    for (int i = 0; i < receivedMessageLog.length; i++) {
+                        textArea.append(receivedMessageLog[i]);
+                        textArea.append("\n\n");
+                    }
                 } catch (IOException | ClassNotFoundException ex) {
                     throw new RuntimeException(ex);
                 }
