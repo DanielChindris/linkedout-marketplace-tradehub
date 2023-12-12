@@ -47,6 +47,9 @@ public class MessageLog {
         File dir = new File("temp");
         if (!dir.exists()) {
             dir.mkdir();
+        }dir = new File("data/messages");
+        if (!dir.exists()) {
+            dir.mkdir();
         }
     }
 
@@ -566,7 +569,7 @@ public class MessageLog {
                 JsonArrayBuilder messagesBuilder =
                         Json.createArrayBuilder(existingMessages);
                 messagesBuilder.remove(index);
-                messagesBuilder.add(messageBuilder.build());
+                messagesBuilder.add(index, messageBuilder.build());
                 JsonArray messages = messagesBuilder.build();
 
                 JsonObject updatedMessagesObject =
@@ -600,6 +603,7 @@ public class MessageLog {
     public boolean editMessage(String oldMessage, String newMessage,
                                String user1email, String user2email) {
         String fileName = locateFile(user1email, user2email);
+        getInstance().updateMessages();
 
         if (!checkIfMessageExists(user1email, user2email, oldMessage)) {
             return false;
@@ -631,7 +635,7 @@ public class MessageLog {
                 JsonArrayBuilder messagesBuilder =
                         Json.createArrayBuilder(existingMessages);
                 messagesBuilder.remove(index);
-                messagesBuilder.add(messageBuilder.build());
+                messagesBuilder.add(index, messageBuilder.build());
                 JsonArray messages = messagesBuilder.build();
 
                 JsonObject updatedMessagesObject =
@@ -746,18 +750,19 @@ public class MessageLog {
     }
 
     /**
-     * Imports messages from a text file and stores them in a JSON file.
-     * The text file should contain messages between two unique email addresses.
-     * Each line in the text file should match the pattern "(\\S+) (\\d{4}-\\d
-     * {2}-\\d{2} \\d{2}:\\d{2}:\\d{2}) (.*)".
-     * The method reads the text file, creates a JSON object for each message,
-     * and adds the JSON objects to a JSON array.
-     * The JSON array is then stored in a JSON file.
+     * Imports messages from a CSV file and adds them to the existing messages in the JSON file.
+     * The CSV file should contain messages between two unique email addresses.
+     * Each line in the CSV file represents a message and should contain five elements:
+     * sender's email, receiver's email, message, timestamp, and edited status.
+     * The method first checks if the file exists and if it is a CSV file.
+     * Then, it reads the file and checks if there are only two unique emails.
+     * If these conditions are met, it reads each line in the CSV file, creates a JSON object for each message,
+     * and adds it to the existing messages in the JSON file.
+     * The JSON file is located based on the two unique email addresses.
+     * After all messages are added, the method updates the list of messages in memory.
      *
-     * @param fileName The name of the text file to import messages from.
-     * @return A boolean value indicating whether the import was successful.
-     * Returns false if the file does not exist, is not a text file, or does
-     * not contain messages between two unique email addresses.
+     * @param fileName The name of the CSV file to import messages from.
+     * @return A boolean value indicating whether the messages were imported successfully.
      */
     public boolean importMessages(String fileName) {
         if (!(new File(fileName).isFile())) {
@@ -765,30 +770,32 @@ public class MessageLog {
             return false;
         }
 
-        if (!fileName.endsWith(".txt")) {
-            System.out.println("Error: The file is not a txt file.");
+        if (!fileName.endsWith(".csv")) {
+            System.out.println("Error: The file is not a csv file.");
             return false;
         }
 
-        String patternString =
-                "(\\S+) (\\d{4}-\\d{2}-\\d{2} " + "\\d{2}:\\d{2}:\\d{2})"
-                        + " (.*)";
-        Pattern pattern = Pattern.compile(patternString);
-
-        Set<String> uniqueEmails;
+        Set<String> uniqueEmails = new HashSet<>();
 
         // Check if there are only two unique emails in the file
         try (BufferedReader reader =
                      new BufferedReader(new FileReader(fileName))) {
-            String entireFile = reader.lines().collect(Collectors.joining("\n"
-            ));
+            // First line contains headers
+            reader.readLine();
 
-            Matcher matcher = pattern.matcher(entireFile);
+            while (reader.readLine() != null) {
+                String line = reader.readLine();
+                String[] lineSplit = line.split(",");
 
-            uniqueEmails = new HashSet<>();
+                if (lineSplit.length != 5) {
+                    return false;
+                }
 
-            while (matcher.find()) {
-                uniqueEmails.add(matcher.group(1));
+                String senderEmail = lineSplit[0];
+                String receiverEmail = lineSplit[1];
+
+                uniqueEmails.add(senderEmail);
+                uniqueEmails.add(receiverEmail);
             }
 
             if (uniqueEmails.size() != 2) {
@@ -809,6 +816,9 @@ public class MessageLog {
                              Json.createReader(fileReader)) {
                     String line;
 
+                    // First line contains headers
+                    bfr.readLine();
+
                     JsonObject existingMessagesObject = reader.readObject();
                     JsonArray existingMessages =
                             existingMessagesObject.getJsonArray("messages");
@@ -816,44 +826,23 @@ public class MessageLog {
                             Json.createArrayBuilder(existingMessages);
 
                     while ((line = bfr.readLine()) != null) {
-                        Matcher matcher = pattern.matcher(line);
+                        String[] lineSplit = line.split(",");
 
-                        String email;
-                        String time;
-                        String message;
+                        String senderEmail = lineSplit[0];
+                        String receiverEmail = lineSplit[1];
+                        String message = lineSplit[2];
+                        long timestamp = Long.parseLong(lineSplit[3]);
+                        boolean edited = Boolean.parseBoolean(lineSplit[4]);
 
-                        if (matcher.find()) {
-                            email = matcher.group(1);
-                            time = matcher.group(2);
-                            message = matcher.group(3);
-                        } else {
-                            return false;
-                        }
+                        JsonObjectBuilder messageBuilder =
+                                Json.createObjectBuilder().add("senderEmail", senderEmail)
+                                        .add("receiverEmail", receiverEmail)
+                                        .add("senderView", message)
+                                        .add("receiverView", message)
+                                        .add("timestamp", timestamp)
+                                        .add("edited", edited);
+                        messagesBuilder.add(messageBuilder.build());
 
-                        DateTimeFormatter formatter =
-                                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
-                        LocalDateTime dateTime = LocalDateTime.parse(time,
-                                formatter);
-                        Instant instant =
-                                dateTime.atZone(ZoneId.systemDefault()).toInstant();
-
-
-                        if (email.equals(user1Email)) {
-                            JsonObjectBuilder messageBuilder =
-                                    Json.createObjectBuilder().add("senderEmail",
-                                            user1Email).add("receiverEmail",
-                                            user2Email).add("senderView",
-                                            message).add("receiverView", message).add("timestamp", instant.getEpochSecond()).add("edited", false);
-                            messagesBuilder.add(messageBuilder.build());
-                        } else if (email.equals(user2Email)) {
-                            JsonObjectBuilder messageBuilder =
-                                    Json.createObjectBuilder().add("senderEmail",
-                                            user2Email).add("receiverEmail",
-                                            user1Email).add("senderView",
-                                            message).add("receiverView", message).add("timestamp", instant.getEpochSecond()).add("edited", false);
-                            messagesBuilder.add(messageBuilder.build());
-                        }
                     }
 
                     JsonArray messages = messagesBuilder.build();
@@ -900,7 +889,7 @@ public class MessageLog {
         synchronized (lock) {
             try (PrintWriter pw =
                          new PrintWriter(new FileOutputStream(fileName))) {
-                pw.println(user1email + "," + user2email + ",Message," +
+                pw.println( "SenderEmail" + ",ReceiverEmail" + ",Message," +
                         "Time," + "Edited");
 
                 for (Message message : messages) {
