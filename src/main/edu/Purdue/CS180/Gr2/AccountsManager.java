@@ -301,5 +301,22 @@ public class AccountsManager {
         return new ArrayList<>();
     }
 
+    public synchronized String searchForAccount(RequestData requestData) {
+        try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+            String line;
+//            boolean invalidEmail = false;
+            while ((line = acr.readLine()) != null) {
+                String[] accountEmail = line.split(",");
+                if (accountEmail[0].equals(requestData.getEmail()) && accountEmail[2].equals(requestData.getType())) {
+                    return "Success: Valid Recipient";
+                }
+            }
+            return "Error: Cannot message Account given";
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return "Error: Failure in Search";
+    }
+
 
 }

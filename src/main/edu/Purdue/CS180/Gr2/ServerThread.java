@@ -230,6 +230,15 @@ public class ServerThread extends Thread {
                     case "getCustomers":
                         getCustomers(oos);
                         break;
+                    case "SearchForAccount":
+                        if (clientRequest.getEmail() == null) {
+                            writeObject(oos, "Error: Email data missing");
+                        } else if (clientRequest.getType() == null) {
+                            writeObject(oos, "Error: Type data missing");
+                        } else {
+                            searchForAccount(oos, clientRequest);
+                        }
+                        break;
                 }
 
             } catch (Exception e) {
@@ -237,6 +246,10 @@ public class ServerThread extends Thread {
                 return;
             }
         }
+    }
+
+    private void searchForAccount(ObjectOutputStream oos, RequestData requestData) {
+        writeObject(oos, AccountsManager.getInstance().searchForAccount(requestData));
     }
 
     private void getCustomers(ObjectOutputStream oos) {

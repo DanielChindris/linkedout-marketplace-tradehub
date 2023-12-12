@@ -852,8 +852,9 @@ public class GUILibrary implements Runnable{
                     System.out.println(seller);
 
                     RequestData requestData1 = new RequestData();
-                    requestData1.setCommandType("ValidateEmail");
+                    requestData1.setCommandType("SearchForAccount");
                     requestData1.setEmail(seller);
+                    requestData1.setType("Seller");
 
                     try {
                         send.writeObject(requestData1);
@@ -861,7 +862,7 @@ public class GUILibrary implements Runnable{
                         String receivedValidation = (String) receive.readObject();
                         System.out.println(receivedValidation);
 
-                        if (receivedValidation.contains("Error: Email already in use!")) {
+                        if (receivedValidation.contains("Success")) {
                             DefaultListModel searchModel = new DefaultListModel();
                             searchModel.addElement(seller);
                             JList foundSeller = new JList(searchModel);
@@ -914,7 +915,7 @@ public class GUILibrary implements Runnable{
                             customerMainDashBoard.revalidate();
                             customerMainDashBoard.repaint();
                         } else {
-                            JOptionPane.showMessageDialog(null, "Error, email doesn't already exist!",
+                            JOptionPane.showMessageDialog(null, "Error, User cannot be messaged or doesn't exist",
                                     "LinkedOut - Error", JOptionPane.INFORMATION_MESSAGE);
                         }
 
@@ -1613,6 +1614,8 @@ public class GUILibrary implements Runnable{
         sendPanel.setLayout(new FlowLayout());
         sendPanel.setBackground(new Color(62, 111, 163));
 
+
+        JList[] jLists = new JList[5];
         //Lists
         DefaultListModel<String> introModel = new DefaultListModel<>();
         introModel.addElement("1. This is the");
@@ -1649,6 +1652,10 @@ public class GUILibrary implements Runnable{
         JList<String> viewSettingsList = new JList<>(settingsModel);
         viewSettingsList.setFont(new Font("Serif", Font.BOLD, 20));
         viewSettingsList.setBackground(new Color(132, 192, 245));
+
+        jLists[0] = introList;
+        jLists[1] = viewCustomersList;
+        jLists[4] = viewSettingsList;
 
         MouseListener mouseListenerForSettings = new MouseAdapter() {
             public void mouseClicked(MouseEvent e) {
@@ -1734,6 +1741,29 @@ public class GUILibrary implements Runnable{
         addStoreButton.addActionListener(e -> {
             if (e.getSource() == addStoreButton) {
                 // TODO: Once addStore is implemented, call it here
+                String store = JOptionPane.showInputDialog(null, "What is the name of the Store you want to add?",
+                        "LinkedOut - Search Customer", JOptionPane.QUESTION_MESSAGE);
+                System.out.println(store);
+                RequestData requestData = new RequestData();
+                requestData.setCommandType("createStore");
+                requestData.setSeller(new Seller(sellerName, globalPassword));
+                requestData.setStore(store);
+
+                try {
+                    send.writeObject(requestData);
+                    send.flush();
+                    String receivedValidation = (String) receive.readObject();
+                    System.out.println(receivedValidation);
+                    if (receivedValidation.contains("Success")) {
+                        JOptionPane.showMessageDialog(null, store + " was added to your stores!",
+                                "LinkedOut - Add", JOptionPane.INFORMATION_MESSAGE);
+                    }
+                } catch (IOException | ClassNotFoundException ex) {
+//                    throw new RuntimeException(ex);
+                    JOptionPane.showMessageDialog(null, "Error: unable to add to your stores",
+                            "LinkedOut - Add", JOptionPane.INFORMATION_MESSAGE);
+                }
+
             }
         });
 
@@ -1789,6 +1819,69 @@ public class GUILibrary implements Runnable{
                 String customer = JOptionPane.showInputDialog(null, "What is the Name of the Customer you are trying to contact?",
                         "LinkedOut - Search Customer", JOptionPane.QUESTION_MESSAGE);
                 System.out.println(customer);
+
+                RequestData requestData1 = new RequestData();
+                requestData1.setCommandType("SearchForAccount");
+                requestData1.setEmail(customer);
+                requestData1.setType("Customer");
+
+                try {
+                    send.writeObject(requestData1);
+                    send.flush();
+                    String receivedValidation = (String) receive.readObject();
+                    System.out.println(receivedValidation);
+
+                    if (receivedValidation.contains("Success")) {
+                        DefaultListModel searchModel = new DefaultListModel();
+                        searchModel.addElement(customer);
+                        JList foundSeller = new JList(searchModel);
+
+                        jLists[2] = foundSeller;
+                        recipientEmail = customer;
+
+                        if (jLists[0].getParent() == viewPanel2) {
+                            viewPanel2.remove(jLists[0]);
+                        } else if (jLists[1].getParent() == viewPanel2) {
+                            viewPanel2.remove(jLists[1]);
+                        } else if (jLists[4].getParent() == viewPanel2) {
+                            viewPanel2.remove(jLists[4]);
+                        } else if (statsPage.getParent() == viewPanel2) {
+                            viewPanel2.remove(statsPage);
+                        }
+                        viewPanel2.add(jLists[2]);
+
+                        RequestData requestData = new RequestData();
+                        requestData.setCommandType("getMessageLog");
+                        requestData.setEmail1(sellerName);
+                        requestData.setEmail2(recipientEmail);
+                        try {
+                            send.writeObject(requestData);
+                            send.flush();
+                            String[] receivedMessageLog = (String[]) receive.readObject();
+                            System.out.println(receivedMessageLog);
+
+                            for (int i = 0; i < receivedMessageLog.length; i++) {
+                                textArea.append(receivedMessageLog[i]);
+                                textArea.append("\n\n");
+                            }
+                        } catch (IOException ex) {
+                            throw new RuntimeException(ex);
+                        } catch (ClassNotFoundException ex) {
+                            throw new RuntimeException(ex);
+                        }
+
+                        sellerMainDashBoard.revalidate();
+                        sellerMainDashBoard.repaint();
+                    } else {
+                        JOptionPane.showMessageDialog(null, "Error, User cannot be messaged or doesn't exist",
+                                "LinkedOut - Error", JOptionPane.INFORMATION_MESSAGE);
+                    }
+
+                } catch (IOException ex) {
+                    throw new RuntimeException(ex);
+                } catch (ClassNotFoundException ex) {
+                    throw new RuntimeException(ex);
+                }
 
                 // TODO: Once searchCustomers is implemented, call it here
             }
@@ -2115,6 +2208,8 @@ public class GUILibrary implements Runnable{
         messageFunctionsPanel6.add(info2Button);
 
         sendPanel.add(sendButton);
+
+        viewPanel2.add(jLists[0]);
 
         viewPanel2.add(introList);
 
