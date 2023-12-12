@@ -1264,8 +1264,8 @@ public class GUILibrary implements Runnable{
                             JOptionPane.showMessageDialog(null, "Message Edited!",
                                     "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
                         else {
-                            JOptionPane.showMessageDialog(null, "Failed to Edit Message: please check that you entered " +
-                                            "your old message correctly!",
+                            JOptionPane.showMessageDialog(null, "Failed to Edit Message: please check that you " +
+                                            "entered your Messages correctly",
                                     "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
                         }
                     } else {
@@ -1385,21 +1385,27 @@ public class GUILibrary implements Runnable{
                     requestData.setCommandType("ExportMessages");
                     requestData.setEmail(customerName);
                     requestData.setRecipient(new Seller(recipientEmail, recipientPassword));
+
                     try {
                         send.writeObject(requestData);
                         send.flush();
-                        String receivedStats = (String) receive.readObject();
-                        System.out.println(receivedStats);
-                        statsPage.append(receivedStats);
+
+                        String result;
+
+                        try {
+                            send.writeObject(requestData);
+                            send.flush();
+
+                            result = (String) receive.readObject();
+                        } catch (IOException | ClassNotFoundException ex) {
+                            throw new RuntimeException(ex);
+                        }
+
+                        JOptionPane.showMessageDialog(null, result,
+                                "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
-                    } catch (ClassNotFoundException ex) {
-                        throw new RuntimeException(ex);
                     }
-                    JOptionPane.showMessageDialog(null, "Message Deleted!",
-                            "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
-
-
                     customerMainDashBoard.revalidate();
                     customerMainDashBoard.repaint();
                     //return a request
@@ -1421,6 +1427,10 @@ public class GUILibrary implements Runnable{
                     int value = fileChooser.showOpenDialog(null);  // 0 if file is opened 1 if dialogue is cancelled
                     System.out.println(value);
 
+                    if (value == 1) {
+                        return;
+                    }
+
                     File file = fileChooser.getSelectedFile();
                     System.out.println(file);
 
@@ -1440,20 +1450,24 @@ public class GUILibrary implements Runnable{
                         if (result.contains("Error")) {
                             JOptionPane.showMessageDialog(null, result,
                                     "LinkedOut - Import", JOptionPane.INFORMATION_MESSAGE);
+                            return;
                         } else {
                             JOptionPane.showMessageDialog(null, "Import Successful!",
                                     "LinkedOut - Import", JOptionPane.INFORMATION_MESSAGE);
                         }
 
                         RequestData requestData1 = new RequestData();
-                        requestData1.setCommandType("GetMessages");
+                        requestData1.setCommandType("getMessageLog");
                         requestData1.setCustomer(new Customer(customerName, globalPassword));
                         requestData1.setSeller(new Seller(recipientEmail, recipientPassword));
 
                         send.writeObject(requestData1);
                         send.flush();
 
-                        String[] receivedMessages = (String[]) receive.readObject();
+                        Object oresult  = receive.readObject();
+
+                        System.out.println(oresult);
+                        String[] receivedMessages = (String[]) oresult;
 
                         textArea.setText("");
                         for (String receivedMessage : receivedMessages) {
@@ -1591,7 +1605,7 @@ public class GUILibrary implements Runnable{
 
         //Text Area
         JTextArea textArea = new JTextArea();
-        textArea.setFont(new Font("Times New Roman", Font.PLAIN,15));
+        textArea.setFont(new Font("Times New Roman", Font.PLAIN, 15));
         JTextArea statsPage = new JTextArea();
         statsPage.setBackground(new Color(132, 192, 245));
 
@@ -1915,7 +1929,7 @@ public class GUILibrary implements Runnable{
                 }
 
                 JList<String> newViewCustomersList = new JList<>(customersModel);
-                newViewCustomersList.setFont(new Font("Serif", Font.BOLD, 20));
+                newViewCustomersList.setFont(new Font("Serif", Font.BOLD, 15));
                 newViewCustomersList.setBackground(new Color(132, 192, 245));
 
                 viewPanel2.remove(viewSettingsList);
@@ -1956,6 +1970,7 @@ public class GUILibrary implements Runnable{
 
                         jLists[2] = foundSeller;
                         recipientEmail = customer;
+                        conversationLabel.setText("Conversation with: " + recipientEmail);
 
                         if (jLists[0].getParent() == viewPanel2) {
                             viewPanel2.remove(jLists[0]);
@@ -2185,31 +2200,62 @@ public class GUILibrary implements Runnable{
 
         editButton.addActionListener(e -> {
             if (e.getSource() == editButton) {
-                String oldMessage = JOptionPane.showInputDialog(null, "Enter the Message you want to Edit:",
-                        "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
-                String newMessage = JOptionPane.showInputDialog(null, "Enter the new Message you want to send:",
-                        "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
-                RequestData requestData = new RequestData();
-                requestData.setCommandType("EditMessage");
-                requestData.setNewMessage(newMessage);
-                requestData.setOldMessage(oldMessage);
-                requestData.setSeller(new Seller(sellerName, globalPassword));
-                requestData.setCustomer(new Customer(recipientEmail, recipientPassword));
+                if (!recipientEmail.isEmpty()) {
+                    String oldMessage = JOptionPane.showInputDialog(null, "Enter the Message you want to Edit:",
+                            "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
+                    String newMessage = JOptionPane.showInputDialog(null, "Enter the new Message you want to send:",
+                            "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
+                    RequestData requestData = new RequestData();
+                    requestData.setCommandType("EditMessage");
+                    requestData.setNewMessage(newMessage);
+                    requestData.setOldMessage(oldMessage);
+//                requestData.setSeller(new Seller(sellerName, globalPassword));
+//                requestData.setCustomer(new Customer(recipientEmail, recipientPassword));
+                    requestData.setEmail1(sellerName);
+                    requestData.setEmail2(recipientEmail);
 
+                    boolean edited = false;
+                    try {
+                        send.writeObject(requestData);
+                        send.flush();
+
+                        String response = (String) receive.readObject();
+                        if (response.contains("Success"))
+                            edited = true;
+                    } catch (IOException | ClassNotFoundException ex) {
+                        throw new RuntimeException(ex);
+                    }
+                    if (edited) {
+                        JOptionPane.showMessageDialog(null, "Message Edited!",
+                                "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
+                    } else {
+                        JOptionPane.showMessageDialog(null, "Failed to Edit Message: please check that wou entered " +
+                                        "your messages correctly!",
+                                "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
+                    }
+                } else {
+                    JOptionPane.showMessageDialog(null, "Please open a MessageLog first!",
+                            "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
+                }
+
+                textArea.setText("");
+                RequestData requestData2 = new RequestData();
+                requestData2.setCommandType("getMessageLog");
+                requestData2.setEmail1(sellerName);
+                requestData2.setEmail2(recipientEmail);
                 try {
-                    send.writeObject(requestData);
+                    send.writeObject(requestData2);
                     send.flush();
+                    String[] receivedMessageLog = (String[]) receive.readObject();
+                    System.out.println(receivedMessageLog);
 
-                    String receivedStats = (String) receive.readObject();
-                    System.out.println(receivedStats);
-
-                    statsPage.append(receivedStats);
+                    for (int i = 0; i < receivedMessageLog.length; i++) {
+                        textArea.append(receivedMessageLog[i]);
+                        textArea.append("\n\n");
+                    }
                 } catch (IOException | ClassNotFoundException ex) {
                     throw new RuntimeException(ex);
                 }
-
-                JOptionPane.showMessageDialog(null, "Message Edited!",
-                        "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
 
                 sellerMainDashBoard.revalidate();
                 sellerMainDashBoard.repaint();
@@ -2222,28 +2268,59 @@ public class GUILibrary implements Runnable{
 
         deleteButton.addActionListener(e -> {
             if (e.getSource() == deleteButton) {
-                String deletion = JOptionPane.showInputDialog(null, "Enter the Message you want to Delete:",
-                        "LinkedOut - Delete", JOptionPane.INFORMATION_MESSAGE);
-                RequestData requestData = new RequestData();
-                requestData.setCommandType("DeleteMessage");
-                requestData.setMessage(deletion);
-                requestData.setSeller(new Seller(sellerName, globalPassword));
-                requestData.setCustomer(new Customer(recipientEmail, recipientPassword));
+                if (!recipientEmail.isEmpty()) {
+                    String deletion = JOptionPane.showInputDialog(null, "Enter the Message you want to Delete:",
+                            "LinkedOut - Delete", JOptionPane.INFORMATION_MESSAGE);
+                    RequestData requestData = new RequestData();
+                    requestData.setCommandType("DeleteMessage");
+                    requestData.setMessage(deletion);
+//                requestData.setSeller(new Seller(sellerName, globalPassword));
+//                requestData.setCustomer(new Customer(recipientEmail, recipientPassword));
+                    requestData.setEmail1(sellerName);
+                    requestData.setEmail2(recipientEmail);
+                    boolean deleted = false;
+                    try {
+                        send.writeObject(requestData);
+                        send.flush();
 
+                        String response = (String) receive.readObject();
+                        if (response.contains("Success")) {
+                            deleted = true;
+                        }
+                    } catch (IOException | ClassNotFoundException ex) {
+                        throw new RuntimeException(ex);
+                    }
+                    if (deleted) {
+                        JOptionPane.showMessageDialog(null, "Message Deleted!",
+                                "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
+                    } else {
+                        JOptionPane.showMessageDialog(null, "Message failed to be Deleted: Please check that you " +
+                                        "entered the message you want to delete correctly",
+                                "LinkedOut - Delete", JOptionPane.INFORMATION_MESSAGE);
+                    }
+                } else {
+                    JOptionPane.showMessageDialog(null, "Please open a MessageLog first!",
+                            "LinkedOut - Edit", JOptionPane.INFORMATION_MESSAGE);
+                }
+
+                textArea.setText("");
+                RequestData requestData2 = new RequestData();
+                requestData2.setCommandType("getMessageLog");
+                requestData2.setEmail1(sellerName);
+                requestData2.setEmail2(recipientEmail);
                 try {
-                    send.writeObject(requestData);
+                    send.writeObject(requestData2);
                     send.flush();
+                    String[] receivedMessageLog = (String[]) receive.readObject();
+                    System.out.println(receivedMessageLog);
 
-                    String receivedStats = (String) receive.readObject();
-                    System.out.println(receivedStats);
-
-                    statsPage.append(receivedStats);
+                    for (int i = 0; i < receivedMessageLog.length; i++) {
+                        textArea.append(receivedMessageLog[i]);
+                        textArea.append("\n\n");
+                    }
                 } catch (IOException | ClassNotFoundException ex) {
                     throw new RuntimeException(ex);
                 }
-
-                JOptionPane.showMessageDialog(null, "Message Deleted!",
-                        "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
 
                 sellerMainDashBoard.revalidate();
                 sellerMainDashBoard.repaint();
@@ -2263,19 +2340,18 @@ public class GUILibrary implements Runnable{
                 requestData.setEmail(sellerName);
                 requestData.setRecipient(new Customer(recipientEmail, recipientPassword));
 
+                String result;
+
                 try {
                     send.writeObject(requestData);
                     send.flush();
 
-                    String receivedStats = (String) receive.readObject();
-                    System.out.println(receivedStats);
-
-                    statsPage.append(receivedStats);
+                    result = (String) receive.readObject();
                 } catch (IOException | ClassNotFoundException ex) {
                     throw new RuntimeException(ex);
                 }
 
-                JOptionPane.showMessageDialog(null, "Message Deleted!",
+                JOptionPane.showMessageDialog(null, result,
                         "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
 
                 sellerMainDashBoard.revalidate();
@@ -2323,8 +2399,10 @@ public class GUILibrary implements Runnable{
                     requestData1.setCommandType("getMessageLog");
                     requestData1.setEmail1(globalEmail);
                     requestData1.setEmail2(recipientEmail);
+
                     send.writeObject(requestData1);
                     send.flush();
+
                     String[] receivedMessageLog = (String[]) receive.readObject();
                     System.out.println(Arrays.toString(receivedMessageLog));
 

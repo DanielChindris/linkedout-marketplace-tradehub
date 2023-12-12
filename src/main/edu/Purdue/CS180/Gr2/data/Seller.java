@@ -33,8 +33,9 @@ public class Seller extends Account implements Serializable{
             String line;
             while ((line = br.readLine()) != null) {
                 sb.append(line);
-                if (line.startsWith(getEmail()))
-                    sb.append(storeName + "; ");
+                String[] accountInfo = line.split(",");
+                if (accountInfo[0].equals(getEmail()))
+                    sb.append(storeName).append("; ");
                 sb.append("\n");
             }
             PrintWriter pw = new PrintWriter(new FileWriter("data/Accounts.csv"), true);
