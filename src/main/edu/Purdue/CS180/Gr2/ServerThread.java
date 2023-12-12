@@ -1,9 +1,6 @@
 package edu.Purdue.CS180.Gr2;
 
-import edu.Purdue.CS180.Gr2.AccountsManager;
-import edu.Purdue.CS180.Gr2.MessageLog;
 import edu.Purdue.CS180.Gr2.data.RequestData;
-import edu.Purdue.CS180.Gr2.data.Seller;
 
 import java.io.File;
 import java.io.IOException;
@@ -17,9 +14,9 @@ import java.util.regex.Pattern;
 //CURRENT VERSION
 public class ServerThread extends Thread {
 
+    private static final String EMAIL_PATTERN = "^[a-zA-Z0-9" +
+            "._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$";
     protected Socket socket;
-    private static final String EMAIL_PATTERN =
-            "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,6}$";
 
     public ServerThread(Socket socket) {
         this.socket = socket;
@@ -41,11 +38,13 @@ public class ServerThread extends Thread {
             try {
                 RequestData clientRequest = (RequestData) ois.readObject();
                 switch (clientRequest.getCommandType()) {
-                    case "ValidateEmail": // clientRequest(email) returns String Confirmation
+                    case "ValidateEmail": // clientRequest(email) returns
+                        // String Confirmation
 //                        worker = new VerifyEmailCommand(clientRequest, oos);
                         if (clientRequest.getEmail() != null) {
                             Pattern pattern = Pattern.compile(EMAIL_PATTERN);
-                            Matcher matcher = pattern.matcher(clientRequest.getEmail());
+                            Matcher matcher =
+                                    pattern.matcher(clientRequest.getEmail());
 
                             if (clientRequest.getEmail().length() < 3) {
                                 writeObject(oos, "Error: Email is Too Short");
@@ -58,19 +57,20 @@ public class ServerThread extends Thread {
                             } else {
                                 validateEmail(oos, clientRequest);
                             }
-                        }
-                        else
-                            writeObject(oos, "Error: Email data missing");
+                        } else writeObject(oos, "Error: Email data missing");
                         break;
-                    case "ValidatePassword": //clientRequest(password) returns String Confirmation
-//                        worker = new VerifyPasswordCommand(clientRequest, oos);
+                    case "ValidatePassword": //clientRequest(password)
+                        // returns String Confirmation
+//                        worker = new VerifyPasswordCommand(clientRequest,
+//                        oos);
                         if (clientRequest.getPassword() != null)
                             validatePassword(oos, clientRequest);
-                        else
-                            writeObject(oos, "Error: Password data missing");
+                        else writeObject(oos, "Error: Password data missing");
                         break;
-                    case "CreateNewAccount": //clientRequest(email, password, type) returns String Confirmation
-//                        worker = new CreateNewAccountCommand(clientRequest, oos);
+                    case "CreateNewAccount": //clientRequest(email, password,
+                        // type) returns String Confirmation
+//                        worker = new CreateNewAccountCommand(clientRequest,
+//                        oos);
                         if (clientRequest.getEmail() == null) {
                             writeObject(oos, "Error: Email data missing");
                         } else if (clientRequest.getPassword() == null) {
@@ -81,7 +81,8 @@ public class ServerThread extends Thread {
                             createNewAccount(oos, clientRequest);
                         }
                         break;
-                    case "LogIn": //clientRequest(email, password) returns String Confirmation with Account Type
+                    case "LogIn": //clientRequest(email, password) returns
+                        // String Confirmation with Account Type
 //                        worker = new LogInCommand(clientRequest, oos);
                         if (clientRequest.getEmail() == null) {
                             writeObject(oos, "Error: Email data missing");
@@ -93,7 +94,8 @@ public class ServerThread extends Thread {
                             logIn(oos, clientRequest);
                         }
                         break;
-                    case "ChangeEmail": // Please verify newEmail first clientRequest(email, newEmail)
+                    case "ChangeEmail": // Please verify newEmail first
+                        // clientRequest(email, newEmail)
                         // returns String Confirmation
 //                        worker = new ChangeEmailCommand(clientRequest, oos);
                         if (clientRequest.getEmail() == null) {
@@ -104,9 +106,11 @@ public class ServerThread extends Thread {
                             changeEmail(oos, clientRequest);
                         }
                         break;
-                    case "ChangePassword": //Please verify newPassword first clientRequest(email, password, newPassword)
+                    case "ChangePassword": //Please verify newPassword first
+                        // clientRequest(email, password, newPassword)
                         // returns String Confirmation
-//                        worker = new ChangePasswordCommand(clientRequest, oos);
+//                        worker = new ChangePasswordCommand(clientRequest,
+//                        oos);
                         if (clientRequest.getPassword() == null) {
                             writeObject(oos, "Error: Password data missing");
                         } else if (clientRequest.getNewPassword() == null) {
@@ -115,7 +119,8 @@ public class ServerThread extends Thread {
                             changePassword(oos, clientRequest);
                         }
                         break;
-                    case "DeleteAccount": // clientRequest(email, password, type) returns String Confirmation
+                    case "DeleteAccount": // clientRequest(email, password,
+                        // type) returns String Confirmation
 //                        worker = new DeleteAccountCommand(clientRequest, oos);
                         if (clientRequest.getEmail() == null) {
                             writeObject(oos, "Error: Email data missing");
@@ -128,7 +133,8 @@ public class ServerThread extends Thread {
                         }
                         break;
                     case "SendMessageCommand":
-                        //should I create the print writer in the command class instead of here in the server
+                        //should I create the print writer in the command
+                        // class instead of here in the server
 //                        worker = new SendMessageCommand(clientRequest, oos);
                         if (clientRequest.getMessage() == null) {
                             writeObject(oos, "Error: Message data missing");
@@ -189,7 +195,8 @@ public class ServerThread extends Thread {
                         if (clientRequest.getType() == null) {
                             writeObject(oos, "Error: Type data missing");
                         } else if (clientRequest.getSeller() == null && clientRequest.getCustomer() == null) {
-                            writeObject(oos, "Error: Customer or Seller data missing");
+                            writeObject(oos, "Error: Customer or Seller data "
+                                    + "missing");
                         } else {
                             getStats(oos, clientRequest);
                         }
@@ -199,17 +206,22 @@ public class ServerThread extends Thread {
                         if (clientRequest.getType() == null) {
                             writeObject(oos, "Error: Type data missing");
                         } else if (clientRequest.getSeller() == null && clientRequest.getCustomer() == null) {
-                            writeObject(oos, "Error: Customer or Seller data missing");
+                            writeObject(oos, "Error: Customer or Seller data "
+                                    + "missing");
                         } else {
                             sortDashboard(oos, clientRequest);
                         }
                         break;
-                    case "getStores": //no need for a clientRequest here will return String Array of Stores
-                        //If there are no stores, will return String Array of length 0
+                    case "getStores": //no need for a clientRequest here will
+                        // return String Array of Stores
+                        //If there are no stores, will return String Array of
+                        // length 0
                         getStores(oos);
                         break;
-                    case "getMessageLog": // clientRequest(Store/Recipient, CurrentUser) will return String[] of
-                        // Messages According to the getMessages method of MessageLog
+                    case "getMessageLog": // clientRequest(Store/Recipient,
+                        // CurrentUser) will return String[] of
+                        // Messages According to the getMessages method of
+                        // MessageLog
                         if (clientRequest.getEmail1() == null) {
                             writeObject(oos, "Error: Email data missing");
                         } else if (clientRequest.getEmail2() == null && clientRequest.getStore() == null) {
@@ -255,12 +267,16 @@ public class ServerThread extends Thread {
         }
     }
 
-    private void getSellerOfStore(ObjectOutputStream oos, RequestData requestData) {
-        writeObject(oos, AccountsManager.getInstance().getSellerFromStore(requestData));
+    private void getSellerOfStore(ObjectOutputStream oos,
+                                  RequestData requestData) {
+        writeObject(oos,
+                AccountsManager.getInstance().getSellerFromStore(requestData));
     }
 
-    private void searchForAccount(ObjectOutputStream oos, RequestData requestData) {
-        writeObject(oos, AccountsManager.getInstance().searchForAccount(requestData));
+    private void searchForAccount(ObjectOutputStream oos,
+                                  RequestData requestData) {
+        writeObject(oos,
+                AccountsManager.getInstance().searchForAccount(requestData));
     }
 
     private void getCustomers(ObjectOutputStream oos) {
@@ -271,18 +287,21 @@ public class ServerThread extends Thread {
         writeObject(oos, AccountsManager.getInstance().addStore(requestData));
     }
 
-    private void getMessageLog(ObjectOutputStream oos, RequestData requestData) {
+    private void getMessageLog(ObjectOutputStream oos,
+                               RequestData requestData) {
         if (requestData.getStore() != null) {
-            String recipient = AccountsManager.getInstance().getSellerFromStore(requestData);
+            String recipient =
+                    AccountsManager.getInstance().getSellerFromStore(requestData);
             if (recipient == null) {
                 writeObject(oos, "Error: No Seller Found Matching Store given");
             } else {
-                writeObject(oos, MessageLog.getInstance().getMessages(recipient,
-                        requestData.getEmail2()));
+                writeObject(oos,
+                        MessageLog.getInstance().getMessages(recipient,
+                                requestData.getEmail2()));
             }
         } else {
-            writeObject(oos, MessageLog.getInstance().getMessages(requestData.getEmail1(),
-                    requestData.getEmail2()));
+            writeObject(oos,
+                    MessageLog.getInstance().getMessages(requestData.getEmail1(), requestData.getEmail2()));
         }
     }
 
@@ -290,41 +309,43 @@ public class ServerThread extends Thread {
         writeObject(oos, AccountsManager.getInstance().getStores());
     }
 
-    private void sortDashboard(ObjectOutputStream oos, RequestData requestData) {
-        if(requestData.getType().equalsIgnoreCase("Customer")) {
-            writeObject(oos, MessageLog.getInstance().sortDashboard(requestData.getCustomer()));
-//            System.out.println("Statistics successfully sorted for the Customer!");
+    private void sortDashboard(ObjectOutputStream oos,
+                               RequestData requestData) {
+        if (requestData.getType().equalsIgnoreCase("Customer")) {
+            writeObject(oos,
+                    MessageLog.getInstance().sortDashboard(requestData.getCustomer()));
         }
-        if(requestData.getType().equalsIgnoreCase("Seller")) {
-            writeObject(oos, MessageLog.getInstance().sortDashboard(requestData.getSeller()));
-//            System.out.println("Statistics successfully sorted for the Seller!");
+        if (requestData.getType().equalsIgnoreCase("Seller")) {
+            writeObject(oos,
+                    MessageLog.getInstance().sortDashboard(requestData.getSeller()));
         }
     }
 
     private void getStats(ObjectOutputStream oos, RequestData requestData) {
-        if(requestData.getType().equalsIgnoreCase("Customer")) {
-            writeObject(oos, MessageLog.getInstance().getStats(requestData.getCustomer()));
-//            System.out.println(("Success: Statistics successfully acquired for the Customer!"));
-        } else if(requestData.getType().equalsIgnoreCase("Seller")) {
-            writeObject(oos, MessageLog.getInstance().getStats(requestData.getSeller()));
-//            System.out.println("Success: Statistics successfully acquired for the Seller!");
+        if (requestData.getType().equalsIgnoreCase("Customer")) {
+            writeObject(oos,
+                    MessageLog.getInstance().getStats(requestData.getCustomer()));
+        } else if (requestData.getType().equalsIgnoreCase("Seller")) {
+            writeObject(oos,
+                    MessageLog.getInstance().getStats(requestData.getSeller()));
         } else {
             writeObject(oos, "Error: Failed to get Stats");
         }
     }
 
-    private void exportMessages(ObjectOutputStream oos, RequestData requestData) {
+    private void exportMessages(ObjectOutputStream oos,
+                                RequestData requestData) {
         String filename =
-                MessageLog.getInstance().exportMessages(requestData.getEmail(),
-                        requestData.getRecipient().getEmail());
+                MessageLog.getInstance().exportMessages(requestData.getEmail(), requestData.getRecipient().getEmail());
         File f = new File(filename);
         if (f.exists() && !f.isDirectory())
-            writeObject(oos,"Message Log successfully exported! Filename: " + filename);
-        else
-            writeObject(oos, "Error: Message Log not exported");
+            writeObject(oos,
+                    "Message Log successfully exported! Filename: " + filename);
+        else writeObject(oos, "Error: Message Log not exported");
     }
 
-    private void importMessages(ObjectOutputStream oos, RequestData requestData) {
+    private void importMessages(ObjectOutputStream oos,
+                                RequestData requestData) {
         if (MessageLog.getInstance().importMessages(requestData.getFilename())) {
             writeObject(oos, "Success: Message Log successfully imported!");
         } else {
@@ -333,17 +354,19 @@ public class ServerThread extends Thread {
     }
 
     private void editMessage(ObjectOutputStream oos, RequestData requestData) {
-        if (MessageLog.getInstance().editMessage(requestData.getOldMessage(), requestData.getNewMessage(),
-                requestData.getEmail1(), requestData.getEmail2())){
+        if (MessageLog.getInstance().editMessage(requestData.getOldMessage(),
+                requestData.getNewMessage(), requestData.getEmail1(),
+                requestData.getEmail2())) {
             writeObject(oos, "Success: Message successfully edited!");
-        } else{
+        } else {
             writeObject(oos, "Error: Failed to edit message!");
         }
     }
 
-    private void deleteMessage(ObjectOutputStream oos, RequestData requestData) {
-        if (MessageLog.getInstance().deleteMessage(requestData.getMessage(), requestData.getEmail1(),
-                requestData.getEmail2())) {
+    private void deleteMessage(ObjectOutputStream oos,
+                               RequestData requestData) {
+        if (MessageLog.getInstance().deleteMessage(requestData.getMessage(),
+                requestData.getEmail1(), requestData.getEmail2())) {
             writeObject(oos, "Success: Message successfully deleted!");
         } else {
             writeObject(oos, "Error: Failed to delete message!");
@@ -351,47 +374,54 @@ public class ServerThread extends Thread {
     }
 
     private void sendMessage(ObjectOutputStream oos, RequestData requestData) {
-        if(requestData.getStore() != null) {
-            System.out.println("message a store");
-            writeObject(oos, MessageLog.getInstance().sendMessage(requestData.getMessage(), requestData.getCustomer(),
-                    requestData.getSeller(), requestData.getStore()));
-        }
-        else{
-            System.out.println("sent message to seller");
-            if(requestData.getType().equalsIgnoreCase("customer")) {
-                writeObject(oos, MessageLog.getInstance().sendMessage(requestData.getMessage(),
-                        requestData.getCustomer(), requestData.getSeller()));
+        if (requestData.getStore() != null) {
+            writeObject(oos,
+                    MessageLog.getInstance().sendMessage(requestData.getMessage(), requestData.getCustomer(), requestData.getSeller(), requestData.getStore()));
+        } else {
+            if (requestData.getType().equalsIgnoreCase("customer")) {
+                writeObject(oos,
+                        MessageLog.getInstance().sendMessage(requestData.getMessage(), requestData.getCustomer(), requestData.getSeller()));
             }
-            if(requestData.getType().equalsIgnoreCase("seller")) {
-                writeObject(oos, MessageLog.getInstance().sendMessage(requestData.getMessage(), requestData.getSeller(),
-                        requestData.getCustomer()));
+            if (requestData.getType().equalsIgnoreCase("seller")) {
+                writeObject(oos,
+                        MessageLog.getInstance().sendMessage(requestData.getMessage(), requestData.getSeller(), requestData.getCustomer()));
             }
         }
     }
 
-    private void deleteAccount(ObjectOutputStream oos, RequestData requestData) {
-        writeObject(oos, AccountsManager.getInstance().deleteAccount(requestData));
+    private void deleteAccount(ObjectOutputStream oos,
+                               RequestData requestData) {
+        writeObject(oos,
+                AccountsManager.getInstance().deleteAccount(requestData));
     }
 
-    private void changePassword(ObjectOutputStream oos, RequestData requestData) {
-        writeObject(oos, AccountsManager.getInstance().changePassword(requestData));
+    private void changePassword(ObjectOutputStream oos,
+                                RequestData requestData) {
+        writeObject(oos,
+                AccountsManager.getInstance().changePassword(requestData));
     }
 
     private void changeEmail(ObjectOutputStream oos, RequestData requestData) {
-        writeObject(oos, AccountsManager.getInstance().changeEmail(requestData));
+        writeObject(oos,
+                AccountsManager.getInstance().changeEmail(requestData));
     }
 
     private void logIn(ObjectOutputStream oos, RequestData requestData) {
         writeObject(oos, AccountsManager.getInstance().logIn(requestData));
     }
 
-    private void createNewAccount(ObjectOutputStream oos, RequestData requestData) {
-        writeObject(oos, AccountsManager.getInstance().createNewAccount(requestData));
+    private void createNewAccount(ObjectOutputStream oos,
+                                  RequestData requestData) {
+        writeObject(oos,
+                AccountsManager.getInstance().createNewAccount(requestData));
     }
 
-    private void validatePassword(ObjectOutputStream oos, RequestData requestData) {
+    private void validatePassword(ObjectOutputStream oos,
+                                  RequestData requestData) {
         if (requestData.getPassword().contains(" ") || requestData.getPassword().contains(",")) {
-            writeObject(oos,"Error: Spaces and/or commas are not permitted for password creation");
+            writeObject(oos,
+                    "Error: Spaces and/or commas are not permitted " + "for " +
+                            "password creation");
         } else if (requestData.getPassword().length() < 3) {
             writeObject(oos, "Error: Password is Too Short");
         } else if (requestData.getPassword().length() > 14) {
@@ -401,8 +431,10 @@ public class ServerThread extends Thread {
         }
     }
 
-    private void validateEmail(ObjectOutputStream oos, RequestData requestData) {
-        writeObject(oos, AccountsManager.getInstance().verifyEmail(requestData));
+    private void validateEmail(ObjectOutputStream oos,
+                               RequestData requestData) {
+        writeObject(oos,
+                AccountsManager.getInstance().verifyEmail(requestData));
     }
 
     private void writeObject(ObjectOutputStream oos, Object data) {
