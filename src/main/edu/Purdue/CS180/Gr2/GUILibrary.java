@@ -793,6 +793,9 @@ public class GUILibrary implements Runnable{
                         throw new RuntimeException(ex);
                     }
 
+                    viewPanel2.removeAll();
+
+                    /*
                     if (jLists[0].getParent() == viewPanel2) {
                         viewPanel2.remove(jLists[0]);
                     } else if (jLists[4].getParent() == viewPanel2) {
@@ -802,6 +805,8 @@ public class GUILibrary implements Runnable{
                     } else if (statsPage.getParent() == viewPanel2) {
                         viewPanel2.remove(statsPage);
                     }
+
+                     */
                     viewPanel2.add(jLists[1]);
 
                     JOptionPane.showMessageDialog(null, "All of the stores are now viewable " +
@@ -918,6 +923,9 @@ public class GUILibrary implements Runnable{
 
                             conversationLabel.setText("Conversation with: " + recipientEmail);
 
+
+                            viewPanel2.removeAll();
+                            /*
                             if (jLists[0].getParent() == viewPanel2) {
                                 viewPanel2.remove(jLists[0]);
                             } else if (jLists[1].getParent() == viewPanel2) {
@@ -930,6 +938,8 @@ public class GUILibrary implements Runnable{
                                 viewPanel2.remove(jLists[2]);
                                 viewPanel2.add(jLists[2]);
                             }
+
+                             */
                             viewPanel2.add(jLists[2]);
                             //viewPanel2.get
 
@@ -949,15 +959,30 @@ public class GUILibrary implements Runnable{
                                 }
 
 
-                                /*
-                                for (int i = 0; i < testMessageLog.length; i++) {
-                                    textArea.append(testMessageLog[i]);
+
+
+                            } catch (IOException ex) {
+                                throw new RuntimeException(ex);
+                            } catch (ClassNotFoundException ex) {
+                                throw new RuntimeException(ex);
+                            }
+
+                            RequestData requestData2 = new RequestData();
+                            requestData2.setCommandType("getMessageLog");
+                            requestData2.setEmail1(customerName);
+                            requestData2.setEmail2(recipientEmail);
+                            try {
+                                send.writeObject(requestData2);
+                                send.flush();
+                                String[] receivedMessageLog = (String[]) receive.readObject();
+                                System.out.println(receivedMessageLog);
+
+                                textArea.setText("");
+
+                                for (int i = 0; i < receivedMessageLog.length; i++) {
+                                    textArea.append(receivedMessageLog[i]);
                                     textArea.append("\n\n");
                                 }
-
-                                 */
-
-
                             } catch (IOException ex) {
                                 throw new RuntimeException(ex);
                             } catch (ClassNotFoundException ex) {
@@ -1013,6 +1038,8 @@ public class GUILibrary implements Runnable{
 
                     //jLists[3] = statsPage;
 
+                    viewPanel2.removeAll();
+                    /*
                     if (jLists[0].getParent() == viewPanel2) {
                         viewPanel2.remove(jLists[0]);
                     } else if (jLists[1].getParent() == viewPanel2) {
@@ -1022,6 +1049,8 @@ public class GUILibrary implements Runnable{
                     } else if (jLists[4].getParent() == viewPanel2) {
                         viewPanel2.remove(jLists[4]);
                     }
+
+                     */
                     viewPanel2.add(statsPage);
 
                     customerMainDashBoard.revalidate();
@@ -1045,6 +1074,8 @@ public class GUILibrary implements Runnable{
                                     "in the \"View\" panel. Please select an option within the \"View\" panel.",
                             "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
 
+                    viewPanel2.removeAll();
+                    /*
                     if (jLists[0].getParent() == viewPanel2) {
                         viewPanel2.remove(jLists[0]);
                     } else if (jLists[1].getParent() == viewPanel2) {
@@ -1054,6 +1085,8 @@ public class GUILibrary implements Runnable{
                     } else if (statsPage.getParent() == viewPanel2) {
                         viewPanel2.remove(statsPage);
                     }
+
+                     */
                     viewPanel2.add(jLists[4]);
 
                     customerMainDashBoard.revalidate();
