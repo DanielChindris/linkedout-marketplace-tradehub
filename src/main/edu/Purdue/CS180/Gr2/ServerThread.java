@@ -156,7 +156,7 @@ public class ServerThread extends Thread {
 //                        worker = new SendMessageCommand(clientRequest, oos);
                         if (clientRequest.getOldMessage() == null) {
                             writeObject(oos, "Error: OldMessage data missing");
-                        } else if (clientRequest.getNewMessage() == null) {
+                        } else if (clientRequest.getNewMessage() == null || clientRequest.getNewMessage().isEmpty()) {
                             writeObject(oos, "Error: NewMessage data missing");
                         } else if (clientRequest.getEmail1() == null) {
                             writeObject(oos, "Error: Email1 data missing");
