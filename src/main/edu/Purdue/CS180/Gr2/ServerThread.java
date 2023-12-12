@@ -156,7 +156,7 @@ public class ServerThread extends Thread {
 //                        worker = new SendMessageCommand(clientRequest, oos);
                         if (clientRequest.getOldMessage() == null) {
                             writeObject(oos, "Error: OldMessage data missing");
-                        } else if (clientRequest.getNewMessage() == null) {
+                        } else if (clientRequest.getNewMessage() == null || clientRequest.getNewMessage().isEmpty()) {
                             writeObject(oos, "Error: NewMessage data missing");
                         } else if (clientRequest.getEmail1() == null) {
                             writeObject(oos, "Error: Email1 data missing");
@@ -230,6 +230,22 @@ public class ServerThread extends Thread {
                     case "getCustomers":
                         getCustomers(oos);
                         break;
+                    case "SearchForAccount":
+                        if (clientRequest.getEmail() == null) {
+                            writeObject(oos, "Error: Email data missing");
+                        } else if (clientRequest.getType() == null) {
+                            writeObject(oos, "Error: Type data missing");
+                        } else {
+                            searchForAccount(oos, clientRequest);
+                        }
+                        break;
+                    case "GetSellerOfStore":
+                        if (clientRequest.getStore() == null) {
+                            writeObject(oos, "Error: Store data missing");
+                        } else {
+                            getSellerOfStore(oos, clientRequest);
+                        }
+                        break;
                 }
 
             } catch (Exception e) {
@@ -237,6 +253,14 @@ public class ServerThread extends Thread {
                 return;
             }
         }
+    }
+
+    private void getSellerOfStore(ObjectOutputStream oos, RequestData requestData) {
+        writeObject(oos, AccountsManager.getInstance().getSellerFromStore(requestData));
+    }
+
+    private void searchForAccount(ObjectOutputStream oos, RequestData requestData) {
+        writeObject(oos, AccountsManager.getInstance().searchForAccount(requestData));
     }
 
     private void getCustomers(ObjectOutputStream oos) {

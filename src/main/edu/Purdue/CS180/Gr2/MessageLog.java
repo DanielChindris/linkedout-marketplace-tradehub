@@ -225,9 +225,17 @@ public class MessageLog {
             //my stuff
             File tempStat = new File("data" + "\\tempStats.csv");
             PrintWriter statWriter = new PrintWriter(new FileWriter(tempStat,true));
-            File oldStat = new File("data\\" + receiver.getEmail() + "stats.csv");
-
-            BufferedReader br = new BufferedReader(new FileReader(oldStat));
+            File oldStat = new File("data\\" + receiver.getEmail() + "stats" +
+                                            ".csv");
+            BufferedReader br;
+            if(oldStat.exists()) {
+                 br = new BufferedReader(new FileReader(oldStat));
+            } else {
+                PrintWriter pw = new PrintWriter(new FileWriter(oldStat));
+                br = new BufferedReader(new FileReader(oldStat));
+                pw.write("");
+                pw.close();
+            }
             boolean noStore = true;
             // go through seller's stores
             String line = "";
@@ -274,18 +282,11 @@ public class MessageLog {
             }
             statWriter.close();
             br.close();
-            System.out.println("does oldstat file exist: "+oldStat.exists());
-            System.out.println("oldFile: "+oldStat.toString());
-            System.out.println("Newfile: "+ tempStat.toString());
-
             boolean thing = oldStat.delete();
             boolean thing23 = tempStat.renameTo(oldStat);
 
-            System.out.println("Does oldstat exist after being deleted: "+thing);
-            System.out.println("Was tempstat renamed after oldstat was deleted"+thing23);
-            System.out.println(oldStat.exists());
-            System.out.println("Newfile: "+ tempStat.toString());
-            System.out.println("oldFile: "+oldStat.toString());
+            System.out.println(thing);
+            System.out.println(thing23);
             // goes through the message to adjust the occurrences of each word in the store messagelog
 
             String[] words = msg.split(" "); // gets each word in the message
@@ -302,7 +303,15 @@ public class MessageLog {
             PrintWriter wordsWriter = new PrintWriter(new FileWriter(tempWord,true),true);
 
             File oldWord = new File("data" + "\\" + store + "words.csv");
-            BufferedReader reader = new BufferedReader(new FileReader(oldWord));
+            BufferedReader reader;
+            if(oldWord.exists()) {
+                 reader= new BufferedReader(new FileReader(oldWord));
+            } else {
+                PrintWriter pw1 = new PrintWriter(new FileWriter(oldWord));
+                pw1.write("");
+                pw1.close();
+                reader = new BufferedReader(new FileReader(oldWord));
+            }
             synchronized (lock) {
                 line = reader.readLine();
             }
@@ -347,16 +356,20 @@ public class MessageLog {
             thing23 = tempWord.renameTo(oldWord);
             System.out.println(thing);
             System.out.println(thing23);
-            System.out.println("Newfile: "+ tempWord.toString());
-            System.out.println("oldFile: "+oldWord.toString());
             // creates customer csv
             File tempCustomer = new File("data" + "\\tempCustomer.csv");
             PrintWriter customerWriter =
                     new PrintWriter(new FileWriter(tempCustomer));
-
             File oldCustomer = new File("data\\" + sender.getEmail() + ".csv");
-            BufferedReader brCustomer =
-                    new BufferedReader(new FileReader(oldCustomer));
+            BufferedReader brCustomer;
+            if(oldCustomer.exists()) {
+                 brCustomer =  new BufferedReader(new FileReader(oldCustomer));
+            } else{
+                PrintWriter pw2 = new PrintWriter(new FileWriter(oldCustomer));
+                pw2.write("");
+                pw2.close();
+                brCustomer = new BufferedReader(new FileReader(oldCustomer));
+            }
             //noStore = true;
             synchronized (lock) {
                 line = brCustomer.readLine();
@@ -398,8 +411,15 @@ public class MessageLog {
                     new PrintWriter(new FileWriter(tempStore));
 
             File oldStore = new File("data\\" + "store" + ".csv");
-            BufferedReader brStore =
-                    new BufferedReader(new FileReader(oldStore));
+            BufferedReader brStore;
+            if(oldStore.exists()) {
+                brStore =new BufferedReader(new FileReader(oldStore));
+            } else{
+                PrintWriter pw3 = new PrintWriter(new FileWriter(oldStore));
+                pw3.write("");
+                pw3.close();
+                brStore =new BufferedReader(new FileReader(oldStore));
+            }
             //noStore = true;
             synchronized (lock) {
                 line = brStore.readLine();
@@ -443,16 +463,18 @@ public class MessageLog {
             File oldWord = new File("data\\" + store + "words.csv");
             File oldStore = new File("data\\" + "store" + ".csv");
             System.out.println("there were no store files");
-            //fe.printStackTrace();
+            fe.printStackTrace();
             try {
-                oldCustomer.createNewFile();
-                oldStat.createNewFile();
-                oldWord.createNewFile();
-                oldStore.createNewFile();
-                sendMessage(msg,sender,receiver,store);
-            } catch (Exception e) {
-                System.out.println("something bad happened");
-                //e.printStackTrace();
+                /*PrintWriter pw = new PrintWriter(new FileWriter("data\\" + sender.getEmail() + ".csv"));
+                PrintWriter pw1 = new PrintWriter(new FileWriter("data\\" + receiver.getEmail() + "stats" + ".csv"));
+                PrintWriter pw2 = new PrintWriter(new FileWriter("data\\" + store + "words.csv"));
+                PrintWriter pw3 = new PrintWriter(new FileWriter("data\\" + "store" + ".csv"));*/
+                System.out.println(oldCustomer.createNewFile());
+                System.out.println(oldStat.createNewFile());
+                System.out.println(oldWord.createNewFile());
+                System.out.println(oldStore.createNewFile());
+            } catch (IOException e) {
+                e.printStackTrace();
             }
         }
         catch (Exception e) {
@@ -917,24 +939,38 @@ public class MessageLog {
             while (line != null) {
                 String storeName = line.substring(0, line.indexOf(":"));
                 str += storeName + ":\n";
+                line=line.substring(line.indexOf(":")+1);
+                //System.out.println("LINne: " +line);
                 String[] customers = line.split(",");
                 for (int i = 0; i < customers.length; i++) {
                     String customer = customers[i].substring(0, customers[i].indexOf(":"));
+                    //System.out.println("Customer: "+customer);
+                   // System.out.println("num msg: "+ customers[i].substring(customers[i].indexOf(":") + 1));
                     int numMsg = Integer.parseInt(customers[i].substring(customers[i].indexOf(":") + 1));
+                    //System.out.println("Num msg but from int var: "+numMsg);
                     str += customer + ": " + numMsg + "\n";
+                    //System.out.println(str);
                 }
                 BufferedReader wordsReader = new BufferedReader(new FileReader(("data/" + storeName +
                         "words" + ".csv")));
                 String lineWords = wordsReader.readLine();
+               // System.out.println("lineWords: "+lineWords);
                 str += "Most common words: \n";
-                for (int i = 1; i <= 5; i++) {
-                    str += i + ". " + lineWords.substring(0, line.indexOf(":")) + "\n";
-                    synchronized (lock) {
-                        lineWords = wordsReader.readLine();
-                    }
+                int i =1;
+                while(i<=5 && lineWords!=null){
+                    //System.out.println("get fucked");
+                    //System.out.println( lineWords.indexOf(":"));
+                    //for (int j = 1; i <= 5; i++) {
+                        str += i + ". " + lineWords.substring(0, lineWords.indexOf(":")) + "\n";
+                        synchronized (lock) {
+                            lineWords = wordsReader.readLine();
+                        }
+                        i++;
+                   // System.out.println("i index: "+i);
+                    //}
                 }
                 synchronized (lock) {
-                    line = wordsReader.readLine();
+                    line = br.readLine();
                 }
             }
         } catch (FileNotFoundException e) {
@@ -944,6 +980,7 @@ public class MessageLog {
             e.printStackTrace();
             return "Failed to file something : io exception!";
         }
+        System.out.println(str);
         return str;
     }
 

@@ -65,22 +65,25 @@ public class AccountsManager {
             while ((line = acr.readLine()) != null) {
                 String[] accountElements = line.split(",");
                 if (accountElements[0].equals(requestData.getEmail())) {
-                    emailNotFound = false;
-                    boolean correctPassword = false;
-                    while (!correctPassword) {
-                        if (requestData.getPassword().equals(accountElements[1])) {
-                            if (accountElements[2].equals("Customer")) {
+                    if (requestData.getPassword().equals(accountElements[1])) {
+                        if (accountElements[2].equals("Customer")) {
+                            if (requestData.getType().equalsIgnoreCase("Customer")) {
                                 userType = "Customer";
-                            } else if (accountElements[2].equals("Seller")) {
-                                userType = "Seller";
+                            } else {
+                                return "Error: Account Type Mismatch";
                             }
-                            System.out.println("Welcome \"" + accountElements[0] + "\"!");
-                            return "Success: " + userType + " Account Logged In";
-                        } else {
-                            return "Error: Incorrect Password";
+                        } else if (accountElements[2].equals("Seller")) {
+                            if (requestData.getType().equalsIgnoreCase("Seller")) {
+                                userType = "Seller";
+                            } else {
+                                return "Error: Account Type Mismatch";
+                            }
                         }
+                        System.out.println("Welcome \"" + accountElements[0] + "\"!");
+                        return "Success: " + userType + " Account Logged In";
+                    } else {
+                        return "Error: Incorrect Password";
                     }
-                    break;
                 }
             }
             return "Error: Email Not Found";
@@ -299,6 +302,23 @@ public class AccountsManager {
             e.printStackTrace();
         }
         return new ArrayList<>();
+    }
+
+    public synchronized String searchForAccount(RequestData requestData) {
+        try (BufferedReader acr = new BufferedReader(new FileReader("data/Accounts.csv"))) {
+            String line;
+//            boolean invalidEmail = false;
+            while ((line = acr.readLine()) != null) {
+                String[] accountEmail = line.split(",");
+                if (accountEmail[0].equals(requestData.getEmail()) && accountEmail[2].equals(requestData.getType())) {
+                    return "Success: Valid Recipient";
+                }
+            }
+            return "Error: Cannot message Account given";
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return "Error: Failure in Search";
     }
 
 
