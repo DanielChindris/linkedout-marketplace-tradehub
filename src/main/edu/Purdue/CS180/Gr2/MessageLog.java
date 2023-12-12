@@ -253,16 +253,22 @@ public class MessageLog {
                     //CustomerName:# messages,CustomerName:# messages,CustomerName:# messages
                     String[] senders = line.split(",");
                     str = storeName + ":";
+
                     //searches the customers that messaged this store to find the one that sent this msg
                     for (int i = 0; i < senders.length; i++) {
                         //if the element starts with the customer's email
                         if (senders[i].startsWith(sender.getEmail())) {
+                            System.out.println(sender.getEmail());
                             int occurrences = Integer.parseInt(senders[i].substring(senders[i].indexOf(":")+1));
                             // adds the new number of messages that store received from this customer
                             str += senders[i].substring(0, senders[i].indexOf(":")+1) + (occurrences + 1) + ",";
                         } else {
                             str += senders[i] + ",";
                         }
+                    }
+                    if(!line.contains(sender.getEmail())) {
+                        str+= sender.getEmail()+":"+11;
+                        System.out.println("no customer in seller file");
                     }
                     str = str.substring(0, str.length() - 1);
                 }
@@ -280,6 +286,7 @@ public class MessageLog {
                     statWriter.flush();
                 }
             }
+            noStore= true;
             statWriter.close();
             br.close();
             boolean thing = oldStat.delete();
@@ -376,6 +383,7 @@ public class MessageLog {
             }
             while (line != null) {
                 String str = line;
+                System.out.println(line);
                 if (line.startsWith(store)) {
                     noStore = false;
                     // gets rid of the store name from the list of customers
@@ -399,6 +407,7 @@ public class MessageLog {
                     customerWriter.flush();
                 }
             }
+            noStore=true;
             customerWriter.close();
             brCustomer.close();
             thing = oldCustomer.delete();
@@ -462,7 +471,6 @@ public class MessageLog {
             File oldStat = new File("data\\" + receiver.getEmail() + "stats" + ".csv");
             File oldWord = new File("data\\" + store + "words.csv");
             File oldStore = new File("data\\" + "store" + ".csv");
-            System.out.println("there were no store files");
             fe.printStackTrace();
             try {
                 /*PrintWriter pw = new PrintWriter(new FileWriter("data\\" + sender.getEmail() + ".csv"));
@@ -1054,7 +1062,7 @@ public class MessageLog {
         }
         String str = "Messages each store has received:\n";
         try {
-            BufferedReader br = new BufferedReader(new FileReader(new File("data/" + "store.csv")));
+            BufferedReader br = new BufferedReader(new FileReader(new File("data\\" + "store.csv")));
             String line = "";
             synchronized (lock) {
                 line = br.readLine();
@@ -1068,7 +1076,7 @@ public class MessageLog {
                 }
             }
 
-            br = new BufferedReader(new FileReader(("data/" + cust.getEmail() + ".csv")));
+            br = new BufferedReader(new FileReader(("data\\" + cust.getEmail() + ".csv")));
             synchronized (lock) {
                 line = br.readLine();
             }
