@@ -5,9 +5,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 /**
- * This program creates a customer with the stores they have message and the number of messages they have sent to
- * each store as well as the number of occurences of each word they have sent
- * @author David panek
+ * this program stores all the users' messages and calculates the statistics
+ * for each seller and customer
+ *
+ * @author David , Aniruddh, Adya, Daniel
  * @version 11/13/23
  */
 public class Customer extends Account implements Serializable {

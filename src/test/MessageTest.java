@@ -4,6 +4,13 @@ import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 
+/**
+ * this program stores all the users' messages and calculates the statistics
+ * for each seller and customer
+ *
+ * @author David , Aniruddh, Adya, Daniel
+ * @version 11/13/23
+ */
 public class MessageTest {
     @Test
     public void testConstructor() {

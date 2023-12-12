@@ -2,6 +2,13 @@ package edu.Purdue.CS180.Gr2.data;
 
 import java.io.Serializable;
 
+/**
+ * this program stores all the users' messages and calculates the statistics
+ * for each seller and customer
+ *
+ * @author David , Aniruddh, Adya, Daniel
+ * @version 11/13/23
+ */
 public class RequestData implements Serializable {
 
     private String commandType;
@@ -21,6 +28,7 @@ public class RequestData implements Serializable {
     private String filename; // for import messageLog
     private String email1;
     private String email2;
+
     public RequestData() {
         commandType = null;
         email = null;

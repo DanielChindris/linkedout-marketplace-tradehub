@@ -14,7 +14,13 @@ import java.time.Instant;
 import java.util.ArrayList;
 
 import static org.junit.Assert.*;
-
+/**
+ * this program stores all the users' messages and calculates the statistics
+ * for each seller and customer
+ *
+ * @author David , Aniruddh, Adya, Daniel
+ * @version 11/13/23
+ */
 public class MessageLogTest {
 
     public void wipeMessages() {

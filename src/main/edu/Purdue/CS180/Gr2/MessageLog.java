@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
  * this program stores all the users' messages and calculates the statistics
  * for each seller and customer
  *
- * @author David Panek,  Aniruddh Srivastava
+ * @author David , Aniruddh, Adya, Daniel
  * @version 11/13/23
  */
 public class MessageLog {
