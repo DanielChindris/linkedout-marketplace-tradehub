@@ -352,10 +352,12 @@ public class ServerThread extends Thread {
 
     private void sendMessage(ObjectOutputStream oos, RequestData requestData) {
         if(requestData.getStore() != null) {
+            System.out.println("message a store");
             writeObject(oos, MessageLog.getInstance().sendMessage(requestData.getMessage(), requestData.getCustomer(),
                     requestData.getSeller(), requestData.getStore()));
         }
         else{
+            System.out.println("sent message to seller");
             if(requestData.getType().equalsIgnoreCase("customer")) {
                 writeObject(oos, MessageLog.getInstance().sendMessage(requestData.getMessage(),
                         requestData.getCustomer(), requestData.getSeller()));

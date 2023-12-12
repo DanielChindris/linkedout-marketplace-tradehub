@@ -22,7 +22,7 @@ public class GUILibrary implements Runnable{
     //Fields
 
     private Socket s;
-
+    private String store;
     private ObjectOutputStream send;
 
     private ObjectInputStream receive;
@@ -811,6 +811,7 @@ public class GUILibrary implements Runnable{
                     RequestData requestData = new RequestData();
                     requestData.setCommandType("GetSellerOfStore");
                     requestData.setStore(selectedItem);
+                    store = selectedItem;
                     try {
                         send.writeObject(requestData);
                         send.flush();
@@ -879,7 +880,7 @@ public class GUILibrary implements Runnable{
         searchSellersButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 if (e.getSource() == searchSellersButton) {
-
+                    store = null;
                     String[] testMessageLog = {"hello","hi", "What you up to?", "Nothing"};
 
                     String seller = JOptionPane.showInputDialog(null, "What is the Name of the Seller you are trying to contact?",
@@ -1132,6 +1133,9 @@ public class GUILibrary implements Runnable{
                     requestData.setMessage(textField.getText());
                     requestData.setCustomer(new Customer(customerName, globalPassword));
                     requestData.setSeller(new Seller(recipientEmail, recipientPassword));
+                    if(store!= null){
+                        requestData.setStore(store);
+                    }
                     requestData.setType("customer");
                     String getTextField = textField.getText();
                     textArea.append(getTextField + "\n\n");

@@ -983,7 +983,7 @@ public class MessageLog {
             }
         } catch (FileNotFoundException e) {
             e.printStackTrace();
-            return "Failed to find file";
+            return "You have no stats";
         } catch (IOException e) {
             e.printStackTrace();
             return "Failed to file something : io exception!";
@@ -1049,7 +1049,7 @@ public class MessageLog {
             return getStats(seller);
         } catch (FileNotFoundException e) {
             e.printStackTrace();
-            return "Failed to find file";
+            return "You have no stats";
         } catch (IOException e) {
             e.printStackTrace();
             return "Failed to file something : io exception!";
@@ -1090,7 +1090,7 @@ public class MessageLog {
                 }
             }
         } catch (FileNotFoundException e) {
-            str = "Failed to find file!";
+            str = "You have no stats";
             e.printStackTrace();
         } catch (IOException e) {
             str = "Failed to file something : io exception!";
@@ -1172,7 +1172,7 @@ public class MessageLog {
 
 
         } catch (IOException e) {
-            str = "Failed to find file";
+            str = "You have no stats";
             e.printStackTrace();
         }
         return str;
