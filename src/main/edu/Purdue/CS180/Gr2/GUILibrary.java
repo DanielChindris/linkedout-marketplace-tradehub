@@ -1352,21 +1352,27 @@ public class GUILibrary implements Runnable{
                     requestData.setCommandType("ExportMessages");
                     requestData.setEmail(customerName);
                     requestData.setRecipient(new Seller(recipientEmail, recipientPassword));
+
                     try {
                         send.writeObject(requestData);
                         send.flush();
-                        String receivedStats = (String) receive.readObject();
-                        System.out.println(receivedStats);
-                        statsPage.append(receivedStats);
+
+                        String result;
+
+                        try {
+                            send.writeObject(requestData);
+                            send.flush();
+
+                            result = (String) receive.readObject();
+                        } catch (IOException | ClassNotFoundException ex) {
+                            throw new RuntimeException(ex);
+                        }
+
+                        JOptionPane.showMessageDialog(null, result,
+                                "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
                     } catch (IOException ex) {
                         throw new RuntimeException(ex);
-                    } catch (ClassNotFoundException ex) {
-                        throw new RuntimeException(ex);
                     }
-                    JOptionPane.showMessageDialog(null, "Message Deleted!",
-                            "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
-
-
                     customerMainDashBoard.revalidate();
                     customerMainDashBoard.repaint();
                     //return a request
@@ -1388,6 +1394,10 @@ public class GUILibrary implements Runnable{
                     int value = fileChooser.showOpenDialog(null);  // 0 if file is opened 1 if dialogue is cancelled
                     System.out.println(value);
 
+                    if (value == 1) {
+                        return;
+                    }
+
                     File file = fileChooser.getSelectedFile();
                     System.out.println(file);
 
@@ -1407,20 +1417,24 @@ public class GUILibrary implements Runnable{
                         if (result.contains("Error")) {
                             JOptionPane.showMessageDialog(null, result,
                                     "LinkedOut - Import", JOptionPane.INFORMATION_MESSAGE);
+                            return;
                         } else {
                             JOptionPane.showMessageDialog(null, "Import Successful!",
                                     "LinkedOut - Import", JOptionPane.INFORMATION_MESSAGE);
                         }
 
                         RequestData requestData1 = new RequestData();
-                        requestData1.setCommandType("GetMessages");
+                        requestData1.setCommandType("getMessageLog");
                         requestData1.setCustomer(new Customer(customerName, globalPassword));
                         requestData1.setSeller(new Seller(recipientEmail, recipientPassword));
 
                         send.writeObject(requestData1);
                         send.flush();
 
-                        String[] receivedMessages = (String[]) receive.readObject();
+                        Object oresult  = receive.readObject();
+
+                        System.out.println(oresult);
+                        String[] receivedMessages = (String[]) oresult;
 
                         textArea.setText("");
                         for (String receivedMessage : receivedMessages) {
@@ -2293,19 +2307,18 @@ public class GUILibrary implements Runnable{
                 requestData.setEmail(sellerName);
                 requestData.setRecipient(new Customer(recipientEmail, recipientPassword));
 
+                String result;
+
                 try {
                     send.writeObject(requestData);
                     send.flush();
 
-                    String receivedStats = (String) receive.readObject();
-                    System.out.println(receivedStats);
-
-                    statsPage.append(receivedStats);
+                    result = (String) receive.readObject();
                 } catch (IOException | ClassNotFoundException ex) {
                     throw new RuntimeException(ex);
                 }
 
-                JOptionPane.showMessageDialog(null, "Message Deleted!",
+                JOptionPane.showMessageDialog(null, result,
                         "LinkedOut - Send", JOptionPane.INFORMATION_MESSAGE);
 
                 sellerMainDashBoard.revalidate();
@@ -2353,8 +2366,10 @@ public class GUILibrary implements Runnable{
                     requestData1.setCommandType("getMessageLog");
                     requestData1.setEmail1(globalEmail);
                     requestData1.setEmail2(recipientEmail);
+
                     send.writeObject(requestData1);
                     send.flush();
+
                     String[] receivedMessageLog = (String[]) receive.readObject();
                     System.out.println(Arrays.toString(receivedMessageLog));
 
