@@ -5,12 +5,12 @@ import java.util.ArrayList;
 import edu.Purdue.CS180.Gr2.MessageLog;
 
 /**
- * Seller.java
- * This Class extends the Account class and allows for adding stores
- * @author Adya Pattanaik
+ * this program stores all the users' messages and calculates the statistics
+ * for each seller and customer
+ *
+ * @author David , Aniruddh, Adya, Daniel
  * @version 11/13/23
  */
-
 public class Seller extends Account implements Serializable{
 
     private ArrayList<String> stores;

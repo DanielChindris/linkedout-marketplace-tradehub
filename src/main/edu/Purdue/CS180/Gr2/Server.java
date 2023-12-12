@@ -4,6 +4,13 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 
+/**
+ * this program stores all the users' messages and calculates the statistics
+ * for each seller and customer
+ *
+ * @author David , Aniruddh, Adya, Daniel
+ * @version 11/13/23
+ */
 public class Server {
 
     public static void main(String[] args) throws IOException {

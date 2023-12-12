@@ -5,12 +5,12 @@ import java.io.PrintWriter;
 import java.io.Serializable;
 
 /**
- * Account.java
- * This Class serves as the SuperClass for both Customer.java and Seller.java
- * @author Adya Pattanaik
+ * this program stores all the users' messages and calculates the statistics
+ * for each seller and customer
+ *
+ * @author David , Aniruddh, Adya, Daniel
  * @version 11/13/23
  */
-
 public class Account implements Serializable {
 
     private String email;

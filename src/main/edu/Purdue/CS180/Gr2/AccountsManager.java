@@ -11,6 +11,13 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.util.ArrayList;
 
+/**
+ * this program stores all the users' messages and calculates the statistics
+ * for each seller and customer
+ *
+ * @author David , Aniruddh, Adya, Daniel
+ * @version 11/13/23
+ */
 public class AccountsManager {
 
     private static AccountsManager instance;

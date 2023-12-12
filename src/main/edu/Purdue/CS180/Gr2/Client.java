@@ -8,6 +8,13 @@ import java.io.*;
 import java.util.ArrayList;
 import java.util.Scanner;
 
+/**
+ * this program stores all the users' messages and calculates the statistics
+ * for each seller and customer
+ *
+ * @author David , Aniruddh, Adya, Daniel
+ * @version 11/13/23
+ */
 public class Client {
     public static void main(String[] args) {
         GUILibrary test = new GUILibrary();
