@@ -1457,7 +1457,7 @@ public class GUILibrary implements Runnable{
         JOptionPane.showMessageDialog(null, "Log In SuccessFul! Welcome to your Dashboard",
                 "LinkedOut - Seller MainDashboard", JOptionPane.INFORMATION_MESSAGE);
         JFrame sellerMainDashBoard = new JFrame("LinkedOut - " + sellerName + " DashBoard");
-        sellerMainDashBoard.setSize(1800, 930);
+        sellerMainDashBoard.setSize(1200, 630);
         sellerMainDashBoard.setResizable(false);
 
         sellerMainDashBoard.setLocation(0, 0);
@@ -1466,29 +1466,29 @@ public class GUILibrary implements Runnable{
 
         //Labels
         JLabel welcomeLabel = new JLabel("Welcome: " + sellerName + "!");
-        welcomeLabel.setFont(new Font("Serif", Font.ITALIC, 20));
+        welcomeLabel.setFont(new Font("Serif", Font.ITALIC, 15));
 
         JLabel conversationLabel = new JLabel("Conversation with: " + "bob");
-        conversationLabel.setFont(new Font("DialogInput", Font.PLAIN, 20));
+        conversationLabel.setFont(new Font("DialogInput", Font.PLAIN, 15));
 
         JLabel mainFunctionsLabel = new JLabel("  Main Functions & Settings:");
-        mainFunctionsLabel.setFont(new Font("Monospaced", Font.BOLD, 16));
+        mainFunctionsLabel.setFont(new Font("Monospaced", Font.BOLD, 10));
 
         JLabel viewLabel = new JLabel("View:");
-        viewLabel.setFont(new Font("Serif", Font.BOLD, 20));
+        viewLabel.setFont(new Font("Serif", Font.BOLD, 13));
 
         JLabel typeMessageLabel = new JLabel("type here:");
-        typeMessageLabel.setFont(new Font("Dialog", Font.ITALIC, 14));
+        typeMessageLabel.setFont(new Font("Dialog", Font.ITALIC, 13));
 
         JLabel messageFunctionsLabel = new JLabel("  Message Functions:");
-        messageFunctionsLabel.setFont(new Font("Monospaced", Font.BOLD, 16));
+        messageFunctionsLabel.setFont(new Font("Monospaced", Font.BOLD, 12));
 
         //Text Field
-        JTextField textField = new JTextField(67);
+        JTextField textField = new JTextField(35);
 
         //Text Area
         JTextArea textArea = new JTextArea();
-        textArea.setFont(new Font("Times New Roman", Font.PLAIN, 20));
+        textArea.setFont(new Font("Times New Roman", Font.PLAIN, 15));
         JTextArea statsPage = new JTextArea();
         statsPage.setBackground(new Color(132, 192, 245));
 
@@ -1505,112 +1505,112 @@ public class GUILibrary implements Runnable{
 
         //Panels
         JPanel welcomeMessagePanel = new JPanel();
-        welcomeMessagePanel.setBounds(0, 0, 600, 50);
+        welcomeMessagePanel.setBounds(0, 0, 400, 33);
         welcomeMessagePanel.setLayout(new FlowLayout());
         welcomeMessagePanel.setBackground(new Color(82, 170, 217));
 
         JPanel conversationPanel = new JPanel();
-        conversationPanel.setBounds(600, 0, 900, 50);
+        conversationPanel.setBounds(400, 0, 600, 33);
         conversationPanel.setLayout(new FlowLayout());
         conversationPanel.setBackground(new Color(69, 150, 237));
 
         JPanel refreshPanel = new JPanel();
-        refreshPanel.setBounds(1500, 0, 230, 50);
+        refreshPanel.setBounds(1000, 0, 153, 33);
         refreshPanel.setLayout(new FlowLayout());
         refreshPanel.setBackground(new Color(62, 111, 163));
 
 
         JPanel functionPanel1 = new JPanel();
-        functionPanel1.setBounds(0, 50, 297, 40);
+        functionPanel1.setBounds(0, 33, 198, 27);
         functionPanel1.setLayout(new GridLayout());
         functionPanel1.setBackground(new Color(62, 111, 163));
 
         JPanel functionPanel2 = new JPanel();
-        functionPanel2.setBounds(0, 90, 297, 135);
+        functionPanel2.setBounds(0, 60, 198, 90);
         functionPanel2.setLayout(new FlowLayout());
         functionPanel2.setBackground(new Color(69, 150, 237));
 
         JPanel functionPanel3 = new JPanel();
-        functionPanel3.setBounds(0, 225, 297, 135);
+        functionPanel3.setBounds(0, 150, 198, 90);
         functionPanel3.setLayout(new FlowLayout());
         functionPanel3.setBackground(new Color(69, 150, 237));
 
         JPanel functionPanel4 = new JPanel();
-        functionPanel4.setBounds(0, 360, 297, 135);
+        functionPanel4.setBounds(0, 240, 198, 90);
         functionPanel4.setLayout(new FlowLayout());
         functionPanel4.setBackground(new Color(69, 150, 237));
 
         JPanel functionPanel5 = new JPanel();
-        functionPanel5.setBounds(0, 495, 297, 135);
+        functionPanel5.setBounds(0, 330, 198, 90);
         functionPanel5.setLayout(new FlowLayout());
         functionPanel5.setBackground(new Color(69, 150, 237));
 
         JPanel functionPanel6 = new JPanel();
-        functionPanel6.setBounds(0, 630, 297, 135);
+        functionPanel6.setBounds(0, 420, 198, 90);
         functionPanel6.setLayout(new FlowLayout());
         functionPanel6.setBackground(new Color(69, 150, 237));
 
         JPanel functionPanel7 = new JPanel();
-        functionPanel7.setBounds(0, 765, 297, 135);
+        functionPanel7.setBounds(0, 510, 198, 90);
         functionPanel7.setLayout(new FlowLayout());
         functionPanel7.setBackground(new Color(69, 150, 237));
 
         JPanel separatorPanel = new JPanel();
-        separatorPanel.setBounds(297, 50, 6, 850);
+        separatorPanel.setBounds(198, 33, 6, 850);
         separatorPanel.setBackground(Color.BLACK);
 
         JPanel viewPanel1 = new JPanel();
-        viewPanel1.setBounds(303, 50, 297, 40);
+        viewPanel1.setBounds(202, 33, 198, 27);
         viewPanel1.setLayout(new FlowLayout());
         viewPanel1.setBackground(new Color(62, 111, 163));
 
         JPanel viewPanel2 = new JPanel();
-        viewPanel2.setBounds(303, 90, 297, 810);
+        viewPanel2.setBounds(202, 33, 198, 540);
         viewPanel2.setLayout(new GridLayout());
         viewPanel2.setBackground(new Color(132, 192, 245));
 
         JPanel textEntryPanel = new JPanel();
-        textEntryPanel.setBounds(600, 850, 900, 50);
+        textEntryPanel.setBounds(400, 567, 600, 33);
         textEntryPanel.setLayout(new FlowLayout());
         textEntryPanel.setBackground(new Color(222, 222, 222));
 
         JPanel messageLogPanel = new JPanel();
-        messageLogPanel.setBounds(600, 50, 900, 800);
+        messageLogPanel.setBounds(400, 33, 600, 533);
         messageLogPanel.setLayout(new GridLayout());
         messageLogPanel.setBackground(new Color(255,255,255));
 
         JPanel messageFunctionsPanel1 = new JPanel();
-        messageFunctionsPanel1.setBounds(1500, 50, 230, 133);
+        messageFunctionsPanel1.setBounds(1000, 33, 153, 89);
         messageFunctionsPanel1.setLayout(new GridLayout());
         messageFunctionsPanel1.setBackground(new Color(132, 192, 245));
 
         JPanel messageFunctionsPanel2 = new JPanel();
-        messageFunctionsPanel2.setBounds(1500, 183, 230, 133);
+        messageFunctionsPanel2.setBounds(1000, 122, 153, 89);
         messageFunctionsPanel2.setLayout(new FlowLayout());
         messageFunctionsPanel2.setBackground(new Color(132, 192, 245));
 
         JPanel messageFunctionsPanel3 = new JPanel();
-        messageFunctionsPanel3.setBounds(1500, 316, 230, 136);
+        messageFunctionsPanel3.setBounds(1000, 211, 153, 89);
         messageFunctionsPanel3.setLayout(new FlowLayout());
         messageFunctionsPanel3.setBackground(new Color(132, 192, 245));
 
         JPanel messageFunctionsPanel4 = new JPanel();
-        messageFunctionsPanel4.setBounds(1500, 452, 230, 133);
+        messageFunctionsPanel4.setBounds(1000, 301, 153, 89);
         messageFunctionsPanel4.setLayout(new FlowLayout());
         messageFunctionsPanel4.setBackground(new Color(132, 192, 245));
 
         JPanel messageFunctionsPanel5 = new JPanel();
-        messageFunctionsPanel5.setBounds(1500, 585, 230, 133);
+        messageFunctionsPanel5.setBounds(1000, 390, 153, 89);
         messageFunctionsPanel5.setLayout(new FlowLayout());
         messageFunctionsPanel5.setBackground(new Color(132, 192, 245));
 
         JPanel messageFunctionsPanel6 = new JPanel();
-        messageFunctionsPanel6.setBounds(1500, 718, 230, 133);
+        messageFunctionsPanel6.setBounds(1000, 478, 153, 89);
         messageFunctionsPanel6.setLayout(new FlowLayout());
         messageFunctionsPanel6.setBackground(new Color(132, 192, 245));
 
         JPanel sendPanel = new JPanel();
-        sendPanel.setBounds(1500, 850, 230, 50);
+        sendPanel.setBounds(1000, 567, 153, 33);
         sendPanel.setLayout(new FlowLayout());
         sendPanel.setBackground(new Color(62, 111, 163));
 
@@ -1735,8 +1735,8 @@ public class GUILibrary implements Runnable{
 
         //Buttons
         JButton addStoreButton = new JButton("Add Store");
-        addStoreButton.setPreferredSize(new Dimension(200, 70));
-        addStoreButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        addStoreButton.setPreferredSize(new Dimension(133, 47));
+        addStoreButton.setFont(new Font("Serif", Font.ITALIC, 17));
 
         addStoreButton.addActionListener(e -> {
             if (e.getSource() == addStoreButton) {
@@ -1768,8 +1768,8 @@ public class GUILibrary implements Runnable{
         });
 
         JButton viewCustomersButton = new JButton("View Customers");
-        viewCustomersButton.setPreferredSize(new Dimension(200, 70));
-        viewCustomersButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        viewCustomersButton.setPreferredSize(new Dimension(133, 47));
+        viewCustomersButton.setFont(new Font("Serif", Font.ITALIC, 17));
 
         viewCustomersButton.addActionListener(e -> {
             if (e.getSource() == viewCustomersButton) {
@@ -1797,7 +1797,7 @@ public class GUILibrary implements Runnable{
                 }
 
                 JList<String> newViewCustomersList = new JList<>(customersModel);
-                newViewCustomersList.setFont(new Font("Serif", Font.BOLD, 20));
+                newViewCustomersList.setFont(new Font("Serif", Font.BOLD, 15));
                 newViewCustomersList.setBackground(new Color(132, 192, 245));
 
                 viewPanel2.remove(viewSettingsList);
@@ -1811,8 +1811,8 @@ public class GUILibrary implements Runnable{
         });
 
         JButton searchCustomersButton = new JButton("Search Customer");
-        searchCustomersButton.setPreferredSize(new Dimension(200, 70));
-        searchCustomersButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        searchCustomersButton.setPreferredSize(new Dimension(133, 47));
+        searchCustomersButton.setFont(new Font("Serif", Font.ITALIC, 17));
 
         searchCustomersButton.addActionListener(e -> {
             if (e.getSource() == searchCustomersButton) {
@@ -1888,8 +1888,8 @@ public class GUILibrary implements Runnable{
         });
 
         JButton viewStatsButton = new JButton("View Stats");
-        viewStatsButton.setPreferredSize(new Dimension(200, 70));
-        viewStatsButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        viewStatsButton.setPreferredSize(new Dimension(133, 47));
+        viewStatsButton.setFont(new Font("Serif", Font.ITALIC, 17));
 
         viewStatsButton.addActionListener(e -> {
             if (e.getSource() == viewStatsButton) {
@@ -1926,8 +1926,8 @@ public class GUILibrary implements Runnable{
         });
 
         JButton viewSettingsButton = new JButton("View Settings");
-        viewSettingsButton.setPreferredSize(new Dimension(200, 70));
-        viewSettingsButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        viewSettingsButton.setPreferredSize(new Dimension(133, 47));
+        viewSettingsButton.setFont(new Font("Serif", Font.ITALIC, 17));
 
         viewSettingsButton.addActionListener(e -> {
             if (e.getSource() == viewSettingsButton) {
@@ -1946,8 +1946,8 @@ public class GUILibrary implements Runnable{
         });
 
         JButton logOutButton = new JButton("Log Out");
-        logOutButton.setPreferredSize(new Dimension(200, 70));
-        logOutButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        logOutButton.setPreferredSize(new Dimension(133, 47));
+        logOutButton.setFont(new Font("Serif", Font.ITALIC, 17));
 
         logOutButton.addActionListener(e -> {
             if (e.getSource() == logOutButton) {
@@ -1960,8 +1960,8 @@ public class GUILibrary implements Runnable{
         });
 
         JButton refreshButton = new JButton("Refresh");
-        refreshButton.setPreferredSize(new Dimension(200, 30));
-        refreshButton.setFont(new Font("Serif", Font.ITALIC, 20));
+        refreshButton.setPreferredSize(new Dimension(133, 20));
+        refreshButton.setFont(new Font("Serif", Font.ITALIC, 15));
 
         refreshButton.addActionListener(e -> {
             if (e.getSource() == refreshButton) {
@@ -1974,8 +1974,8 @@ public class GUILibrary implements Runnable{
         });
 
         JButton sendButton = new JButton("Send");
-        sendButton.setPreferredSize(new Dimension(200, 30));
-        sendButton.setFont(new Font("Serif", Font.ITALIC, 20));
+        sendButton.setPreferredSize(new Dimension(133, 20));
+        sendButton.setFont(new Font("Serif", Font.ITALIC, 15));
 
         sendButton.addActionListener(e -> {
             if (e.getSource() == sendButton) {
@@ -2008,8 +2008,8 @@ public class GUILibrary implements Runnable{
         });
 
         JButton editButton = new JButton("Edit");
-        editButton.setPreferredSize(new Dimension(200, 70));
-        editButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        editButton.setPreferredSize(new Dimension(133, 47));
+        editButton.setFont(new Font("Serif", Font.ITALIC, 17));
 
         editButton.addActionListener(e -> {
             if (e.getSource() == editButton) {
@@ -2045,8 +2045,8 @@ public class GUILibrary implements Runnable{
         });
 
         JButton deleteButton = new JButton("Delete");
-        deleteButton.setPreferredSize(new Dimension(200, 70));
-        deleteButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        deleteButton.setPreferredSize(new Dimension(133, 47));
+        deleteButton.setFont(new Font("Serif", Font.ITALIC, 17));
 
         deleteButton.addActionListener(e -> {
             if (e.getSource() == deleteButton) {
@@ -2079,8 +2079,8 @@ public class GUILibrary implements Runnable{
         });
 
         JButton exportButton = new JButton("Export");
-        exportButton.setPreferredSize(new Dimension(200, 70));
-        exportButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        exportButton.setPreferredSize(new Dimension(133, 47));
+        exportButton.setFont(new Font("Serif", Font.ITALIC, 17));
 
         exportButton.addActionListener(e -> {
             if (e.getSource() == exportButton) {
@@ -2112,8 +2112,8 @@ public class GUILibrary implements Runnable{
         });
 
         JButton importButton = new JButton("Import");
-        importButton.setPreferredSize(new Dimension(200, 70));
-        importButton.setFont(new Font("Serif", Font.ITALIC, 25));
+        importButton.setPreferredSize(new Dimension(133, 47));
+        importButton.setFont(new Font("Serif", Font.ITALIC, 17));
 
         importButton.addActionListener(e -> {
             if (e.getSource() == importButton) {
@@ -2169,8 +2169,8 @@ public class GUILibrary implements Runnable{
         });
 
         JButton info2Button = new JButton("Msg Info");
-        info2Button.setPreferredSize(new Dimension(200, 70));
-        info2Button.setFont(new Font("Serif", Font.ITALIC, 25));
+        info2Button.setPreferredSize(new Dimension(133, 47));
+        info2Button.setFont(new Font("Serif", Font.ITALIC, 17));
 
         info2Button.addActionListener(e -> {
             if (e.getSource() == info2Button) {
