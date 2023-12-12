@@ -580,9 +580,6 @@ public class GUILibrary implements Runnable{
             System.out.println(storesModel.get(i).toString());
         }
 
-
-
-
         //JList viewStoresList = null;
 
         DefaultListModel settingsModel = new DefaultListModel();
@@ -777,14 +774,6 @@ public class GUILibrary implements Runnable{
                         for (int i = 0; i < receivedStoresList.size(); i++) {
                             storesModel.addElement(listOfStores.get(i));
                         }
-                        /*
-                        JList newViewStoresList = new JList(storesModel);
-                        newViewStoresList.setFont(new Font("Serif", Font.BOLD,15));
-                        newViewStoresList.setBackground(new Color(132, 192, 245));
-
-                         */
-
-
 
                         jLists[1] = viewStoresList;
                     } catch (IOException ex) {
@@ -799,14 +788,6 @@ public class GUILibrary implements Runnable{
                     JOptionPane.showMessageDialog(null, "All of the stores are now viewable " +
                                     "in the \"View\" panel. Please select a store within the \"View\" panel.",
                             "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
-
-
-                    //viewPanel2.remove(jLists[0]);
-                    //viewPanel2.remove(jLists[2]);
-                    //viewPanel2.remove(statsPage);
-                    //viewPanel2.remove(jLists[4]);
-                    //viewPanel2.add(jLists[1]);
-
 
                     customerMainDashBoard.revalidate();
                     customerMainDashBoard.repaint();
@@ -1738,23 +1719,22 @@ public class GUILibrary implements Runnable{
         introModel.addElement("5. to Change Me!");
 
         JList<String> introList = new JList<>(introModel);
-        introList.setFont(new Font("Serif", Font.BOLD, 20));
+        introList.setFont(new Font("Serif", Font.BOLD, 15));
         introList.setBackground(new Color(132, 192, 245));
 
-        final ArrayList<String> listOfCustomers = new ArrayList<String>();
+        ArrayList<String> listOfCustomers = new ArrayList<String>();
+        listOfCustomers.add("All Customers: ");
 
-        // TODO: Replace with actual list of customers
-        for (int i = 0; i < 5; i++) {
-            listOfCustomers.add("Sample Customer");
-        }
-
-        final DefaultListModel<String> customersModel = new DefaultListModel<>();
+        DefaultListModel<String> customersModel = new DefaultListModel<>();
+        /*
         for (String listOfCustomer : listOfCustomers) {
             customersModel.addElement(listOfCustomer);
         }
 
+         */
+
         JList<String> viewCustomersList = new JList<>(customersModel);
-        viewCustomersList.setFont(new Font("Serif", Font.BOLD, 20));
+        viewCustomersList.setFont(new Font("Serif", Font.BOLD, 15));
         viewCustomersList.setBackground(new Color(132, 192, 245));
 
         DefaultListModel<String> settingsModel = new DefaultListModel<>();
@@ -1763,7 +1743,7 @@ public class GUILibrary implements Runnable{
         settingsModel.addElement("3. Delete Account");
 
         JList<String> viewSettingsList = new JList<>(settingsModel);
-        viewSettingsList.setFont(new Font("Serif", Font.BOLD, 20));
+        viewSettingsList.setFont(new Font("Serif", Font.BOLD, 15));
         viewSettingsList.setBackground(new Color(132, 192, 245));
 
         jLists[0] = introList;
@@ -1886,40 +1866,47 @@ public class GUILibrary implements Runnable{
 
         viewCustomersButton.addActionListener(e -> {
             if (e.getSource() == viewCustomersButton) {
-                JOptionPane.showMessageDialog(null, "All of the customers are now viewable " +
-                                "in the \"View\" panel. Please select a customer within the \"View\" panel.",
-                        "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
+
                 RequestData requestData1 = new RequestData();
                 requestData1.setCommandType("getCustomers");
 
                 try {
                     send.writeObject(requestData1);
                     send.flush();
+                    //ArrayList<String> receivedStoresList = (ArrayList<String>) receive.readObject();
+                    ArrayList<String> receivedStoresList = (ArrayList<String>) receive.readObject();
+                    //System.out.println(receive.readObject());
+                    //System.out.println(receivedStoresList);
 
-                    Object receivedCustomersListObject = receive.readObject();
+                    customersModel.removeAllElements();
 
-                    if (receivedCustomersListObject instanceof ArrayList<?>) {
-                        @SuppressWarnings("unchecked")
-                        ArrayList<String> receivedCustomersList = (ArrayList<String>) receivedCustomersListObject;
-                        System.out.println(receivedCustomersList);
-                    } else {
-                        System.out.println("The received object is not an ArrayList");
+                    for (int i = 0; i < receivedStoresList.size(); i++) {
+                        listOfCustomers.add(receivedStoresList.get(i));
+                        System.out.println("ADDED");
                     }
-                } catch (IOException | ClassNotFoundException ex) {
+
+                    //DefaultListModel storesModel = new DefaultListModel();
+                    for (int i = 0; i < receivedStoresList.size(); i++) {
+                        customersModel.addElement(listOfCustomers.get(i));
+                    }
+
+                    jLists[1] = viewCustomersList;
+                } catch (IOException ex) {
+                    throw new RuntimeException(ex);
+                } catch (ClassNotFoundException ex) {
                     throw new RuntimeException(ex);
                 }
 
-                JList<String> newViewCustomersList = new JList<>(customersModel);
-                newViewCustomersList.setFont(new Font("Serif", Font.BOLD, 15));
-                newViewCustomersList.setBackground(new Color(132, 192, 245));
+                viewPanel2.removeAll();
+                viewPanel2.add(jLists[1]);
 
-                viewPanel2.remove(viewSettingsList);
-                viewPanel2.remove(introList);
-                viewPanel2.remove(statsPage);
-                viewPanel2.add(newViewCustomersList);
+                JOptionPane.showMessageDialog(null, "All of the stores are now viewable " +
+                                "in the \"View\" panel. Please select a store within the \"View\" panel.",
+                        "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
 
                 sellerMainDashBoard.revalidate();
                 sellerMainDashBoard.repaint();
+                //return a request
             }
         });
 
