@@ -239,6 +239,13 @@ public class ServerThread extends Thread {
                             searchForAccount(oos, clientRequest);
                         }
                         break;
+                    case "GetSellerOfStore":
+                        if (clientRequest.getStore() == null) {
+                            writeObject(oos, "Error: Store data missing");
+                        } else {
+                            getSellerOfStore(oos, clientRequest);
+                        }
+                        break;
                 }
 
             } catch (Exception e) {
@@ -246,6 +253,10 @@ public class ServerThread extends Thread {
                 return;
             }
         }
+    }
+
+    private void getSellerOfStore(ObjectOutputStream oos, RequestData requestData) {
+        writeObject(oos, AccountsManager.getInstance().getSellerFromStore(requestData));
     }
 
     private void searchForAccount(ObjectOutputStream oos, RequestData requestData) {
