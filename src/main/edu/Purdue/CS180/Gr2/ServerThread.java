@@ -221,7 +221,7 @@ public class ServerThread extends Thread {
                     case "createStore":
                         if (clientRequest.getSeller() == null) {
                             writeObject(oos, "Error: Seller data missing");
-                        } else if (clientRequest.getStore() == null) {
+                        } else if (clientRequest.getStore() == null || clientRequest.getStore().isEmpty()) {
                             writeObject(oos, "Error: Store data missing");
                         } else {
                             createStore(oos, clientRequest);
