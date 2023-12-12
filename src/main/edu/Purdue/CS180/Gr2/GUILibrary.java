@@ -1923,6 +1923,7 @@ public class GUILibrary implements Runnable{
 
                         jLists[2] = foundSeller;
                         recipientEmail = customer;
+                        conversationLabel.setText("Conversation with: " + recipientEmail);
 
                         if (jLists[0].getParent() == viewPanel2) {
                             viewPanel2.remove(jLists[0]);
