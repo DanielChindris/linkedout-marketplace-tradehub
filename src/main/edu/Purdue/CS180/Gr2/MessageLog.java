@@ -830,7 +830,7 @@ public class MessageLog {
 
                         String senderEmail = lineSplit[0];
                         String receiverEmail = lineSplit[1];
-                        String message = lineSplit[2];
+                        String message = lineSplit[2].replaceAll("\u200E ", ",");
                         long timestamp = Long.parseLong(lineSplit[3]);
                         boolean edited = Boolean.parseBoolean(lineSplit[4]);
 
