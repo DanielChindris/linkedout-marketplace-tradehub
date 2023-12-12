@@ -13,8 +13,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -47,7 +45,8 @@ public class MessageLog {
         File dir = new File("temp");
         if (!dir.exists()) {
             dir.mkdir();
-        }dir = new File("data/messages");
+        }
+        dir = new File("data/messages");
         if (!dir.exists()) {
             dir.mkdir();
         }
@@ -61,9 +60,6 @@ public class MessageLog {
     }
 
 
-
-
-
     /**
      * Lists all the names of the files in a specified directory.
      *
@@ -75,7 +71,6 @@ public class MessageLog {
         try {
             return Files.list(Paths.get(directoryPath)).filter(Files::isRegularFile).map(Path::getFileName).map(Path::toString).collect(Collectors.toList());
         } catch (IOException e) {
-            e.printStackTrace();
             return null;
         }
     }
@@ -94,13 +89,12 @@ public class MessageLog {
                 JsonWriter writer = Json.createWriter(fileWriter);
                 JsonObjectBuilder chatBuilder = Json.createObjectBuilder();
                 // Add the sender and receiver email to the "users" field.
-                chatBuilder.add("users", Json.createArrayBuilder().add(
-                        email1).add(email2));
+                chatBuilder.add("users",
+                        Json.createArrayBuilder().add(email1).add(email2));
                 // Initialize the "messages" field as an empty array.
                 chatBuilder.add("messages", Json.createArrayBuilder());
                 writer.writeObject(chatBuilder.build());
             } catch (IOException e) {
-                e.printStackTrace();
             }
         }
     }
@@ -130,7 +124,6 @@ public class MessageLog {
                 file1.createNewFile();
                 createNewFile(file1.getAbsolutePath(), user1email, user2email);
             } catch (IOException e) {
-                e.printStackTrace();
             }
             return file1.getAbsolutePath();
         }
@@ -147,7 +140,6 @@ public class MessageLog {
         try {
             return Files.size(filePath) == 0;
         } catch (IOException e) {
-            e.printStackTrace();
             return false;
         }
     }
@@ -162,8 +154,8 @@ public class MessageLog {
      * @param timestamp     the timestamp of the message
      */
     private String storeSentMessage(String senderEmail, String receiverEmail,
-                                  String senderView, String receiverView,
-                                  long timestamp) {
+                                    String senderView, String receiverView,
+                                    long timestamp) {
         // Locate the file based on the sender's and receiver's email addresses.
         String fileName = locateFile(senderEmail, receiverEmail);
         boolean sent = true;
@@ -171,14 +163,14 @@ public class MessageLog {
         synchronized (lock) {
             try (FileReader fileReader = new FileReader(fileName); JsonReader reader = Json.createReader(fileReader)) {
                 JsonObject existingMessagesObject = reader.readObject();
-                JsonArray existingMessages = existingMessagesObject.getJsonArray(
-                        "messages");
+                JsonArray existingMessages =
+                        existingMessagesObject.getJsonArray("messages");
                 // Create a new JSON object for the new message.
                 JsonObject newMessage = Json.createObjectBuilder().add(
                         "senderEmail", senderEmail).add("receiverEmail",
                         receiverEmail).add("senderView", senderView).add(
-                        "receiverView", receiverView).add("timestamp",
-                        timestamp).add("edited", false).build();
+                                "receiverView", receiverView).add("timestamp"
+                        , timestamp).add("edited", false).build();
 
                 // Add the new message to the existing messages.
                 JsonArrayBuilder messagesBuilder =
@@ -186,10 +178,10 @@ public class MessageLog {
                 messagesBuilder.add(newMessage);
                 JsonArray messages = messagesBuilder.build();
 
-                // Update the "messages" field in the JSON file with the new messages array.
+                // Update the "messages" field in the JSON file with the new
+                // messages array.
                 JsonObject updatedMessagesObject =
-                        Json.createObjectBuilder(existingMessagesObject).remove(
-                                "messages").add("messages", messages).build();
+                        Json.createObjectBuilder(existingMessagesObject).remove("messages").add("messages", messages).build();
 
                 // Write the updated messages object to the file.
                 try (FileWriter fileWriter = new FileWriter(fileName)) {
@@ -199,7 +191,6 @@ public class MessageLog {
 
             } catch (IOException e) {
                 sent = false;
-                e.printStackTrace();
                 return "Error: Failed to send message to seller!";
             }
         }
@@ -207,9 +198,9 @@ public class MessageLog {
         // Add the new message to the messages list in memory.
         messages.add(new Message(senderEmail, receiverEmail, senderView,
                 receiverView, timestamp, false));
-        if(sent){
+        if (sent) {
             return "Success: Message sent successfully";
-        } else{
+        } else {
             return "Error: Failed to send message to seller!";
         }
     }
@@ -224,12 +215,13 @@ public class MessageLog {
         try {
             //my stuff
             File tempStat = new File("data" + "\\tempStats.csv");
-            PrintWriter statWriter = new PrintWriter(new FileWriter(tempStat,true));
-            File oldStat = new File("data\\" + receiver.getEmail() + "stats" +
-                                            ".csv");
+            PrintWriter statWriter = new PrintWriter(new FileWriter(tempStat,
+                    true));
+            File oldStat =
+                    new File("data\\" + receiver.getEmail() + "stats" + ".csv");
             BufferedReader br;
-            if(oldStat.exists()) {
-                 br = new BufferedReader(new FileReader(oldStat));
+            if (oldStat.exists()) {
+                br = new BufferedReader(new FileReader(oldStat));
             } else {
                 PrintWriter pw = new PrintWriter(new FileWriter(oldStat));
                 br = new BufferedReader(new FileReader(oldStat));
@@ -248,31 +240,36 @@ public class MessageLog {
                     noStore = false;
                     // gets rid of the store name from the list of customers
                     String storeName = line.substring(0, line.indexOf(":"));
-                    line = line.substring(line.indexOf(":")+1);
-                    // creates a list of each customer and the number of msgs they have sent to that store
-                    //CustomerName:# messages,CustomerName:# messages,CustomerName:# messages
+                    line = line.substring(line.indexOf(":") + 1);
+                    // creates a list of each customer and the number of msgs
+                    // they have sent to that store
+                    //CustomerName:# messages,CustomerName:# messages,
+                    // CustomerName:# messages
                     String[] senders = line.split(",");
                     str = storeName + ":";
 
-                    //searches the customers that messaged this store to find the one that sent this msg
+                    //searches the customers that messaged this store to find
+                    // the one that sent this msg
                     for (int i = 0; i < senders.length; i++) {
                         //if the element starts with the customer's email
                         if (senders[i].startsWith(sender.getEmail())) {
-                            System.out.println(sender.getEmail());
-                            int occurrences = Integer.parseInt(senders[i].substring(senders[i].indexOf(":")+1));
-                            // adds the new number of messages that store received from this customer
-                            str += senders[i].substring(0, senders[i].indexOf(":")+1) + (occurrences + 1) + ",";
+                            int occurrences =
+                                    Integer.parseInt(senders[i].substring(senders[i].indexOf(":") + 1));
+                            // adds the new number of messages that store
+                            // received from this customer
+                            str += senders[i].substring(0,
+                                    senders[i].indexOf(":") + 1) + (occurrences + 1) + ",";
                         } else {
                             str += senders[i] + ",";
                         }
                     }
-                    if(!line.contains(sender.getEmail())) {
-                        str+= sender.getEmail()+":"+11;
-                        System.out.println("no customer in seller file");
+                    if (!line.contains(sender.getEmail())) {
+                        str += sender.getEmail() + ":" + 11;
                     }
                     str = str.substring(0, str.length() - 1);
                 }
-                // writes each of the seller's stores and the number of msg each customer sent to that store to a
+                // writes each of the seller's stores and the number of msg
+                // each customer sent to that store to a
                 // temp csv
                 synchronized (lock) {
                     statWriter.println(str);
@@ -286,15 +283,13 @@ public class MessageLog {
                     statWriter.flush();
                 }
             }
-            noStore= true;
+            noStore = true;
             statWriter.close();
             br.close();
             boolean thing = oldStat.delete();
             boolean thing23 = tempStat.renameTo(oldStat);
-
-            System.out.println(thing);
-            System.out.println(thing23);
-            // goes through the message to adjust the occurrences of each word in the store messagelog
+            // goes through the message to adjust the occurrences of each
+            // word in the store messagelog
 
             String[] words = msg.split(" "); // gets each word in the message
             TreeMap<String, Integer> map = new TreeMap<>();
@@ -305,14 +300,16 @@ public class MessageLog {
                     map.put(words[i], 1);
                 }
             }
-            // TOD create loop to add the already established words in the old word csv to the map
+            // TOD create loop to add the already established words in the
+            // old word csv to the map
             File tempWord = new File("data" + "\\tempWords.csv");
-            PrintWriter wordsWriter = new PrintWriter(new FileWriter(tempWord,true),true);
+            PrintWriter wordsWriter = new PrintWriter(new FileWriter(tempWord
+                    , true), true);
 
             File oldWord = new File("data" + "\\" + store + "words.csv");
             BufferedReader reader;
-            if(oldWord.exists()) {
-                 reader= new BufferedReader(new FileReader(oldWord));
+            if (oldWord.exists()) {
+                reader = new BufferedReader(new FileReader(oldWord));
             } else {
                 PrintWriter pw1 = new PrintWriter(new FileWriter(oldWord));
                 pw1.write("");
@@ -324,7 +321,8 @@ public class MessageLog {
             }
             while (line != null) {
                 String word = line.substring(0, line.indexOf(":"));
-                int numWord = Integer.parseInt(line.substring(line.indexOf(":") + 1));
+                int numWord = Integer.parseInt(line.substring(line.indexOf(
+                        ":") + 1));
                 if (map.containsKey(word)) {
                     map.replace(word, map.get(word) + numWord);
                 } else {
@@ -334,16 +332,8 @@ public class MessageLog {
                     line = reader.readLine();
                 }
             }
-            LinkedHashMap<String, Integer> sortedMap = map.entrySet()
-                    .stream()
-                    .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
-                    .collect(Collectors.toMap(
-                            Map.Entry::getKey,
-                            Map.Entry::getValue,
-                            (oldValue, newValue) -> oldValue,
-                            LinkedHashMap::new));
-
-            //System.out.println(sortedMap);
+            LinkedHashMap<String, Integer> sortedMap =
+                    map.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (oldValue, newValue) -> oldValue, LinkedHashMap::new));
 
             //TOD: create loop to write the word(key) : the number of times
             // that word appears (value) to the csv
@@ -361,17 +351,15 @@ public class MessageLog {
             reader.close();
             thing = oldWord.delete();
             thing23 = tempWord.renameTo(oldWord);
-            System.out.println(thing);
-            System.out.println(thing23);
             // creates customer csv
             File tempCustomer = new File("data" + "\\tempCustomer.csv");
             PrintWriter customerWriter =
                     new PrintWriter(new FileWriter(tempCustomer));
             File oldCustomer = new File("data\\" + sender.getEmail() + ".csv");
             BufferedReader brCustomer;
-            if(oldCustomer.exists()) {
-                 brCustomer =  new BufferedReader(new FileReader(oldCustomer));
-            } else{
+            if (oldCustomer.exists()) {
+                brCustomer = new BufferedReader(new FileReader(oldCustomer));
+            } else {
                 PrintWriter pw2 = new PrintWriter(new FileWriter(oldCustomer));
                 pw2.write("");
                 pw2.close();
@@ -383,17 +371,19 @@ public class MessageLog {
             }
             while (line != null) {
                 String str = line;
-                System.out.println(line);
                 if (line.startsWith(store)) {
                     noStore = false;
                     // gets rid of the store name from the list of customers
                     String storeName = line.substring(0, line.indexOf(":"));
-                    int num = Integer.parseInt(line.substring(line.indexOf(":")+1)) + 1;
+                    int num = Integer.parseInt(line.substring(line.indexOf(
+                            ":") + 1)) + 1;
                     //storeName:# messages sent
                     str = storeName + ":" + num;
-                    //searches the customers that messaged this store to find the one that sent this msg
+                    //searches the customers that messaged this store to find
+                    // the one that sent this msg
                 }
-                // writes each of the seller's stores and the number of msg each customer sent to that store to a
+                // writes each of the seller's stores and the number of msg
+                // each customer sent to that store to a
                 // temp csv
                 synchronized (lock) {
                     customerWriter.println(str);
@@ -407,13 +397,11 @@ public class MessageLog {
                     customerWriter.flush();
                 }
             }
-            noStore=true;
+            noStore = true;
             customerWriter.close();
             brCustomer.close();
             thing = oldCustomer.delete();
             thing23 = tempCustomer.renameTo(oldCustomer);
-            System.out.println(thing);
-            System.out.println(thing23);
             //creates stores csv
             File tempStore = new File("data" + "\\tempStore.csv");
             PrintWriter storeWriter =
@@ -421,13 +409,13 @@ public class MessageLog {
 
             File oldStore = new File("data\\" + "store" + ".csv");
             BufferedReader brStore;
-            if(oldStore.exists()) {
-                brStore =new BufferedReader(new FileReader(oldStore));
-            } else{
+            if (oldStore.exists()) {
+                brStore = new BufferedReader(new FileReader(oldStore));
+            } else {
                 PrintWriter pw3 = new PrintWriter(new FileWriter(oldStore));
                 pw3.write("");
                 pw3.close();
-                brStore =new BufferedReader(new FileReader(oldStore));
+                brStore = new BufferedReader(new FileReader(oldStore));
             }
             //noStore = true;
             synchronized (lock) {
@@ -439,12 +427,15 @@ public class MessageLog {
                     noStore = false;
                     // gets rid of the store name from the list of customers
                     String storeName = line.substring(0, line.indexOf(":"));
-                    int num = Integer.parseInt(line.substring(line.indexOf(":")+1)) + 1;
+                    int num = Integer.parseInt(line.substring(line.indexOf(
+                            ":") + 1)) + 1;
                     //storeName:# messages sent
                     str = storeName + ":" + num;
-                    //searches the customers that messaged this store to find the one that sent this msg
+                    //searches the customers that messaged this store to find
+                    // the one that sent this msg
                 }
-                // writes each of the seller's stores and the number of msg each customer sent to that store to a
+                // writes each of the seller's stores and the number of msg
+                // each customer sent to that store to a
                 // temp csv
                 synchronized (lock) {
                     storeWriter.println(str);
@@ -462,33 +453,31 @@ public class MessageLog {
             brStore.close();
             thing = oldStore.delete();
             thing23 = tempStore.renameTo(oldStore);
-            System.out.println(thing);
-            System.out.println(thing23);
             //end of my stuff
 
-        } catch(FileNotFoundException fe){
+        } catch (FileNotFoundException fe) {
             File oldCustomer = new File("data\\" + sender.getEmail() + ".csv");
-            File oldStat = new File("data\\" + receiver.getEmail() + "stats" + ".csv");
+            File oldStat =
+                    new File("data\\" + receiver.getEmail() + "stats" + ".csv");
             File oldWord = new File("data\\" + store + "words.csv");
             File oldStore = new File("data\\" + "store" + ".csv");
-            fe.printStackTrace();
             try {
-                /*PrintWriter pw = new PrintWriter(new FileWriter("data\\" + sender.getEmail() + ".csv"));
-                PrintWriter pw1 = new PrintWriter(new FileWriter("data\\" + receiver.getEmail() + "stats" + ".csv"));
-                PrintWriter pw2 = new PrintWriter(new FileWriter("data\\" + store + "words.csv"));
-                PrintWriter pw3 = new PrintWriter(new FileWriter("data\\" + "store" + ".csv"));*/
+                /*PrintWriter pw = new PrintWriter(new FileWriter("data\\" +
+                sender.getEmail() + ".csv"));
+                PrintWriter pw1 = new PrintWriter(new FileWriter("data\\" +
+                receiver.getEmail() + "stats" + ".csv"));
+                PrintWriter pw2 = new PrintWriter(new FileWriter("data\\" +
+                store + "words.csv"));
+                PrintWriter pw3 = new PrintWriter(new FileWriter("data\\" +
+                "store" + ".csv"));*/
                 System.out.println(oldCustomer.createNewFile());
                 System.out.println(oldStat.createNewFile());
                 System.out.println(oldWord.createNewFile());
                 System.out.println(oldStore.createNewFile());
             } catch (IOException e) {
-                e.printStackTrace();
             }
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             sent = false;
-            //TODO: idk if we want to print stack trace in the final version
-            e.printStackTrace();
             return "Error: failed to send message";
 
         }
@@ -506,15 +495,15 @@ public class MessageLog {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
 
-        return storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
-                Instant.now().getEpochSecond());
+        return storeSentMessage(sender.getEmail(), receiver.getEmail(), msg,
+                msg, Instant.now().getEpochSecond());
     }
 
     public String sendMessage(String msg, Seller sender, Customer receiver) {
         // when the user selects a store to message just store that so this
         // method can work, makes this a lot easier
-        return storeSentMessage(sender.getEmail(), receiver.getEmail(), msg, msg,
-                Instant.now().getEpochSecond());
+        return storeSentMessage(sender.getEmail(), receiver.getEmail(), msg,
+                msg, Instant.now().getEpochSecond());
     }
 
     /**
@@ -558,8 +547,8 @@ public class MessageLog {
         synchronized (lock) {
             try (FileReader fileReader = new FileReader(fileName); JsonReader reader = Json.createReader(fileReader)) {
                 JsonObject existingMessagesObject = reader.readObject();
-                JsonArray existingMessages = existingMessagesObject.getJsonArray(
-                        "messages");
+                JsonArray existingMessages =
+                        existingMessagesObject.getJsonArray("messages");
                 JsonObjectBuilder messageBuilder = null;
                 int index = 0;
 
@@ -581,8 +570,7 @@ public class MessageLog {
                 JsonArray messages = messagesBuilder.build();
 
                 JsonObject updatedMessagesObject =
-                        Json.createObjectBuilder(existingMessagesObject).remove(
-                                "messages").add("messages", messages).build();
+                        Json.createObjectBuilder(existingMessagesObject).remove("messages").add("messages", messages).build();
 
                 try (FileWriter fileWriter = new FileWriter(fileName)) {
                     JsonWriter writer = Json.createWriter(fileWriter);
@@ -591,7 +579,6 @@ public class MessageLog {
 
                 return true;
             } catch (IOException e) {
-                e.printStackTrace();
                 return false;
             }
         }
@@ -620,8 +607,8 @@ public class MessageLog {
         synchronized (lock) {
             try (FileReader fileReader = new FileReader(fileName); JsonReader reader = Json.createReader(fileReader)) {
                 JsonObject existingMessagesObject = reader.readObject();
-                JsonArray existingMessages = existingMessagesObject.getJsonArray(
-                        "messages");
+                JsonArray existingMessages =
+                        existingMessagesObject.getJsonArray("messages");
                 JsonObjectBuilder messageBuilder = null;
                 int index = 0;
 
@@ -647,17 +634,15 @@ public class MessageLog {
                 JsonArray messages = messagesBuilder.build();
 
                 JsonObject updatedMessagesObject =
-                        Json.createObjectBuilder(existingMessagesObject).remove(
-                                "messages").add("messages", messages).build();
+                        Json.createObjectBuilder(existingMessagesObject).remove("messages").add("messages", messages).build();
 
-                    try (FileWriter fileWriter = new FileWriter(fileName)) {
-                        JsonWriter writer = Json.createWriter(fileWriter);
-                        writer.writeObject(updatedMessagesObject);
-                    }
+                try (FileWriter fileWriter = new FileWriter(fileName)) {
+                    JsonWriter writer = Json.createWriter(fileWriter);
+                    writer.writeObject(updatedMessagesObject);
+                }
 
                 return true;
             } catch (IOException e) {
-                e.printStackTrace();
                 return false;
             }
         }
@@ -705,7 +690,6 @@ public class MessageLog {
                     }
                 }
             } catch (IOException e) {
-                e.printStackTrace();
             }
         }
     }
@@ -758,28 +742,31 @@ public class MessageLog {
     }
 
     /**
-     * Imports messages from a CSV file and adds them to the existing messages in the JSON file.
+     * Imports messages from a CSV file and adds them to the existing
+     * messages in the JSON file.
      * The CSV file should contain messages between two unique email addresses.
-     * Each line in the CSV file represents a message and should contain five elements:
+     * Each line in the CSV file represents a message and should contain five
+     * elements:
      * sender's email, receiver's email, message, timestamp, and edited status.
      * The method first checks if the file exists and if it is a CSV file.
      * Then, it reads the file and checks if there are only two unique emails.
-     * If these conditions are met, it reads each line in the CSV file, creates a JSON object for each message,
+     * If these conditions are met, it reads each line in the CSV file,
+     * creates a JSON object for each message,
      * and adds it to the existing messages in the JSON file.
      * The JSON file is located based on the two unique email addresses.
-     * After all messages are added, the method updates the list of messages in memory.
+     * After all messages are added, the method updates the list of messages
+     * in memory.
      *
      * @param fileName The name of the CSV file to import messages from.
-     * @return A boolean value indicating whether the messages were imported successfully.
+     * @return A boolean value indicating whether the messages were imported
+     * successfully.
      */
     public boolean importMessages(String fileName) {
         if (!(new File(fileName).isFile())) {
-            System.out.println("File does not exist");
             return false;
         }
 
         if (!fileName.endsWith(".csv")) {
-            System.out.println("Error: The file is not a csv file.");
             return false;
         }
 
@@ -819,9 +806,10 @@ public class MessageLog {
         synchronized (lock) {
             try (BufferedReader bfr =
                          new BufferedReader(new FileReader(fileName))) {
-                try (FileReader fileReader = new FileReader(locateFile(user1Email
-                        , user2Email)); JsonReader reader =
-                             Json.createReader(fileReader)) {
+                try (FileReader fileReader =
+                             new FileReader(locateFile(user1Email,
+                                     user2Email)); JsonReader reader =
+                        Json.createReader(fileReader)) {
                     String line;
 
                     // First line contains headers
@@ -838,17 +826,16 @@ public class MessageLog {
 
                         String senderEmail = lineSplit[0];
                         String receiverEmail = lineSplit[1];
-                        String message = lineSplit[2].replaceAll("\u200E ", ",");
+                        String message = lineSplit[2].replaceAll("\u200E ",
+                                ",");
                         long timestamp = Long.parseLong(lineSplit[3]);
                         boolean edited = Boolean.parseBoolean(lineSplit[4]);
 
                         JsonObjectBuilder messageBuilder =
-                                Json.createObjectBuilder().add("senderEmail", senderEmail)
-                                        .add("receiverEmail", receiverEmail)
-                                        .add("senderView", message)
-                                        .add("receiverView", message)
-                                        .add("timestamp", timestamp)
-                                        .add("edited", edited);
+                                Json.createObjectBuilder().add("senderEmail",
+                                        senderEmail).add("receiverEmail",
+                                        receiverEmail).add("senderView",
+                                        message).add("receiverView", message).add("timestamp", timestamp).add("edited", edited);
                         messagesBuilder.add(messageBuilder.build());
 
                     }
@@ -857,12 +844,12 @@ public class MessageLog {
                     JsonObject updatedMessagesObject =
                             Json.createObjectBuilder(existingMessagesObject).remove("messages").add("messages", messages).build();
 
-                        try (FileWriter fileWriter =
-                                     new FileWriter(locateFile(user1Email,
-                                             user2Email))) {
-                            JsonWriter writer = Json.createWriter(fileWriter);
-                            writer.writeObject(updatedMessagesObject);
-                        }
+                    try (FileWriter fileWriter =
+                                 new FileWriter(locateFile(user1Email,
+                                         user2Email))) {
+                        JsonWriter writer = Json.createWriter(fileWriter);
+                        writer.writeObject(updatedMessagesObject);
+                    }
                 }
             } catch (Exception e) {
                 return false;
@@ -883,7 +870,6 @@ public class MessageLog {
      * @param user1email The email address of the first user.
      * @param user2email The email address of the second user.
      * @param fileName   The name of the CSV file to export messages to.
-     *
      * @return The name of the CSV file where the messages were exported.
      */
     public String exportMessages(String user1email, String user2email,
@@ -897,7 +883,7 @@ public class MessageLog {
         synchronized (lock) {
             try (PrintWriter pw =
                          new PrintWriter(new FileOutputStream(fileName))) {
-                pw.println( "SenderEmail" + ",ReceiverEmail" + ",Message," +
+                pw.println("SenderEmail" + ",ReceiverEmail" + ",Message," +
                         "Time," + "Edited");
 
                 for (Message message : messages) {
@@ -906,7 +892,6 @@ public class MessageLog {
                     }
                 }
             } catch (Exception e) {
-                e.printStackTrace();
             }
         }
 
@@ -922,14 +907,14 @@ public class MessageLog {
      *
      * @param user1email The email address of the first user.
      * @param user2email The email address of the second user.
-     *
      * @return The name of the CSV file where the messages were exported.
      */
     public String exportMessages(String user1email, String user2email) {
-        exportMessages(user1email, user2email,  "data/" + user1email.split("@")[0] + "-" + user2email.split(
+        exportMessages(user1email, user2email,
+                "data/" + user1email.split("@")[0] + "-" + user2email.split(
                         "@")[0] + ".csv");
         return "data/" + user1email.split("@")[0] + "-" + user2email.split(
-                        "@")[0] + ".csv";
+                "@")[0] + ".csv";
     }
 
     public String getStats(Seller seller) {
@@ -947,34 +932,29 @@ public class MessageLog {
             while (line != null) {
                 String storeName = line.substring(0, line.indexOf(":"));
                 str += storeName + ":\n";
-                line=line.substring(line.indexOf(":")+1);
-                //System.out.println("LINne: " +line);
+                line = line.substring(line.indexOf(":") + 1);
                 String[] customers = line.split(",");
                 for (int i = 0; i < customers.length; i++) {
-                    String customer = customers[i].substring(0, customers[i].indexOf(":"));
-                    //System.out.println("Customer: "+customer);
-                   // System.out.println("num msg: "+ customers[i].substring(customers[i].indexOf(":") + 1));
-                    int numMsg = Integer.parseInt(customers[i].substring(customers[i].indexOf(":") + 1));
-                    //System.out.println("Num msg but from int var: "+numMsg);
+                    String customer = customers[i].substring(0,
+                            customers[i].indexOf(":"));
+                    // (customers[i].indexOf(":") + 1));
+                    int numMsg =
+                            Integer.parseInt(customers[i].substring(customers[i].indexOf(":") + 1));
                     str += customer + ": " + numMsg + "\n";
-                    //System.out.println(str);
                 }
-                BufferedReader wordsReader = new BufferedReader(new FileReader(("data/" + storeName +
-                        "words" + ".csv")));
+                BufferedReader wordsReader =
+                        new BufferedReader(new FileReader(("data/" + storeName + "words" + ".csv")));
                 String lineWords = wordsReader.readLine();
-               // System.out.println("lineWords: "+lineWords);
                 str += "Most common words: \n";
-                int i =1;
-                while(i<=5 && lineWords!=null){
-                    //System.out.println("get fucked");
-                    //System.out.println( lineWords.indexOf(":"));
+                int i = 1;
+                while (i <= 5 && lineWords != null) {
                     //for (int j = 1; i <= 5; i++) {
-                        str += i + ". " + lineWords.substring(0, lineWords.indexOf(":")) + "\n";
-                        synchronized (lock) {
-                            lineWords = wordsReader.readLine();
-                        }
-                        i++;
-                   // System.out.println("i index: "+i);
+                    str += i + ". " + lineWords.substring(0,
+                            lineWords.indexOf(":")) + "\n";
+                    synchronized (lock) {
+                        lineWords = wordsReader.readLine();
+                    }
+                    i++;
                     //}
                 }
                 synchronized (lock) {
@@ -982,13 +962,10 @@ public class MessageLog {
                 }
             }
         } catch (FileNotFoundException e) {
-            e.printStackTrace();
             return "You have no stats";
         } catch (IOException e) {
-            e.printStackTrace();
             return "Failed to file something : io exception!";
         }
-        System.out.println(str);
         return str;
     }
 
@@ -1001,7 +978,8 @@ public class MessageLog {
             File oldStat = new File("data/" + seller.getEmail() + "stats.csv");
             BufferedReader brStat = new BufferedReader(new FileReader(oldStat));
             File tempStat = new File("data/temp.csv");
-            PrintWriter bwTemp = new PrintWriter(new FileWriter(tempStat, true));
+            PrintWriter bwTemp = new PrintWriter(new FileWriter(tempStat,
+                    true));
             // go through seller's stores
             String line = "";
             synchronized (lock) {
@@ -1016,8 +994,10 @@ public class MessageLog {
                 //creates the map of the #MSG each customer has sent
                 for (int i = 0; i < customers.length; i++) {
                     //correct format for cutting up string
-                    String customer = customers[i].substring(0, customers[i].indexOf(":"));
-                    int numMSG = Integer.parseInt(customers[i].substring(customers[i].indexOf(":") + 1));
+                    String customer = customers[i].substring(0,
+                            customers[i].indexOf(":"));
+                    int numMSG =
+                            Integer.parseInt(customers[i].substring(customers[i].indexOf(":") + 1));
                     if (map.containsKey(customer)) {
                         // this should never be active
                         map.replace(customer, map.get(customer) + 1);
@@ -1026,21 +1006,18 @@ public class MessageLog {
                     }
                 }
                 //sorts the map
-                LinkedHashMap<String, Integer> sortedMap = map.entrySet()
-                        .stream()
-                        .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
-                        .collect(Collectors.toMap(
-                                Map.Entry::getKey,
-                                Map.Entry::getValue,
-                                (oldValue, newValue) -> oldValue, LinkedHashMap::new));
+                LinkedHashMap<String, Integer> sortedMap =
+                        map.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (oldValue, newValue) -> oldValue, LinkedHashMap::new));
                 // adds sorted map to the string to be put into the new csv
-                for (Map.Entry<String, Integer> mapElement : sortedMap.entrySet()) {
+                for (Map.Entry<String, Integer> mapElement :
+                        sortedMap.entrySet()) {
                     String customer = mapElement.getKey();
                     int num = mapElement.getValue();
                     storeName += (customer + ":" + num + ",");
                 }
                 synchronized (lock) {
-                    bwTemp.println(storeName.substring(0, storeName.length() - 1));
+                    bwTemp.println(storeName.substring(0,
+                            storeName.length() - 1));
                     bwTemp.flush();
                     line = brStat.readLine();
                 }
@@ -1048,10 +1025,8 @@ public class MessageLog {
             //prints the sorted csv
             return getStats(seller);
         } catch (FileNotFoundException e) {
-            e.printStackTrace();
             return "You have no stats";
         } catch (IOException e) {
-            e.printStackTrace();
             return "Failed to file something : io exception!";
         }
     }
@@ -1062,14 +1037,16 @@ public class MessageLog {
         }
         String str = "Messages each store has received:\n";
         try {
-            BufferedReader br = new BufferedReader(new FileReader(new File("data\\" + "store.csv")));
+            BufferedReader br = new BufferedReader(new FileReader(new File(
+                    "data\\" + "store.csv")));
             String line = "";
             synchronized (lock) {
                 line = br.readLine();
             }
             while (line != null) {
                 String storeName = line.substring(0, line.indexOf(":"));
-                int num = Integer.parseInt(line.substring(line.indexOf(":") + 1));
+                int num =
+                        Integer.parseInt(line.substring(line.indexOf(":") + 1));
                 str += storeName + ": " + num + "\n";
                 synchronized (lock) {
                     line = br.readLine();
@@ -1083,7 +1060,8 @@ public class MessageLog {
             str += "Stores you have messaged:\n";
             while (line != null) {
                 String storeName = line.substring(0, line.indexOf(":"));
-                int num = Integer.parseInt(line.substring(line.indexOf(":") + 1));
+                int num =
+                        Integer.parseInt(line.substring(line.indexOf(":") + 1));
                 str += storeName + ": " + num + "\n";
                 synchronized (lock) {
                     line = br.readLine();
@@ -1091,10 +1069,8 @@ public class MessageLog {
             }
         } catch (FileNotFoundException e) {
             str = "You have no stats";
-            e.printStackTrace();
         } catch (IOException e) {
             str = "Failed to file something : io exception!";
-            e.printStackTrace();
         }
         return str;
     }
@@ -1106,7 +1082,9 @@ public class MessageLog {
         }
         String str = "";
         try {
-            BufferedReader brStat = new BufferedReader(new FileReader(new File("data/" + "store" + ".csv")));
+            BufferedReader brStat =
+                    new BufferedReader(new FileReader(new File("data/" +
+                            "store" + ".csv")));
             String line = "";
             synchronized (lock) {
                 line = brStat.readLine();
@@ -1115,7 +1093,8 @@ public class MessageLog {
             //goes through store csv
             while (line != null) {
                 String storeName = line.substring(0, line.indexOf(":"));
-                int num = Integer.parseInt(line.substring(line.indexOf(":") + 1));
+                int num =
+                        Integer.parseInt(line.substring(line.indexOf(":") + 1));
                 //creates the map of the #MSG each customer has sent
                 map.put(storeName, num);
                 synchronized (lock) {
@@ -1123,13 +1102,8 @@ public class MessageLog {
                 }
             }
             //sorts the map
-            LinkedHashMap<String, Integer> sortedMap = map.entrySet()
-                    .stream()
-                    .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
-                    .collect(Collectors.toMap(
-                            Map.Entry::getKey,
-                            Map.Entry::getValue,
-                            (oldValue, newValue) -> oldValue, LinkedHashMap::new));
+            LinkedHashMap<String, Integer> sortedMap =
+                    map.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (oldValue, newValue) -> oldValue, LinkedHashMap::new));
             str = "Messages each store has received:\n";
             for (Map.Entry<String, Integer> mapElement : sortedMap.entrySet()) {
                 String store = mapElement.getKey();
@@ -1137,18 +1111,19 @@ public class MessageLog {
                 str += (store + ":" + num + ",");
             }
             str += "\n";
-            //TODO:DONE read csv from customer stores csv into map and sort map then add that to the str
 
             map.clear();
             sortedMap.clear();
-            brStat = new BufferedReader(new FileReader(new File("data/" + cust.getEmail() + ".csv")));
+            brStat =
+                    new BufferedReader(new FileReader(new File("data/" + cust.getEmail() + ".csv")));
             synchronized (lock) {
                 line = brStat.readLine();
             }
             //goes through store csv
             while (line != null) {
                 String storeName = line.substring(0, line.indexOf(":"));
-                int num = Integer.parseInt(line.substring(line.indexOf(":") + 1));
+                int num =
+                        Integer.parseInt(line.substring(line.indexOf(":") + 1));
                 //creates the map of the #MSG each customer has sent
                 map.put(storeName, num);
                 synchronized (lock) {
@@ -1156,13 +1131,8 @@ public class MessageLog {
                 }
             }
             //sorts the map
-            sortedMap = map.entrySet()
-                    .stream()
-                    .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
-                    .collect(Collectors.toMap(
-                            Map.Entry::getKey,
-                            Map.Entry::getValue,
-                            (oldValue, newValue) -> oldValue, LinkedHashMap::new));
+            sortedMap =
+                    map.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (oldValue, newValue) -> oldValue, LinkedHashMap::new));
             str += "Stores you have messaged:\n";
             for (Map.Entry<String, Integer> mapElement : sortedMap.entrySet()) {
                 String store = mapElement.getKey();
@@ -1173,7 +1143,6 @@ public class MessageLog {
 
         } catch (IOException e) {
             str = "You have no stats";
-            e.printStackTrace();
         }
         return str;
     }
