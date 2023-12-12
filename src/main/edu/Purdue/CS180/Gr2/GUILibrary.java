@@ -794,19 +794,6 @@ public class GUILibrary implements Runnable{
                     }
 
                     viewPanel2.removeAll();
-
-                    /*
-                    if (jLists[0].getParent() == viewPanel2) {
-                        viewPanel2.remove(jLists[0]);
-                    } else if (jLists[4].getParent() == viewPanel2) {
-                        viewPanel2.remove(jLists[4]);
-                    } else if (jLists[2].getParent() == viewPanel2) {
-                        viewPanel2.remove(jLists[2]);
-                    } else if (statsPage.getParent() == viewPanel2) {
-                        viewPanel2.remove(statsPage);
-                    }
-
-                     */
                     viewPanel2.add(jLists[1]);
 
                     JOptionPane.showMessageDialog(null, "All of the stores are now viewable " +
@@ -840,18 +827,36 @@ public class GUILibrary implements Runnable{
                     JOptionPane.showMessageDialog(null, "You have selected the Store: " + selectedItem,
                             "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
 
+                    RequestData requestData = new RequestData();
+                    requestData.setCommandType("GetSellerOfStore");
+                    requestData.setStore(selectedItem);
+                    try {
+                        send.writeObject(requestData);
+                        send.flush();
+                        String receivedSellerOfStore = (String) receive.readObject();
+                        System.out.println(receivedSellerOfStore);
+                        recipientEmail = receivedSellerOfStore;
+                    } catch (IOException ex) {
+                        throw new RuntimeException(ex);
+                    } catch (ClassNotFoundException ex) {
+                        throw new RuntimeException(ex);
+                    }
 
+                    textArea.setText("");
+
+                    customerMainDashBoard.revalidate();
+                    customerMainDashBoard.repaint();
 
                     //before I can get the messageLog, I need to get the recipient (Seller) from a getSellerOfStore function
 
                     conversationLabel.setText("Conversation with: " + recipientEmail);
 
-                    RequestData requestData = new RequestData();
-                    requestData.setCommandType("getMessageLog");
-                    requestData.setEmail1(customerName);
-                    requestData.setEmail2(recipientEmail);
+                    RequestData requestData2 = new RequestData();
+                    requestData2.setCommandType("getMessageLog");
+                    requestData2.setEmail1(customerName);
+                    requestData2.setEmail2(recipientEmail);
                     try {
-                        send.writeObject(requestData);
+                        send.writeObject(requestData2);
                         send.flush();
                         String[] receivedMessageLog = (String[]) receive.readObject();
                         System.out.println(receivedMessageLog);
@@ -1039,18 +1044,6 @@ public class GUILibrary implements Runnable{
                     //jLists[3] = statsPage;
 
                     viewPanel2.removeAll();
-                    /*
-                    if (jLists[0].getParent() == viewPanel2) {
-                        viewPanel2.remove(jLists[0]);
-                    } else if (jLists[1].getParent() == viewPanel2) {
-                        viewPanel2.remove(jLists[1]);
-                    } else if (jLists[2].getParent() == viewPanel2) {
-                        viewPanel2.remove(jLists[2]);
-                    } else if (jLists[4].getParent() == viewPanel2) {
-                        viewPanel2.remove(jLists[4]);
-                    }
-
-                     */
                     viewPanel2.add(statsPage);
 
                     customerMainDashBoard.revalidate();
@@ -1075,18 +1068,6 @@ public class GUILibrary implements Runnable{
                             "LinkedOut - Store Selected", JOptionPane.INFORMATION_MESSAGE);
 
                     viewPanel2.removeAll();
-                    /*
-                    if (jLists[0].getParent() == viewPanel2) {
-                        viewPanel2.remove(jLists[0]);
-                    } else if (jLists[1].getParent() == viewPanel2) {
-                        viewPanel2.remove(jLists[1]);
-                    } else if (jLists[2].getParent() == viewPanel2) {
-                        viewPanel2.remove(jLists[2]);
-                    } else if (statsPage.getParent() == viewPanel2) {
-                        viewPanel2.remove(statsPage);
-                    }
-
-                     */
                     viewPanel2.add(jLists[4]);
 
                     customerMainDashBoard.revalidate();
@@ -1126,8 +1107,8 @@ public class GUILibrary implements Runnable{
                     JOptionPane.showMessageDialog(null, "Refreshing...",
                             "LinkedOut - Refreshing...", JOptionPane.INFORMATION_MESSAGE);
 
-                    viewPanel2.remove(viewStoresList);
-                    viewPanel2.remove(searchSellersButton);
+                    //viewPanel2.remove(viewStoresList);
+                    //viewPanel2.remove(searchSellersButton);
 
                     RequestData requestData = new RequestData();
                     requestData.setCommandType("getMessageLog");
